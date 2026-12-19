@@ -48,6 +48,8 @@ function at(s, o = _o) {
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+const LD = { n: 0, tot: 30, tex: 1 }; const ldTick = () => { LD.n++; const b = document.getElementById('ldb'); if (b) b.style.width = Math.min(96, 6 + LD.n / LD.tot * 90) + '%'; };
+THREE.DefaultLoadingManager.onStart = () => { LD.tex = 1; }; THREE.DefaultLoadingManager.onLoad = () => { LD.tex = 0; };
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -853,7 +855,7 @@ const bbs = [];
 const bbT = {}, pylM = [], finBB = [];
 function bb(file, h, s, lat, flip) { const p = at(s, {}), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xcacaca }));
   const set = (t) => m.scale.set((flip ? -1 : 1) * h * t.image.width / t.image.height, h, 1), c = bbT[file] || (bbT[file] = { q: [] }); if (!c.t) c.t = new THREE.TextureLoader().load('textures/' + file, (t) => { c.ok = 1; c.q.forEach((f) => f(t)); }); m.material.map = c.t; c.ok ? set(c.t) : c.q.push(set);
-  m.position.set(p.x + p.tz * lat, p.y - (Math.abs(lat) > W ? 0.15 : 0), p.z - p.tx * lat); scene.add(m); bbs.push(m); return m; }
+  m.position.set(p.x + p.tz * lat, p.y - (Math.abs(lat) > W ? 0.15 : 0), p.z - p.tx * lat); m.userData.f = file; m.userData.s = s; m.userData.lat = lat; scene.add(m); bbs.push(m); return m; }
 for (const [x, y, z] of pyl) { const m = bb('pylon.png', 46, 0, 0); m.position.set(x, y - 44, z); m.material.fog = false; pylM.push(m); }
 [['stack.png', 2.9, 5, 4.3], ['stack.png', 2.9, 17, 4.9, 1], ['stack.png', 2.7, 1.5, -4.2], ['kiosk.png', 3.7, 23, 6.4], ['cart.png', 2.7, 26, -4.4], ['bench.png', 0.95, 19.5, -3.6],
  ['group.png', 1.86, 8, -3.9], ['group.png', 1.86, 14, 4.6, 1], ['tf0.png', 1.8, 9.5, 3.5], ['tf1.png', 1.72, 10.6, 3.9], ['tf2.png', 1.78, 12.4, 3.4], ['tf3.png', 1.7, 15.5, 3.5], ['tf4.png', 1.8, 16.6, -3.5], ['tf5.png', 1.68, 13.2, -3.4], ['tf6.png', 1.8, 18.6, 3.7], ['tf7.png', 1.7, 20.5, -3.4],
@@ -918,7 +920,7 @@ $('cOut').onclick = () => cyc('mtOut', 'mtOwnO', OUT, PO, 5); $('cTob').onclick 
 const crsEl = document.createElement('div'); crsEl.id = 'crs'; hud.ov.insertBefore(crsEl, cust);
 const homeBtn = document.createElement('button'); homeBtn.id = 'toHome'; homeBtn.textContent = 'Courses'; homeBtn.style.display = 'none'; hud.go.insertAdjacentElement('afterend', homeBtn);
 function setCourse(i) { CI = i; CA = CRS[i][1]; CB = CRS[i][2]; S.diff = CRS[i][3]; LS('mtCrs', i); const p = at(CB, {}); if (window.__arch) { window.__arch.position.set(p.x, p.y, p.z); window.__arch.rotation.y = Math.atan2(-p.tx, -p.tz); }
-  for (const [m, ds, lat] of finBB) { const q = at(CB + ds, {}); m.position.set(q.x + q.tz * lat, q.y, q.z - q.tx * lat); } renderCrs(); }
+  for (const [m, ds, lat] of finBB) { const q = at(CB + ds, {}); m.position.set(q.x + q.tz * lat, q.y, q.z - q.tx * lat); m.userData.s = CB + ds; if (m.userData.rep) repPut(m); } renderCrs(); }
 function renderCrs() { const u = LS('mtUnl'); crsEl.innerHTML = CRS.map((c, i) => { const lock = i > u, t = LS('mtT' + i), st = LS('mtS' + i); return '<button data-i="' + i + '" class="' + (i === CI ? 'sel' : '') + (lock ? ' lock' : '') + '"><b>' + (lock ? '🔒' : i + 1) + '</b><span>' + c[0] + '<i>' + (c[2] - c[1]) + ' m' + (i === 4 ? ' · hard' : i === 0 ? ' · easy' : '') + '</i></span><em>' + (lock ? 'Finish course ' + i : (t ? fmt(t) + ' ' : '') + '★'.repeat(st) + '☆'.repeat(3 - st)) + '</em></button>'; }).join(''); }
 crsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; if (i > LS('mtUnl')) { blip(180, 0.2, 0.15, 'square'); return; } blip(660, 0.12, 0.12, 'triangle'); setCourse(i); reset(); });
 homeBtn.addEventListener('click', () => { S.home = true; S.fin = false; homeBtn.style.display = 'none'; hud.ovTitle.style.color = ''; hud.ovBody.textContent = 'Pick a course. Beat your best time.'; hud.go.textContent = 'PLAY'; renderCrs(); applyCust(); reset(); });
@@ -966,10 +968,10 @@ function updateSled(dt, p) {
   const run = pushAmt, amp = clamp(S.v / 4, 0.12, 1), L = (a, b) => a + (b - a) * run;
   pushers.forEach((q, i) => {
     if (q.mx) { const rg = q.rd ? 1 : run; q.aRun.setEffectiveWeight(Math.max(rg, 0.001)); q.aIdle.setEffectiveWeight(1 - rg); q.aRun.timeScale = q.rd ? 2.4 : clamp(0.75 + S.v * 0.045, 0.75, 1.7); q.mx.update(dt);
-      const up = (1 - rg) * 1.1; if (up > 0.01) { qT.setFromAxisAngle(zAx, up); q.sh.forEach((b) => b && b.quaternion.premultiply(qT)); qT.setFromAxisAngle(zAx, up * 0.35); q.el.forEach((b) => b && b.quaternion.premultiply(qT)); } }
+      if (!q.rd) { qT.setFromAxisAngle(zAx, 1.1 + rg * PP[0]); q.sh.forEach((b) => b && b.quaternion.copy(qT)); qT.setFromAxisAngle(zAx, 0.38 - rg * 0.3); q.el.forEach((b) => b && b.quaternion.copy(qT)); } }
     if (q.rd) return; const sd = i ? 1 : -1, br = S.brake && S.v > 2 && run < 0.3 ? 1 : 0, ph = animT * 1.4 + i * Math.PI;
-    q.g.position.set(clamp(sd * L(q.mx ? 0.64 : 0.52, q.mx ? 0.9 : 0.8), -(W - 0.3) - S.x, (W - 0.3) - S.x), L(0.12, 0) + (q.mx ? 0 : Math.abs(Math.sin(ph)) * 0.06 * run * amp), L(q.mx ? -1.2 : -1.08, q.mx ? -2.0 : -1.95));
-    q.g.rotation.set((q.mx ? L(0.1, 0.06) : L(0.16, 0.5)) - br * 0.3, 0, sd * -0.05 * run);
+    q.g.position.set(clamp(sd * L(q.mx ? 0.64 : 0.52, q.mx ? 0.56 : 0.8), -(W - 0.3) - S.x, (W - 0.3) - S.x), L(0.12, 0) + (q.mx ? 0 : Math.abs(Math.sin(ph)) * 0.06 * run * amp), L(q.mx ? -1.2 : -1.08, q.mx ? PP[2] : -1.95));
+    q.g.rotation.set((q.mx ? L(0.1, PP[1]) : L(0.16, 0.5)) - br * 0.3, 0, sd * -0.05 * run);
     for (let k = 0; k < 2; k++) { const a = ph + k * Math.PI, th = (Math.sin(a) * 0.9 - 0.25) * amp, kn = 0.25 + 1.0 * Math.max(0, Math.sin(a - 1.2)) * amp;
       q.legs[k].rotation.set(L(-0.3, th), 0, 0); q.legs[k].scale.y = 1; q.knees[k].rotation.x = L(0.55, kn);
       q.arms[k].rotation.set(L(-0.6, -1.5) + br * 0.3, 0, 0); q.elbows[k].rotation.x = L(-1.2, -0.12) + br * 0.5; }
@@ -1004,6 +1006,7 @@ function updateCamera(dt) {
     camera.rotation.set(S.pitch - 0.27, S.yaw, S.roll * 0.5);
     if (S.home) homeCam(performance.now() / 1000); else if (S.state === 'intro') introCam(p);
     else if (S.fin) finCam(p);
+    if (/sidecam/.test(location.hash)) { const sd = S.x > 0 ? -1 : 1; camera.position.set(sled.position.x + nx * 2.3 * sd - p.tx * 2.2, p.y + 1.3, sled.position.z + nz * 2.3 * sd - p.tz * 2.2); camera.lookAt(sled.position.x - p.tx * 1.0, p.y + 0.9, sled.position.z - p.tz * 1.0); }
     const sl = document.getElementById('streaks'); if (sl) sl.style.opacity = clamp((S.v - 12) / 18 + G.boost, 0, 0.95);
   }
   { const asp = camera.aspect, base = 68 + Math.min(S.v, 28) * 0.7 + G.boost * 12, want = asp < 1 ? Math.min(104, base * (1 + (1 - asp) * 0.75)) : base; camera.fov += (want - camera.fov) * Math.min(1, dt * 3); } camera.updateProjectionMatrix();
@@ -1051,7 +1054,7 @@ function loadProp(name, height) {
       m.traverse((o) => { if (o.isMesh) { const old = o.material, tx = old.emissiveMap || old.map; if (tx) { tx.encoding = THREE.LinearEncoding; tx.needsUpdate = true; } o.material = new THREE.MeshBasicMaterial({ map: tx || null, color: tx ? 0xb4b4b4 : 0x888888, side: THREE.DoubleSide }); o.castShadow = true; } });
       m.position.set(-c.x, -b.min.y, -c.z);
       const g = new THREE.Group(); g.add(m); g.userData.k = height / (b.max.y - b.min.y); g.userData.size = b.getSize(new THREE.Vector3()); g.userData.top = (b.max.y - b.min.y); g.scale.setScalar(g.userData.k);
-      propSrc[name] = g; res(g);
+      propSrc[name] = g; ldTick(); res(g);
     }, () => res(null));
   });
 }
@@ -1081,12 +1084,19 @@ async function loadProps() {
   // cable cabins
   if (0) for (const c of cabins) { while (c.g.children.length) c.g.remove(c.g.children[0]); const m = inst('cabin'); m.position.y = -m.userData.top * m.userData.k; c.g.add(m); }
 }
-loadProps();
+const pA = loadProps();
 // ---------- v19: generated 3D couple-in-toboggan and animated carreiros (procedural ones stay as fallback; #lofi keeps them) ----------
-let HD = 0, cplG = null; const qT = new THREE.Quaternion(), zAx = new THREE.Vector3(0, 0, 1);
-const addScript = (u) => new Promise((res) => { const e = document.createElement('script'); e.src = u; e.onload = () => res(1); e.onerror = () => res(0); document.head.appendChild(e); });
-const glbParse = (name) => new Promise((res) => { const raw = window.GLBS && window.GLBS[name]; if (!raw) return res(null); const bin = atob(raw), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); new THREE.GLTFLoader().parse(buf.buffer, '', res, () => res(null)); });
+let HD = 0, cplG = null; const PP = [0.6, 0.5, -2.12]; window.__PP = PP; const qT = new THREE.Quaternion(), zAx = new THREE.Vector3(0, 0, 1);
+const addScript = (u) => new Promise((res) => { const e = document.createElement('script'); e.src = u; e.onload = () => { ldTick(); res(1); }; e.onerror = () => { ldTick(); res(0); }; document.head.appendChild(e); });
+const glbParse = (name) => new Promise((res) => { const raw = window.GLBS && window.GLBS[name]; if (!raw) return res(null); const bin = atob(raw), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); new THREE.GLTFLoader().parse(buf.buffer, '', (g) => { ldTick(); res(g); }, () => { ldTick(); res(null); }); });
 const TOBX = [null, { m: [0.5, 0.44, 0.4] }, { w: 0.82 }, { m: [1.28, 1.1, 0.48] }];
+function repPut(m) { const g = m.userData.rep, u = m.userData, q = at(u.s, {}); g.position.copy(m.position); g.rotation.y = Math.atan2(q.tx, q.tz) + Math.PI + Math.sign(u.lat || 1) * (0.55 + (u.tw || 0)); }
+function cutRopes(o) { // the photo had him holding ropes: drop the faces that join a forearm/hand to the body, they stretch when the arms move
+  const geo = o.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, ix = geo.index; if (!si || !ix) return;
+  const F = (b) => (b >= 7 && b <= 12) || (b >= 14 && b <= 19), LB = (b) => b <= 2 || b >= 20; let n = 0;
+  const bad = (v) => { let a = 0, l = 0; for (let k = 0; k < 4; k++) { const w = sw.array[v * 4 + k], b = si.array[v * 4 + k]; if (F(b)) a += w; else if (LB(b)) l += w; } return a > 0.2 && l > 0.2 ? 2 : a > l ? 1 : l > 0.5 ? -1 : 0; };
+  for (let i = 0; i < ix.count; i += 3) { const d = [bad(ix.getX(i)), bad(ix.getX(i + 1)), bad(ix.getX(i + 2))]; if (d.includes(2) || (d.includes(1) && d.includes(-1))) { ix.setX(i + 1, ix.getX(i)); ix.setX(i + 2, ix.getX(i)); n++; } }
+  ix.needsUpdate = true; window.__cut = n; }
 async function loadHD() {
   if (/lofi/.test(location.hash)) return;
   await addScript('models/couple.js'); const gl = await glbParse('couple');
@@ -1117,14 +1127,74 @@ async function loadHD() {
   }
   await addScript('models/carreiro.js');
   for (const q of pushers) { const g2 = await glbParse('carreiro'); if (!g2) break; const m = g2.scene;
-    m.traverse((o) => { if (o.isMesh) { const tx = o.material.map; if (tx) { tx.encoding = THREE.LinearEncoding; tx.needsUpdate = true; } o.material = new THREE.MeshLambertMaterial({ map: tx, color: 0xd2d2d2, skinning: true }); o.castShadow = true; o.frustumCulled = false; } });
+    m.traverse((o) => { if (o.isMesh) { const tx = o.material.map; if (tx) { tx.encoding = THREE.LinearEncoding; tx.needsUpdate = true; } o.material = new THREE.MeshLambertMaterial({ map: tx, color: 0xd2d2d2, skinning: true, side: THREE.DoubleSide }); o.castShadow = true; o.frustumCulled = false; cutRopes(o); } });
     q.g.children.forEach((ch) => { ch.visible = false; }); const h = new THREE.Group(); h.add(m); h.rotation.y = -Math.PI / 2; h.scale.setScalar(1.74); h.position.y = 0.87; q.g.add(h);
     const fix = (c) => { c.tracks.forEach((t) => { if (/position$/.test(t.name)) for (let i = 3; i < t.values.length; i += 3) { t.values[i] = t.values[0]; t.values[i + 2] = t.values[2]; } }); return c; };
     const mx = new THREE.AnimationMixer(m), clip = (n) => fix(g2.animations.find((a) => a.name === n) || g2.animations[0]);
     q.aRun = mx.clipAction(clip('run')); q.aIdle = mx.clipAction(clip('idle')); q.aRun.play(); q.aIdle.play(); if (q === pushers[1]) q.aRun.time = 0.58;
     q.sh = [m.getObjectByName('bone_7'), m.getObjectByName('bone_14')]; q.el = [m.getObjectByName('bone_8'), m.getObjectByName('bone_15')]; q.mx = mx; }
 }
-loadHD();
+const pB = loadHD();
+// ---------- v20: moving things to dodge (dog, walker, scooter, tuk-tuk, football) and landmarks (Monte church, fountains) ----------
+const movers = [], MV = { dog: { h: 0.7, r: 0.4, half: 0.55, dmg: 8, act: 55, txt: 'WOOF!', warn: 'Dog on the road!' }, lady: { h: 1.62, r: 0.36, half: 0.4, dmg: 11, act: 50, txt: 'DESCULPE!', warn: 'Mind the senhora!' },
+  scooter: { h: 1.72, r: 0.4, half: 1.0, dmg: 18, act: 100, txt: 'BEEP BEEP!', warn: 'Scooter coming up!' }, tuktuk: { h: 1.95, r: 0.68, half: 1.5, dmg: 14, act: 60, txt: 'HONK!', warn: 'Overtake the tuk-tuk!' }, ball: { h: 0.44, r: 0.3, half: 0.35, dmg: 0, act: 55, warn: 'Kick the ball!' } };
+function carNear(q, pad) { return cars.find((c) => Math.abs(c.s - q) < c.half + pad); }
+function mvSet(m, q, x, y, yaw) { const p = at(clamp(q, 2, LEN + 30), tmp2); m.g.position.set(p.x + p.tz * x, p.y + (y || 0), p.z - p.tx * x); m.g.rotation.set(0, Math.atan2(p.tx, p.tz) + yaw, 0); m.s = q; m.x = x; }
+function mvRest(m) { m.t = -1; m.hit = 0; m.nm = 0; m.bump = 0; m.kv = 0; m.g.visible = true; const k = m.kind; if (k === 'dog') mvSet(m, m.s0, m.side * 1.9, 0, -m.side * Math.PI / 2); else if (k === 'lady') { mvSet(m, m.s0, -m.side * 2.05, 0, m.side * Math.PI / 2 - Math.PI / 2); } else if (k === 'scooter') mvSet(m, m.s0, m.side * 1.2, 0, Math.PI); else if (k === 'tuktuk') mvSet(m, m.s0, m.side * 1.1, 0, 0); else mvSet(m, m.s0, 0, 0.22, 0); }
+function updateMovers(dt) {
+  if (window.__idlers && (S.home || S.state === 'intro' || S.fin || S.s - CA < 60)) for (const mx of window.__idlers) mx.update(dt);
+  for (const m of movers) { const d = m.s0 - S.s, D = m.def;
+    if (d > D.act + 45 || S.home || S.state === 'intro') { if (m.t >= 0 || !m.init) { m.init = 1; mvRest(m); } if (m.mx) m.mx.update(dt); continue; }
+    if (m.t < 0) { if (d < D.act && d > -3 && S.state === 'run') { m.t = 0; toast(D.warn); if (m.kind === 'scooter') { blip(520, 0.16, 0.2, 'square'); setTimeout(() => blip(520, 0.22, 0.2, 'square'), 230); } else if (m.kind === 'tuktuk') blip(330, 0.3, 0.18, 'square'); else if (m.kind === 'dog') { blip(300, 0.1, 0.2, 'sawtooth'); setTimeout(() => blip(260, 0.12, 0.2, 'sawtooth'), 160); } } else { if (m.mx) m.mx.update(dt); continue; } }
+    if (S.state !== 'run' && !S.fin) { if (m.mx) m.mx.update(dt); continue; }
+    m.t += dt; const t = m.t, k = m.kind; m.bump = Math.max(0, m.bump - dt);
+    if (k === 'dog') { const ph = t * 1.25 + m.side * Math.PI / 2, x = 1.9 * Math.sin(ph), dir = Math.cos(ph) >= 0 ? 1 : -1; mvSet(m, m.s0, x, Math.abs(Math.sin(t * 9)) * 0.13 + m.bump * 1.5, dir * Math.PI / 2); m.g.rotation.x = Math.sin(t * 9) * 0.12; }
+    else if (k === 'lady') { const x = clamp(-m.side * 2.05 + m.side * 1.15 * t, -2.05, 2.05), mov = Math.abs(x) < 2.04 ? 1 : 0; mvSet(m, m.s0, x, m.bump * 0.8, m.side * Math.PI / 2 - Math.PI / 2 + m.bump * 9); if (m.aW) { m.aW.setEffectiveWeight(mov ? 1 : 0.001); m.aI.setEffectiveWeight(mov ? 0.001 : 1); } }
+    else if (k === 'scooter') { const q = m.s0 - 7.5 * t, c = carNear(q, 9), tx = c ? -c.side * 1.45 : m.side * 1.2; m.lx = m.lx === undefined || t < dt * 1.5 ? tx : m.lx + (tx - m.lx) * Math.min(1, dt * 1.6); mvSet(m, q, m.lx, 0, Math.PI); m.g.rotation.z = (tx - m.lx) * -0.12 + m.bump; m.g.visible = q > S.s - 45 && q > 4; }
+    else if (k === 'tuktuk') { const q = m.s0 + 7 * t, c = carNear(q, 10), tx = c ? -c.side * 1.3 : m.side * 1.1 + Math.sin(t * 0.8) * 0.25; m.lx = m.lx === undefined || t < dt * 1.5 ? tx : m.lx + (tx - m.lx) * Math.min(1, dt * 1.4); mvSet(m, q, m.lx, Math.abs(Math.sin(t * 13)) * 0.015, 0); m.g.rotation.z = Math.sin(t * 6) * 0.015 + m.bump * 0.5; m.g.visible = q > S.s - 45 && q < LEN - 6; }
+    else { m.kv = Math.max(0, m.kv - dt * 9); m.bs = (m.bs === undefined || t < dt * 1.5 ? m.s0 : m.bs) + (6 + m.kv) * dt; mvSet(m, m.bs, 1.6 * Math.sin(t * 1.4 + m.side), 0.22 + Math.abs(Math.sin(t * 4.5)) * (0.55 + m.kv * 0.12), 0); m.g.rotation.x = t * 9; m.g.visible = m.bs > S.s - 45 && m.bs < LEN - 4; }
+    if (m.mx) m.mx.update(dt);
+    if (S.state !== 'run' || !m.g.visible) continue;
+    const ds = m.s - S.s, dx = m.x - S.x;
+    if (!m.hit && Math.abs(ds) < D.half + 0.9 && Math.abs(dx) < D.r + 0.62) { m.hit = 1; m.bump = 0.5;
+      if (k === 'ball') { m.kv = 22; m.hit = 0; if (!m.goal) { m.goal = 1; setTimeout(() => { m.goal = 0; }, 1500); addScore(150); popText('GOLO!', '#7dffa0'); blip(660, 0.12, 0.2, 'triangle'); setTimeout(() => blip(990, 0.2, 0.2, 'triangle'), 110); } }
+      else { S.v *= 0.6; S.vx += (dx > 0 ? -1 : 1) * 3; S.shake = 1; popText(D.txt, '#ff6a4a'); blip(140, 0.25, 0.3, 'sawtooth'); G.combo = 0; if (window.__stumble) window.__stumble(); damage(D.dmg * S.diff); } }
+    else if (!m.hit && !m.nm && ds < -D.half - 0.6) { m.nm = 1; if (k !== 'ball' && Math.abs(dx) < D.r + 1.45 && S.recover <= 0) { G.combo += 2; G.comboT = 3.2; addScore(50); popText('CLOSE CALL!', '#ffd35a'); blip(880, 0.1, 0.15, 'triangle'); } }
+  }
+}
+async function loadWorld() {
+  if (/lofi/.test(location.hash)) return;
+  const free = (q) => { let n = 0; while (carNear(q, 9) && n++ < 6) q += 14; return q; };
+  const PLAN = [[140, 'dog', 1], [235, 'ball', 1], [330, 'lady', -1], [500, 'scooter', 1], [600, 'tuktuk', -1], [700, 'dog', -1], [790, 'lady', 1], [880, 'ball', -1], [950, 'scooter', -1], [1080, 'tuktuk', 1], [1170, 'dog', 1], [1260, 'lady', -1], [1350, 'scooter', 1], [1440, 'ball', 1], [1530, 'tuktuk', -1], [1620, 'dog', -1], [1700, 'scooter', -1]];
+  const add = (kind, g, s0, side, extra) => { const m = Object.assign({ kind, g, s0, side, def: MV[kind], t: -1 }, extra || {}); scene.add(g); movers.push(m); mvRest(m); return m; };
+  // football: plain code, no download needed
+  { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const c = cv.getContext('2d'); c.fillStyle = '#f4f4f0'; c.fillRect(0, 0, 128, 64); c.fillStyle = '#1b1b1d'; for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) { c.beginPath(); c.arc(i * 16 + 8, j * 16 + 8, 5.2, 0, 7); c.fill(); }
+    const bm = new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv) }); for (const [q, k, sd] of PLAN) if (k === 'ball') { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), bm); b.castShadow = true; g.add(b); add('ball', g, free(q), sd); } }
+  for (const nm of ['dog', 'scooter', 'tuktuk']) { if (!(await addScript('models/' + nm + '.js')) || !(await loadProp(nm, MV[nm].h))) continue; for (const [q, k, sd] of PLAN) if (k === nm) add(nm, inst(nm), nm === 'dog' ? free(q) : q, sd); }
+  if (await addScript('models/lady.js')) { let tex = null; for (const [q, k, sd] of PLAN) if (k === 'lady') { const g2 = await glbParse('lady'); if (!g2) break; const mdl = g2.scene;
+      mdl.traverse((o) => { if (o.isMesh) { if (!tex) { tex = o.material.map; tex.encoding = THREE.LinearEncoding; tex.needsUpdate = true; } o.material = new THREE.MeshLambertMaterial({ map: tex, color: 0xd2d2d2, skinning: true }); o.castShadow = true; o.frustumCulled = false; } });
+      const h = new THREE.Group(); h.add(mdl); h.scale.setScalar(1.62); h.position.y = 0.81; const g = new THREE.Group(); g.add(h);
+      const fix = (c) => { c.tracks.forEach((t) => { if (/position$/.test(t.name)) for (let i = 3; i < t.values.length; i += 3) { t.values[i] = t.values[0]; t.values[i + 2] = t.values[2]; } }); return c; };
+      const mx = new THREE.AnimationMixer(mdl), aW = mx.clipAction(fix(g2.animations.find((a) => a.name === 'walk') || g2.animations[0])), aI = mx.clipAction(fix(g2.animations.find((a) => a.name === 'idle') || g2.animations[0])); aW.play(); aI.play(); aW.setEffectiveWeight(0.001);
+      add('lady', g, free(q), sd, { mx, aW, aI }); } }
+  // street people in 3D: swap the flat photo cut-outs for models
+  const idlers = []; window.__idlers = idlers;
+  { const okT = (await addScript('models/tman.js')) && (await loadProp('tman', 1.8)), okW = (await addScript('models/twoman.js')) && (await loadProp('twoman', 1.78));
+    const isP = (f) => /^(lf|lb|tf|tb|cp)\d|^tourists|^group|^carreiro_b/.test(f), isC = (f) => /^cp\d|^carreiro_b|^group/.test(f); let n = 0, nc = 0, ctex = null;
+    for (const m of bbs.slice()) { const f = m.userData.f || ''; if (!isP(f)) continue; const u = m.userData; let g = null;
+      if (isC(f) && (u.s < 40 || u.s > LEN) && nc < 3 && window.GLBS.carreiro) { const g2 = await glbParse('carreiro'); if (g2) { nc++; const mdl = g2.scene; mdl.traverse((o) => { if (o.isMesh) { if (!ctex) { ctex = o.material.map; ctex.encoding = THREE.LinearEncoding; ctex.needsUpdate = true; } o.material = new THREE.MeshLambertMaterial({ map: ctex, color: 0xd2d2d2, skinning: true, side: THREE.DoubleSide }); o.castShadow = true; o.frustumCulled = false; cutRopes(o); } });
+          const h = new THREE.Group(); h.add(mdl); h.rotation.y = -Math.PI / 2; h.scale.setScalar(1.74); h.position.y = 0.87; g = new THREE.Group(); g.add(h); const mx = new THREE.AnimationMixer(mdl), a = mx.clipAction(g2.animations.find((c) => c.name === 'idle') || g2.animations[0]); a.play(); a.time = nc * 0.6; idlers.push(mx); } }
+      else if (isC(f) && (u.s < 40 || u.s > LEN)) { m.visible = false; continue; }
+      if (!g) { const nm = (n++ % 2) ? 'twoman' : 'tman'; if (!(nm === 'tman' ? okT : okW)) continue; g = inst(nm); g.scale.multiplyScalar(0.95 + ((n * 37) % 10) / 90); u.tw = ((n * 53) % 7) / 10 - 0.3; }
+      m.visible = false; m.scale.set(0.0001, 0.0001, 0.0001); u.rep = g; scene.add(g); repPut(m); window.__reps = (window.__reps || 0) + 1; } }
+  // landmarks
+  if ((await addScript('models/church.js')) && (await loadProp('church', 30))) { const g = inst('church'), p = at(26, {}); g.position.set(p.x + p.tz * 30, p.y - 1.5, p.z - p.tx * 30); g.rotation.y = Math.atan2(p.tx, p.tz) - Math.PI / 2 + 0.5; scene.add(g); window.__church = g; }
+  if ((await addScript('models/fountain.js')) && (await loadProp('fountain', 2.3))) for (const [q, sd] of [[215, 1], [560, -1], [760, 1], [1130, -1], [1400, 1], [1660, -1]]) { if (zoneAt(q) || carNear(q, 7)) continue; const g = inst('fountain'), p = at(q, {}); g.position.set(p.x + p.tz * (W - 0.42) * sd, p.y, p.z - p.tx * (W - 0.42) * sd); g.rotation.y = Math.atan2(p.tx, p.tz) - sd * Math.PI / 2; scene.add(g); cars.push({ s: q, side: sd, w: 0.8, half: 0.75 }); }
+}
+const pC = loadWorld();
+{ const done = () => { const el = document.getElementById('load'); if (!el || el.dataset.done) return; el.dataset.done = 1; const b = document.getElementById('ldb'); if (b) b.style.width = '100%'; el.style.opacity = 0; setTimeout(() => el.remove(), 450); };
+  const t0 = performance.now(), wait = () => { if (!LD.tex || performance.now() - t0 > 60000) done(); else setTimeout(wait, 120); };
+  Promise.all([pA, pB, pC]).then(() => setTimeout(wait, 200), done); setTimeout(done, 90000); }
 // ---------- loop ----------
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize(); reset();
@@ -1138,6 +1208,7 @@ function frame(now) {
   else if (S.fin) { S.finT += dt; S.v = Math.max(0, S.v - 3 * dt); S.s = Math.min(S.s + S.v * dt, N - 3); }
   updateSparks(dt); updateSplinters(dt); updateCamera(dt); musicTick(S.state === 'run' ? S.v : 4);
   if (S.state === 'run' && (S.pushing || S.recover > 0.2 || S.v < 6)) { footT -= dt; if (footT <= 0) { footstep(); footT = clamp(0.5 - S.v * 0.02, 0.22, 0.5); } } updateCabins(now / 1000);
+  updateMovers(dt);
   audioUpdate(S.state === 'run' || S.state === 'crash' ? S.v : 0, S.scrape, S.brake);
   hud.time.textContent = fmt(S.time); hud.kmh.textContent = Math.round(S.v * 3.6);
   { const [lo, hi] = limits(S.s); const gl = clamp(1 - (hi - S.x) / 0.7, 0, 1), gr = clamp(1 - (S.x - lo) / 0.7, 0, 1);

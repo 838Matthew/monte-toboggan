@@ -71,6 +71,13 @@
 @keyframes upIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes ln{from{transform:translate(0,0) rotate(-14deg)}to{transform:translate(380%,90vw) rotate(-14deg)}}
 </style>
+<style>
+/* iPhone Home Screen app: the page can be laid out one status-bar short, leaving a black strip. Size the big layers by the real screen height instead. */
+@media (display-mode: standalone),(display-mode: fullscreen){ #c,#load,#ov{top:0!important;bottom:auto!important;height:100vh!important} }
+#ov.home{background-position:0 0,center env(safe-area-inset-top)!important}
+#vhp{position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none}
+</style>
+<div id="vhp"></div>
 <div id="load" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">
 <div class="ln" style="top:8%"></div><div class="ln" style="top:34%;animation-delay:.5s;opacity:.6"></div><div class="ln" style="top:58%;animation-delay:1s;opacity:.4"></div>
 <div class="ic"></div><div class="sh"></div>
@@ -110,6 +117,6 @@
   const c=await caches.open(MT_V), F=MT_FILES, tot=F.length; let done=0, bad=0; const show=()=>{ el.textContent='Saving for offline play… '+Math.round(done/tot*100)+'%  (stay online)'; };
   const one=async(f)=>{ try{ if(!(await c.match(f,{ignoreSearch:true}))){ let ok=false; for(let k=0;k<3&&!ok;k++){ try{ const r=await fetch(f,{cache:'reload'}); if(r.status===200){ await c.put(f,r); ok=true; } }catch(_){ await new Promise(r=>setTimeout(r,800)); } } if(!ok) bad++; } }catch(_){ bad++; } done++; show(); };
   show(); let i=0; await Promise.all([0,1,2,3].map(async()=>{ while(i<F.length) await one(F[i++]); }));
-  if(bad){ el.textContent='Offline save not finished ('+bad+' files). Open again while online.'; el.style.color='#ffb13a'; } else { el.textContent='✓ Ready to play offline'; el.style.color='#7dffa0'; setTimeout(()=>el.remove(),15000); } })(); }</script>
+  if(bad){ el.textContent='Offline save not finished ('+bad+' files). Open again while online.'; el.style.color='#ffb13a'; } else { el.textContent='✓ Ready to play offline · '+MT_V.replace('mt-',''); el.style.color='#7dffa0'; setTimeout(()=>el.remove(),15000); } })(); }</script>
 </body>
 </html>

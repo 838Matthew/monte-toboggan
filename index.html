@@ -88,6 +88,12 @@
 <script src="models/cabin.js"></script>
 <script src="path.js"></script>
 <script src="game.js"></script>
-<script>if('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js');</script>
+<script src="offline.js"></script>
+<script>if('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) { navigator.serviceWorker.register('sw.js');
+(async()=>{ if(!self.caches||!self.MT_FILES) return; const el=document.createElement('div'); el.style.cssText='position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));z-index:98;text-align:center;font:600 12px system-ui;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none'; document.body.appendChild(el);
+  const c=await caches.open(MT_V), F=MT_FILES, tot=F.length; let done=0, bad=0; const show=()=>{ el.textContent='Saving for offline play… '+Math.round(done/tot*100)+'%  (stay online)'; };
+  const one=async(f)=>{ try{ if(!(await c.match(f,{ignoreSearch:true}))){ let ok=false; for(let k=0;k<3&&!ok;k++){ try{ const r=await fetch(f,{cache:'reload'}); if(r.status===200){ await c.put(f,r); ok=true; } }catch(_){ await new Promise(r=>setTimeout(r,800)); } } if(!ok) bad++; } }catch(_){ bad++; } done++; show(); };
+  show(); let i=0; await Promise.all([0,1,2,3].map(async()=>{ while(i<F.length) await one(F[i++]); }));
+  if(bad){ el.textContent='Offline save not finished ('+bad+' files). Open again while online.'; el.style.color='#ffb13a'; } else { el.textContent='✓ Ready to play offline'; el.style.color='#7dffa0'; setTimeout(()=>el.remove(),15000); } })(); }</script>
 </body>
 </html>

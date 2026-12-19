@@ -1002,8 +1002,8 @@ function updateCamera(dt) {
   sled.visible = TP; if (TP) {
     updateSled(dt, p);
     const fxx = -Math.sin(S.yaw), fzz = -Math.cos(S.yaw), back = 4.7 + Math.min(S.v, 25) * 0.04;
-    camera.position.set(p.x + nx * S.x - fxx * back, p.y + 3.3 + S.bumpY * 0.04 + Math.sin(S.s * 3.1) * 0.015 * Math.min(S.v / 15, 2), p.z + nz * S.x - fzz * back);
-    camera.rotation.set(S.pitch - 0.27, S.yaw, S.roll * 0.5);
+    camera.position.set(p.x + nx * S.x - fxx * back, p.y + 3.75 + S.bumpY * 0.04 + Math.sin(S.s * 3.1) * 0.015 * Math.min(S.v / 15, 2), p.z + nz * S.x - fzz * back);
+    camera.rotation.set(S.pitch - 0.34, S.yaw, S.roll * 0.5);
     if (S.home) homeCam(performance.now() / 1000); else if (S.state === 'intro') introCam(p);
     else if (S.fin) finCam(p);
     if (/sidecam/.test(location.hash)) { const sd = S.x > 0 ? -1 : 1; camera.position.set(sled.position.x + nx * 2.3 * sd - p.tx * 2.2, p.y + 1.3, sled.position.z + nz * 2.3 * sd - p.tz * 2.2); camera.lookAt(sled.position.x - p.tx * 1.0, p.y + 0.9, sled.position.z - p.tz * 1.0); }

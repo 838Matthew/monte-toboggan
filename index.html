@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="icon" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Toboggan">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Monte Toboggan Run</title>
+<meta name="claude:search" content="A first-person 3D downhill game. You ride a wicker toboggan down a steep, winding Madeira street between stone walls and parked cars, steering and braking to beat your time. Early grey-box prototype. Similar to downhill sledge and box-cart racers.">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#fff}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .pad{position:fixed;top:0;bottom:0;width:50%;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #padL{left:0}#padR{right:0}
+  .pad i{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));font-style:normal;font-size:44px;width:84px;height:84px;border-radius:42px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);transition:background .12s,transform .12s;pointer-events:none}
+  #padL i{left:calc(28px + env(safe-area-inset-left))}#padR i{right:calc(28px + env(safe-area-inset-right))}
+  .pad.on i,#brake.on{background:rgba(255,255,255,.34);transform:scale(.94)}
+  
+  .edge{position:fixed;top:0;bottom:0;left:0;width:22%;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,60,40,.55),rgba(255,60,40,0));z-index:2}
+  .edge.r{left:auto;right:0;background:linear-gradient(270deg,rgba(255,60,40,.55),rgba(255,60,40,0))}
+  #enw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;pointer-events:none}#en{height:100%;width:100%;background:#7fe0a0}
+  #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(34px + env(safe-area-inset-bottom));font-size:12px;opacity:.55;pointer-events:none;white-space:nowrap;text-shadow:0 1px 4px #000}
+  .pad i{display:none}
+  #hpw{position:fixed;left:calc(18px + env(safe-area-inset-left));top:calc(54px + env(safe-area-inset-top));width:130px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;pointer-events:none}#hpf{height:100%;width:100%;background:#fff}
+  #mute{position:fixed;right:calc(18px + env(safe-area-inset-right));top:calc(52px + env(safe-area-inset-top));z-index:4;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);color:#fff;width:36px;height:30px;border-radius:15px;font-size:16px}
+  #drift{display:none!important;position:fixed;left:calc(16px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:80px;height:80px;border-radius:40px;border:1px solid rgba(255,255,255,.3);background:rgba(60,90,180,.4);color:#fff;font-size:13px;font-weight:600;letter-spacing:.06em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none;z-index:3}
+  #drift.on{transform:scale(.94);background:rgba(90,130,230,.6)}
+  #diff{display:flex;gap:8px}#diff button{padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:14px}#diff button.sel{background:rgba(255,255,255,.35)}
+  #hud{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 0 calc(18px + env(safe-area-inset-left));display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+  #time{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+  #kmh{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+  .u{font-size:12px;opacity:.75;margin-left:4px;letter-spacing:.06em}
+  #prog{position:fixed;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.2)}
+  #bar{height:100%;width:0;background:#fff}
+  #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-size:22px;font-weight:600;letter-spacing:.04em;opacity:0;transition:opacity .25s;text-shadow:0 2px 10px rgba(0,0,0,.6);pointer-events:none}
+  #ov{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(20,22,26,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:center;padding:24px;transition:opacity .4s}
+  #ov.hide{opacity:0;pointer-events:none}
+  #ovTitle{font-size:34px;font-weight:600;letter-spacing:.01em}
+  #streaks{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.0) 0deg,rgba(255,255,255,.0) 3deg,rgba(255,255,255,.35) 3.4deg,rgba(255,255,255,0) 4deg,rgba(255,255,255,0) 9deg);-webkit-mask-image:radial-gradient(circle at 50% 55%,transparent 38%,#000 85%);mask-image:radial-gradient(circle at 50% 55%,transparent 38%,#000 85%);animation:sk .25s steps(2) infinite}@keyframes sk{50%{transform:scale(1.04)}}
+  #how{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px;max-width:340px}#how div{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:1.3}#how b{font-size:26px;animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translate(6px,-4px)}}
+  #ovBody{font-size:16px;line-height:1.5;max-width:420px;opacity:.9;white-space:pre-line}
+  #go{margin-top:8px;font-size:17px;font-weight:600;padding:14px 34px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.18);color:#fff}
+  small{opacity:.6;font-size:12px}
+  #cust{display:none;gap:8px;flex-direction:column}#cust button{padding:9px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font-size:14px}
+  #ov.home{background:linear-gradient(rgba(13,20,32,0) 0,rgba(13,20,32,0) min(34vh,70vw),#0d1420 min(52vh,100vw)),url(textures/title.jpg) top center/min(100%,56vh) auto no-repeat,#0d1420;backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:flex-end;padding-bottom:calc(46px + env(safe-area-inset-bottom))}
+  #ov.home #how,#ov.home small{display:none}#ov.played #how,#ov.played small{display:none}#diff{display:none !important}
+  #crs{display:none;flex-direction:column;gap:6px;width:min(92vw,380px)}#ov.home #crs{display:flex}
+  #crs button{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;font-size:15px;text-align:left}
+  #crs button.sel{background:rgba(255,181,46,.22);border-color:#ffb52e}#crs button.lock{opacity:.5}
+  #crs b{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  #crs span{flex:1;font-weight:600}#crs i{display:block;font-style:normal;font-weight:400;font-size:11px;opacity:.65}#crs em{font-style:normal;font-size:12px;color:#ffd35a;white-space:nowrap}
+  #toHome{margin-top:4px;padding:10px 26px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:15px}#ov.home #toHome{display:none !important}
+  #ov.home #cust{flex-direction:row;flex-wrap:wrap;justify-content:center}#ov.home #cust #wal{width:100%;text-align:center}#ov.home #cust button{font-size:12px;padding:7px 10px}#ov.home #cust{display:flex}
+  #ov.home #ovTitle{display:none}
+  #ov.home #ovBody{font-size:15px;opacity:.85;margin-bottom:6px}
+  #ov.home #go{font-size:22px;font-weight:800;padding:18px 64px;border-radius:20px;background:#ffb52e;color:#2a1a00;border:0;box-shadow:0 8px 26px rgba(0,0,0,.4);animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.05)}}
+  body.home #hud,body.home #hpw,body.home #enw,body.home #hint,body.home #prog,body.home #mute{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="padL" class="pad"><i>◀</i></div>
+<div id="padR" class="pad"><i>▶</i></div>
+<div id="edgeL" class="edge"></div><div id="edgeR" class="edge r"></div>
+<div id="streaks"></div><div id="enw"><div id="en"></div></div><div id="hint">drag ← → steer · ↑ push · ↓ brake</div>
+<div id="prog"><div id="bar"></div></div>
+<div id="hud"><div><span id="time">0:00.0</span></div><div><span id="kmh">0</span><span class="u">KM/H</span></div></div>
+<div id="toast"></div><div id="hpw"><div id="hpf"></div></div><button id="mute">♪</button><button id="drift">DRIFT</button>
+<div id="ov">
+  <div id="ovTitle">Monte<br>Toboggan Run</div>
+  <div id="ovBody">Ride the wicker toboggan from Monte down to Funchal.</div>
+  <div id="how"><div><b>↔</b><span>Drag left / right<br>to steer. Drag further to steer harder</span></div><div><b>↑</b><span>Drag up<br>to push faster</span></div><div><b>↓</b><span>Drag down<br>to brake</span></div><div><b>◉</b><span>Touch anywhere:<br>a ring shows how far</span></div></div>
+  <div id="diff"><button data-d="0.85">Easy</button><button data-d="1" class="sel">Normal</button><button data-d="1.18">Hard</button></div>
+  <button id="go">PLAY</button>
+  <small>Arrow keys / A D to steer, Space to brake</small>
+</div>
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="models/car1.js"></script>
+<script src="models/car2.js"></script>
+<script src="models/bin.js"></script>
+<script src="models/palm.js"></script>
+<script src="models/banana.js"></script>
+<script src="models/lamp.js"></script>
+<script src="models/cabin.js"></script>
+<script src="path.js"></script>
+<script src="game.js"></script>
+<script>if('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>

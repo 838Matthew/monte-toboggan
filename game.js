@@ -970,7 +970,7 @@ function updateSled(dt, p) {
     if (q.mx) { const rg = q.rd ? 1 : run; q.aRun.setEffectiveWeight(Math.max(rg, 0.001)); q.aIdle.setEffectiveWeight(1 - rg); q.aRun.timeScale = q.rd ? 2.4 : clamp(0.75 + S.v * 0.045, 0.75, 1.7); q.mx.update(dt);
       if (!q.rd) { qT.setFromAxisAngle(zAx, 1.1 + rg * PP[0]); q.sh.forEach((b) => b && b.quaternion.copy(qT)); qT.setFromAxisAngle(zAx, 0.38 - rg * 0.3); q.el.forEach((b) => b && b.quaternion.copy(qT)); } }
     if (q.rd) return; const sd = i ? 1 : -1, br = S.brake && S.v > 2 && run < 0.3 ? 1 : 0, ph = animT * 1.4 + i * Math.PI;
-    q.g.position.set(clamp(sd * L(q.mx ? 0.64 : 0.52, q.mx ? 0.56 : 0.8), -(W - 0.3) - S.x, (W - 0.3) - S.x), L(0.12, 0) + (q.mx ? 0 : Math.abs(Math.sin(ph)) * 0.06 * run * amp), L(q.mx ? -1.2 : -1.08, q.mx ? PP[2] : -1.95));
+    q.g.position.set(clamp(sd * L(q.mx ? 0.58 : 0.52, q.mx ? 0.5 : 0.8), -(W - 0.3) - S.x, (W - 0.3) - S.x), L(0.12, 0) + (q.mx ? 0 : Math.abs(Math.sin(ph)) * 0.06 * run * amp), L(q.mx ? -1.2 : -1.08, q.mx ? PP[2] : -1.95));
     q.g.rotation.set((q.mx ? L(0.1, PP[1]) : L(0.16, 0.5)) - br * 0.3, 0, sd * -0.05 * run);
     for (let k = 0; k < 2; k++) { const a = ph + k * Math.PI, th = (Math.sin(a) * 0.9 - 0.25) * amp, kn = 0.25 + 1.0 * Math.max(0, Math.sin(a - 1.2)) * amp;
       q.legs[k].rotation.set(L(-0.3, th), 0, 0); q.legs[k].scale.y = 1; q.knees[k].rotation.x = L(0.55, kn);
@@ -1107,7 +1107,7 @@ async function loadHD() {
     const ct = new THREE.CanvasTexture(cv); ct.flipY = tx.flipY; ct.anisotropy = maxAniso;
     mesh.material = new THREE.MeshLambertMaterial({ map: ct, color: 0xdcdcdc, side: THREE.DoubleSide }); mesh.castShadow = true;
     const b = new THREE.Box3().setFromObject(gl.scene), c = b.getCenter(new THREE.Vector3()); gl.scene.position.set(-c.x, -b.min.y, -c.z);
-    cplG = new THREE.Group(); cplG.add(gl.scene); const h = new THREE.Group(); h.add(cplG); h.scale.setScalar(1.3); h.position.set(0, 0, 0.12);
+    cplG = new THREE.Group(); cplG.add(gl.scene); const h = new THREE.Group(); h.add(cplG); h.scale.setScalar(1.1); h.position.set(0, 0, -0.02);
     sled.children.forEach((ch) => { if (ch !== pushers[0].g && ch !== pushers[1].g) ch.visible = false; }); sled.add(h); HD = 1;
     let mk = null, src = null;
     window.__paintCouple = (oi, ti) => {

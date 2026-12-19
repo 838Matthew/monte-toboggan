@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="icon" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Toboggan">
+<head><link rel="icon" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0d1524"><meta name="apple-mobile-web-app-title" content="Toboggan">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Monte Toboggan Run</title>
@@ -71,13 +71,6 @@
 @keyframes upIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes ln{from{transform:translate(0,0) rotate(-14deg)}to{transform:translate(380%,90vw) rotate(-14deg)}}
 </style>
-<style>
-/* iPhone Home Screen app: the page can be laid out one status-bar short, leaving a black strip. Size the big layers by the real screen height instead. */
-@media (display-mode: standalone),(display-mode: fullscreen){ #c,#load,#ov{top:0!important;bottom:auto!important;height:100vh!important} }
-#ov.home{background-position:0 0,center env(safe-area-inset-top)!important}
-#vhp{position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none}
-</style>
-<div id="vhp"></div>
 <div id="load" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">
 <div class="ln" style="top:8%"></div><div class="ln" style="top:34%;animation-delay:.5s;opacity:.6"></div><div class="ln" style="top:58%;animation-delay:1s;opacity:.4"></div>
 <div class="ic"></div><div class="sh"></div>

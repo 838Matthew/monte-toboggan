@@ -1196,7 +1196,7 @@ const pC = loadWorld();
   const t0 = performance.now(), wait = () => { if (!LD.tex || performance.now() - t0 > 60000) done(); else setTimeout(wait, 120); };
   Promise.all([pA, pB, pC]).then(() => setTimeout(wait, 200), done); setTimeout(done, 90000); }
 // ---------- loop ----------
-function resize() { const vp = document.getElementById('vhp'), sa = (navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches), w = innerWidth, h = sa && vp ? Math.max(innerHeight, vp.offsetHeight) : innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; const k = Math.min(1, h / 840, w / 380); for (const ch of hud.ov.children) ch.style.zoom = k; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize(); reset(); setTimeout(resize, 400); setTimeout(resize, 1500);
 let footT = 0, last = performance.now(), fpsAcc = 0, fpsN = 0;
 function frame(now) {

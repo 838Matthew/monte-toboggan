@@ -908,7 +908,7 @@ const LS = (k, v) => { try { if (v === undefined) return +localStorage.getItem(k
 const cust = document.createElement('div'); cust.id = 'cust'; cust.innerHTML = '<button id="cOut"></button><button id="cTob"></button>'; hud.ov.insertBefore(cust, hud.go);
 const PO = [0, 100, 200, 350, 500], PT = [0, 300, 600, 1000], own = (k, i) => i === 0 || ((LS(k) >> i) & 1) === 1;
 cust.insertAdjacentHTML('afterbegin', '<div id="wal" style="font:700 16px system-ui;color:#ffd35a;text-shadow:0 1px 6px #000"></div>');
-function applyCust() { const oi = LS('mtOut') % OUT.length, ti = LS('mtTob') % TOB.length, o = OUT[oi], b = TOB[ti], n = LS('mtRuns'), no = (oi + 1) % OUT.length, nt = (ti + 1) % TOB.length; man.topM.color.setHex(o[1]); woman.topM.color.setHex(o[2]); tWick.color.setHex(b[1]); tFlor.color.setHex(b[2]);
+function applyCust() { const oi = LS('mtOut') % OUT.length, ti = LS('mtTob') % TOB.length, o = OUT[oi], b = TOB[ti], n = LS('mtRuns'), no = (oi + 1) % OUT.length, nt = (ti + 1) % TOB.length; man.topM.color.setHex(o[1]); woman.topM.color.setHex(o[2]); tWick.color.setHex(b[1]); tFlor.color.setHex(b[2]); if (window.__paintCouple) window.__paintCouple(oi, ti);
   $('wal').textContent = '● ' + LS('mtCoins') + ' coins';
   $('cOut').textContent = n >= 5 ? '👕 ' + o[0] + ' · next: ' + OUT[no][0] + (own('mtOwnO', no) ? '' : ' (' + PO[no] + ' coins)') : '🔒 Outfits · ' + n + '/5 runs';
   $('cTob').textContent = n >= 10 ? '🛷 ' + b[0] + ' · next: ' + TOB[nt][0] + (own('mtOwnT', nt) ? '' : ' (' + PT[nt] + ' coins)') : '🔒 Toboggan styles · ' + n + '/10 runs'; $('cOut').style.opacity = n >= 5 ? 1 : 0.6; $('cTob').style.opacity = n >= 10 ? 1 : 0.6; }
@@ -931,7 +931,7 @@ function launch(q, power, lag) {
   const r = { q, o: q.g, s: S.s + q.g.position.z * 0.0 - 0.8 + (lag || 0), x: S.x + (Math.random() - 0.5) * 0.8, h: 0.9, vs: S.v * (0.55 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 7 * power, vh: (4 + Math.random() * 6) * power, wx: (Math.random() - 0.3) * 14 * power, wz: (Math.random() - 0.5) * 12 * power, ax: 0, az: 0, t: 0, back: 0, full: power > 0.9, wy: (Math.random() - 0.5) * 6 * power };
   q.rd = r; ragList.push(r);
 }
-window.__launchAll = (pw) => { [pushers[0], pushers[1], man, woman].forEach((q, i) => launch(q, pw * (0.8 + i * 0.12), i * 0.3)); const z = zoneAt(Math.round(S.s)); if (pw >= 1 && z && z.t === 'open') { for (const r of ragList) if (r.full) { r.edge = true; r.x = Math.min(r.x, 0.6); r.vx = -(3.2 + Math.random() * 3); r.vh = 6.5 + Math.random() * 3; r.vs *= 0.6; } setTimeout(() => popText('OVER THE EDGE!', '#ffb13a'), 350); blip(900, 0.9, 0.12, 'sine'); } };
+window.__launchAll = (pw) => { (HD ? [pushers[0], pushers[1]] : [pushers[0], pushers[1], man, woman]).forEach((q, i) => launch(q, pw * (0.8 + i * 0.12), i * 0.3)); const z = zoneAt(Math.round(S.s)); if (pw >= 1 && z && z.t === 'open') { for (const r of ragList) if (r.full) { r.edge = true; r.x = Math.min(r.x, 0.6); r.vx = -(3.2 + Math.random() * 3); r.vh = 6.5 + Math.random() * 3; r.vs *= 0.6; } setTimeout(() => popText('OVER THE EDGE!', '#ffb13a'), 350); blip(900, 0.9, 0.12, 'sine'); } };
 window.__stumble = () => { const q = pushers[Math.random() < 0.5 ? 0 : 1]; if (!q.rd && S.state === 'run') { launch(q, 0.45, 0); toast(['Whoops!', 'Ouch!', 'Mind your feet!'][(Math.random() * 3) | 0]); } };
 function reattach(q) { sled.add(q.g); q.g.rotation.set(0, 0, 0); q.g.scale.set(1, 1, 1); q.rd = null; }
 window.__reattachAll = () => { for (const r of ragList.splice(0)) reattach(r.q); };
@@ -964,9 +964,12 @@ function updateSled(dt, p) {
   pushHold = (S.pushing || S.v < 4) ? 0.6 : pushHold - dt; const tgt = (S.pushing || S.v < 4 || pushHold > 0) ? 1 : 0; pushAmt += (tgt - pushAmt) * Math.min(1, dt * (tgt > pushAmt ? 3 : 1.6));
   animT += dt * (4 + Math.min(S.v, 20) * 0.25);
   const run = pushAmt, amp = clamp(S.v / 4, 0.12, 1), L = (a, b) => a + (b - a) * run;
-  pushers.forEach((q, i) => { if (q.rd) return; const sd = i ? 1 : -1, br = S.brake && S.v > 2 && run < 0.3 ? 1 : 0, ph = animT * 1.4 + i * Math.PI;
-    q.g.position.set(clamp(sd * L(0.52, 0.8), -(W - 0.3) - S.x, (W - 0.3) - S.x), L(0.12, 0) + Math.abs(Math.sin(ph)) * 0.06 * run * amp, L(-1.08, -1.95));
-    q.g.rotation.set(L(0.16, 0.5) - br * 0.3, 0, sd * -0.05 * run);
+  pushers.forEach((q, i) => {
+    if (q.mx) { const rg = q.rd ? 1 : run; q.aRun.setEffectiveWeight(Math.max(rg, 0.001)); q.aIdle.setEffectiveWeight(1 - rg); q.aRun.timeScale = q.rd ? 2.4 : clamp(0.75 + S.v * 0.045, 0.75, 1.7); q.mx.update(dt);
+      const up = (1 - rg) * 1.1; if (up > 0.01) { qT.setFromAxisAngle(zAx, up); q.sh.forEach((b) => b && b.quaternion.premultiply(qT)); qT.setFromAxisAngle(zAx, up * 0.35); q.el.forEach((b) => b && b.quaternion.premultiply(qT)); } }
+    if (q.rd) return; const sd = i ? 1 : -1, br = S.brake && S.v > 2 && run < 0.3 ? 1 : 0, ph = animT * 1.4 + i * Math.PI;
+    q.g.position.set(clamp(sd * L(q.mx ? 0.64 : 0.52, q.mx ? 0.9 : 0.8), -(W - 0.3) - S.x, (W - 0.3) - S.x), L(0.12, 0) + (q.mx ? 0 : Math.abs(Math.sin(ph)) * 0.06 * run * amp), L(q.mx ? -1.2 : -1.08, q.mx ? -2.0 : -1.95));
+    q.g.rotation.set((q.mx ? L(0.1, 0.06) : L(0.16, 0.5)) - br * 0.3, 0, sd * -0.05 * run);
     for (let k = 0; k < 2; k++) { const a = ph + k * Math.PI, th = (Math.sin(a) * 0.9 - 0.25) * amp, kn = 0.25 + 1.0 * Math.max(0, Math.sin(a - 1.2)) * amp;
       q.legs[k].rotation.set(L(-0.3, th), 0, 0); q.legs[k].scale.y = 1; q.knees[k].rotation.x = L(0.55, kn);
       q.arms[k].rotation.set(L(-0.6, -1.5) + br * 0.3, 0, 0); q.elbows[k].rotation.x = L(-1.2, -0.12) + br * 0.5; }
@@ -974,6 +977,7 @@ function updateSled(dt, p) {
   const lean = clamp(-S.steer * 0.14 + sRoll * 2, -0.25, 0.25), up = S.fin ? 1 : clamp(G.boost + (S.v > 24 ? (S.v - 24) / 8 : 0), 0, 1);
   [[man, -0.27], [woman, 0.27]].forEach(([q, x], i) => { if (q.rd) return; q.g.position.set(x, -0.07 + S.bumpY * 0.03, -0.3); q.g.rotation.set(-0.12, 0, lean);
     for (let k = 0; k < 2; k++) { q.legs[k].rotation.set(-1.25, 0, 0); q.legs[k].scale.y = 1; q.knees[k].rotation.x = 0.95; q.arms[k].rotation.set(-0.5 - up * 2.2 + Math.sin(S.time * 9 + i + k) * 0.12 * up, 0, (k ? 1 : -1) * 0.25 * up); q.elbows[k].rotation.x = -0.9 + up * 0.6; } });
+  if (cplG) { cplG.position.y = S.bumpY * 0.03 + up * Math.abs(Math.sin(S.time * 9)) * 0.03; cplG.rotation.z = lean * 0.35; }
   sled.visible = true;
 }
 const vbtn = document.createElement('button'); vbtn.textContent = 'VIEW'; vbtn.style.cssText = 'position:fixed;top:calc(52px + env(safe-area-inset-top));right:14px;z-index:7;background:#0006;color:#fff;border:1px solid #fff6;border-radius:12px;font:12px system-ui;padding:6px 10px';
@@ -1078,6 +1082,49 @@ async function loadProps() {
   if (0) for (const c of cabins) { while (c.g.children.length) c.g.remove(c.g.children[0]); const m = inst('cabin'); m.position.y = -m.userData.top * m.userData.k; c.g.add(m); }
 }
 loadProps();
+// ---------- v19: generated 3D couple-in-toboggan and animated carreiros (procedural ones stay as fallback; #lofi keeps them) ----------
+let HD = 0, cplG = null; const qT = new THREE.Quaternion(), zAx = new THREE.Vector3(0, 0, 1);
+const addScript = (u) => new Promise((res) => { const e = document.createElement('script'); e.src = u; e.onload = () => res(1); e.onerror = () => res(0); document.head.appendChild(e); });
+const glbParse = (name) => new Promise((res) => { const raw = window.GLBS && window.GLBS[name]; if (!raw) return res(null); const bin = atob(raw), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); new THREE.GLTFLoader().parse(buf.buffer, '', res, () => res(null)); });
+const TOBX = [null, { m: [0.5, 0.44, 0.4] }, { w: 0.82 }, { m: [1.28, 1.1, 0.48] }];
+async function loadHD() {
+  if (/lofi/.test(location.hash)) return;
+  await addScript('models/couple.js'); const gl = await glbParse('couple');
+  if (gl) {
+    let mesh = null; gl.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+    const old = mesh.material, tx = old.emissiveMap || old.map, base = tx.image, SZ = 2048;
+    const cv = document.createElement('canvas'); cv.width = cv.height = SZ; const cx = cv.getContext('2d'); cx.drawImage(base, 0, 0, SZ, SZ);
+    const ct = new THREE.CanvasTexture(cv); ct.flipY = tx.flipY; ct.anisotropy = maxAniso;
+    mesh.material = new THREE.MeshLambertMaterial({ map: ct, color: 0xdcdcdc, side: THREE.DoubleSide }); mesh.castShadow = true;
+    const b = new THREE.Box3().setFromObject(gl.scene), c = b.getCenter(new THREE.Vector3()); gl.scene.position.set(-c.x, -b.min.y, -c.z);
+    cplG = new THREE.Group(); cplG.add(gl.scene); const h = new THREE.Group(); h.add(cplG); h.scale.setScalar(1.3); h.position.set(0, 0, 0.12);
+    sled.children.forEach((ch) => { if (ch !== pushers[0].g && ch !== pushers[1].g) ch.visible = false; }); sled.add(h); HD = 1;
+    let mk = null, src = null;
+    window.__paintCouple = (oi, ti) => {
+      const go = () => { cx.drawImage(base, 0, 0, SZ, SZ); if (oi || ti) { if (!src) src = cx.getImageData(0, 0, SZ, SZ); const d = cx.getImageData(0, 0, SZ, SZ), a = d.data, s0 = src.data, m = mk, o = OUT[oi], tb = TOBX[ti];
+          const c1 = [(o[1] >> 16) / 255, ((o[1] >> 8) & 255) / 255, (o[1] & 255) / 255], c2 = [(o[2] >> 16) / 255, ((o[2] >> 8) & 255) / 255, (o[2] & 255) / 255];
+          for (let i = 0; i < a.length; i += 4) { const ms = m[i], md = m[i + 1], mw = m[i + 2]; if (ms + md + mw < 24) continue; const r = s0[i], g = s0[i + 1], bl = s0[i + 2], L = Math.max(r, g, bl);
+            let R2 = r, G2 = g, B2 = bl;
+            if (oi && ms > 24) { const k = ms / 255, f = Math.min(1.12, L / 215) * 255; R2 += (c1[0] * f - R2) * k; G2 += (c1[1] * f - G2) * k; B2 += (c1[2] * f - B2) * k; }
+            if (oi && md > 24) { const k = md / 255, f = Math.min(1.12, L / 225) * 255; R2 += (c2[0] * f - R2) * k; G2 += (c2[1] * f - G2) * k; B2 += (c2[2] * f - B2) * k; }
+            if (tb && mw > 24) { const k = mw / 255; if (tb.m) { R2 += (Math.min(255, r * tb.m[0]) - R2) * k; G2 += (Math.min(255, g * tb.m[1]) - G2) * k; B2 += (Math.min(255, bl * tb.m[2]) - B2) * k; } else { const w = Math.min(255, (r * 0.5 + g * 0.4 + bl * 0.1) * 1.55 + 18) , kk = k * tb.w; R2 += (w - R2) * kk; G2 += (w * 0.98 - G2) * kk; B2 += (w * 0.93 - B2) * kk; } }
+            a[i] = R2; a[i + 1] = G2; a[i + 2] = B2; }
+          cx.putImageData(d, 0, 0); } ct.needsUpdate = true; };
+      if (!(oi || ti) || mk) return go();
+      const im = new Image(); im.onload = () => { const c2 = document.createElement('canvas'); c2.width = c2.height = SZ; const x2 = c2.getContext('2d'); x2.drawImage(im, 0, 0, SZ, SZ); mk = x2.getImageData(0, 0, SZ, SZ).data; go(); }; im.src = 'textures/couple_mask.png';
+    };
+    window.__paintCouple(LS('mtOut') % OUT.length, LS('mtTob') % TOB.length);
+  }
+  await addScript('models/carreiro.js');
+  for (const q of pushers) { const g2 = await glbParse('carreiro'); if (!g2) break; const m = g2.scene;
+    m.traverse((o) => { if (o.isMesh) { const tx = o.material.map; if (tx) { tx.encoding = THREE.LinearEncoding; tx.needsUpdate = true; } o.material = new THREE.MeshLambertMaterial({ map: tx, color: 0xd2d2d2, skinning: true }); o.castShadow = true; o.frustumCulled = false; } });
+    q.g.children.forEach((ch) => { ch.visible = false; }); const h = new THREE.Group(); h.add(m); h.rotation.y = -Math.PI / 2; h.scale.setScalar(1.74); h.position.y = 0.87; q.g.add(h);
+    const fix = (c) => { c.tracks.forEach((t) => { if (/position$/.test(t.name)) for (let i = 3; i < t.values.length; i += 3) { t.values[i] = t.values[0]; t.values[i + 2] = t.values[2]; } }); return c; };
+    const mx = new THREE.AnimationMixer(m), clip = (n) => fix(g2.animations.find((a) => a.name === n) || g2.animations[0]);
+    q.aRun = mx.clipAction(clip('run')); q.aIdle = mx.clipAction(clip('idle')); q.aRun.play(); q.aIdle.play(); if (q === pushers[1]) q.aRun.time = 0.58;
+    q.sh = [m.getObjectByName('bone_7'), m.getObjectByName('bone_14')]; q.el = [m.getObjectByName('bone_8'), m.getObjectByName('bone_15')]; q.mx = mx; }
+}
+loadHD();
 // ---------- loop ----------
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize(); reset();

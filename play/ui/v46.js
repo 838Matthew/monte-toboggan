@@ -1,0 +1,2 @@
+// v46 home: logo + framed painting
+(function(){const add=()=>{const hm=document.getElementById('hm');if(!hm||document.getElementById('h46'))return !!hm;const d=document.createElement('div');d.id='h46';d.innerHTML='<div class="lg"></div><div class="fr"><i></i><u></u></div>';const a=document.getElementById('hmArt');hm.insertBefore(d,a?a.nextSibling:hm.firstChild);return true};const t=setInterval(()=>{if(add())clearInterval(t)},200)})();

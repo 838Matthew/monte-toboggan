@@ -12,7 +12,7 @@
 
 /* ---------- home ---------- */
 #scn.home{display:none!important}
-#hmArt{height:100%!important;background:url(home_gold.jpg) center 64%/cover no-repeat!important;animation:k44In 1.6s var(--k-out) backwards,k44Kb 22s ease-in-out 1.6s infinite alternate!important;transform-origin:50% 70%}
+html body #hm #hmArt{height:100%!important;background:url(home_gold.jpg) center 64%/cover no-repeat!important;animation:k44In 1.6s var(--k-out) backwards,k44Kb 22s ease-in-out 1.6s infinite alternate!important;transform-origin:50% 70%}
 html body #hm #hmArt{background-size:cover!important;background-position:center 100%!important;background-repeat:no-repeat!important}
 html body.n44 #hm #hmArt{background-image:url(home_blue.jpg)!important}
 @keyframes k44In{from{transform:scale(1.18);filter:brightness(.3) blur(6px)}to{transform:none;filter:none}}

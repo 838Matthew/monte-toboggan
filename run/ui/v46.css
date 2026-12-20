@@ -87,3 +87,7 @@ html body #hm #hmArt,html body.n44 #hm #hmArt{background-position:50% 74px!impor
 }
 /* v50: PLAY opens the level selector; no level card on home */
 #hmCrs{display:none!important}
+/* v53: images come through blob URLs when available (retried), song toast no longer sits on the logo */
+html body #hm #hmArt,html body.n44 #hm #hmArt{background-image:var(--l46art,url(l46_day.webp))!important}
+html body #h46 .lg{background-image:var(--l46logo,url(l46_logo.webp))!important}
+#np{top:auto!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}

@@ -77,8 +77,13 @@ html body #hm #hmArt,html body.n44 #hm #hmArt{-webkit-mask-image:none!important;
 #hmMain{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 #h46{top:calc(env(safe-area-inset-top) + 84px)!important}
 #setBtn{left:calc(22px + env(safe-area-inset-left))!important;top:calc(20px + env(safe-area-inset-top))!important;width:40px!important;height:40px!important;padding:8px!important}
-/* v49: medium-height phones (in-app browser ~393x715): lift the painting so the couple stays above the card */
+/* v51: medium-height phones: painting low enough to see the marina, smaller logo, lower buttons */
 @media (max-aspect-ratio:3/5) and (max-height:780px){
-html body #hm #hmArt,html body.n44 #hm #hmArt{background-position:50% -34px!important}
-#hm:before{background:linear-gradient(#0b1230 0,rgba(11,18,48,0) 16vw),linear-gradient(rgba(11,18,48,0) calc(98vw - 34px),#0b1230 calc(136vw - 34px))}
+html body #hm #hmArt,html body.n44 #hm #hmArt{background-position:50% 74px!important}
+#hm:before{background:linear-gradient(#0b1230 0,#0b1230 74px,rgba(11,18,48,0) calc(74px + 20vw)),linear-gradient(rgba(11,18,48,0) calc(74px + 98vw),#0b1230 calc(74px + 136vw))}
+#h46 .lg{width:min(60vw,22vh,300px)!important}
+#h46{top:calc(env(safe-area-inset-top) + 64px)!important}
+#hmMain{bottom:calc(52px + env(safe-area-inset-bottom))!important;gap:16px!important}
 }
+/* v50: PLAY opens the level selector; no level card on home */
+#hmCrs{display:none!important}

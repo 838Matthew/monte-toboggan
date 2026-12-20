@@ -1570,7 +1570,7 @@ const UI = window.__UI = { sec: 'home', tab: 0, pv: {}, ang: 2.5, angV: 0, hop: 
   hm.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { audioInit(); setMusic(); go(b.dataset.go); }; });
   hm.querySelectorAll('.bk').forEach((b) => { b.onclick = () => go('home'); });
   $('hmCrs').onclick = () => { audioInit(); setMusic(); go('crs'); };
-  $('hmPlay').onclick = () => { go('home'); start(); };
+  $('hmPlay').onclick = () => { audioInit(); setMusic(); go('crs'); };
   crsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && +b.dataset.i <= UNL()) setTimeout(() => go('home'), 180); });
   $('shWho').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; blip(600, 0.08, 0.08, 'triangle');
     if (b.dataset.w) { UI.who = b.dataset.w; if (window.__gest) window.__gest(UI.who === 'A' ? 0 : 1, 0); }

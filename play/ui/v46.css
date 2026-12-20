@@ -24,3 +24,18 @@ html body.n44 #h46 .fr i{background-image:url(l46_night.webp)}
 .chip i{display:none!important}
 @media (min-width:700px){#h46 .fr{width:min(70vw,calc(100vh - 730px),520px)}#hmMain{transform:scale(1.25);transform-origin:50% 100%}#hmNav b{width:72px!important;height:72px!important}}
 @media (max-height:700px){#h46 .lg{width:min(70vw,36vh,470px)}}
+/* batch 2 kit */
+img.si{height:1.25em;width:auto;vertical-align:-.25em;margin:0 1px;display:inline-block}
+#hmCrs em img.si{height:22px}
+.lvB i img.si{height:12px;margin:0}
+#hmNav b img{height:38px!important;width:auto!important;max-width:46px;object-fit:contain}
+#resS i{width:70px!important;height:70px!important;background:url(l46_star0.webp) center/contain no-repeat!important}
+#resS i:nth-child(2){width:88px!important;height:88px!important}
+#resS i.won{background-image:url(l46_star1.webp)!important}
+#pbtn{background:url(l46_sq.webp) center/contain no-repeat!important}
+#pbtn:before{content:"";position:absolute;inset:24%;background:url(l46_i_pause.webp) center/contain no-repeat}
+#pbtn{font-size:0!important;position:fixed}
+html body #lvPlay{background:none!important;border:0!important;border-image:url(l46_play.webp) 100 fill/24px stretch!important;border-width:24px!important;border-style:solid!important;border-color:transparent!important;box-shadow:none!important;color:#fff2d6!important;text-shadow:0 2px 0 #5a1a08;min-width:110px;padding:0 6px!important;font-family:Georgia,serif!important;letter-spacing:.14em;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+html body #lvPlay:active{border-image-source:url(l46_playp.webp)!important}
+#lvC li u{display:inline-block;width:14px;height:14px;background:url(l46_star0.webp) center/contain no-repeat;color:transparent!important;vertical-align:-2px}
+#lvC li.ok u{background-image:url(l46_star1.webp)}

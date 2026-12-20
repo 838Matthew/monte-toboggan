@@ -157,13 +157,31 @@
 <script src="models/cabin.js"></script>
 <script src="path.js"></script>
 <script src="game.js"></script>
+<style>
+#ofl{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(6,10,26,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));animation:oflI .5s ease both}
+@keyframes oflI{from{opacity:0}to{opacity:1}}
+#ofl .pn{width:min(92vw,420px);max-height:100%;overflow:auto;box-sizing:border-box;border:34px solid transparent;border-image:url(ui/l46_card.webp) 90 fill/34px stretch;padding:0 6px;color:#2b2233;font-family:Nunito,system-ui,sans-serif;text-align:center;filter:drop-shadow(0 12px 24px rgba(0,0,0,.55))}
+#ofl h2{margin:4px 0 6px;font:700 24px Georgia,serif;color:#3a2a1a}
+#ofl p{margin:0 0 12px;font:600 14px/1.35 system-ui;color:#5d5442}
+#ofl .bar{height:20px;border-radius:12px;background:#d9c9a4;border:2px solid #b78a3c;overflow:hidden;margin:6px 6px 8px}
+#ofl .bar i{display:block;height:100%;width:0;background:linear-gradient(#f6c453,#d9962a);border-radius:10px;transition:width .4s}
+#ofl .pc{font:800 18px Georgia,serif;color:#a4411e}
+#ofl ol{text-align:left;margin:4px 4px 12px 0;padding-left:26px;font:600 15px/1.4 system-ui;color:#3a2f22}
+#ofl ol li{margin:7px 0}#ofl ol b{color:#a4411e}
+#ofl button{display:block;margin:6px auto 2px;border:22px solid transparent;border-image:url(ui/l46_play.webp) 100 fill/22px stretch;background:none;color:#fff2d6;font:700 18px Georgia,serif;letter-spacing:.12em;padding:0 22px;min-height:20px;text-shadow:0 2px 0 #5a1a08}
+#ofl small{display:block;margin-top:8px;font:600 12px system-ui;color:#8a7d66;text-decoration:underline}
+</style>
 <script src="offline.js"></script>
 <script>if('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) { navigator.serviceWorker.register('sw.js');
-(async()=>{ if(!self.caches||!self.MT_FILES) return; const el=document.createElement('div'); el.style.cssText='position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));z-index:98;text-align:center;font:600 12px system-ui;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none'; document.body.appendChild(el);
-  const c=await caches.open(MT_V), F=MT_FILES, tot=F.length; let done=0, bad=0; const show=()=>{ el.textContent='Saving for offline play… '+Math.round(done/tot*100)+'%  (stay online)'; };
+(async()=>{ if(!self.caches||!self.MT_FILES) return; const stand=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches, isPad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); let ov=null,okey='mtOff_'+MT_V, seen=false; try{seen=localStorage.getItem(okey)==='1'}catch(_){}
+  const mk=()=>{ if(stand||seen||ov) return; ov=document.createElement('div'); ov.id='ofl'; ov.innerHTML='<div class="pn"><h2>Getting ready to play offline</h2><p>Keep this page open and stay online. Takes a minute or two on Wi-Fi.</p><div class="bar"><i></i></div><div class="pc">0%</div><small id="oflSkip">Skip and play now</small></div>'; document.body.appendChild(ov); ov.querySelector('#oflSkip').onclick=()=>{ov.remove();ov=null;seen=true}; };
+  const prog=(p)=>{ if(!ov) return; ov.querySelector('.bar i').style.width=p+'%'; ov.querySelector('.pc').textContent=p+'%'; };
+  const steps=()=>{ if(!ov) return; try{localStorage.setItem(okey,'1')}catch(_){} const shareWhere=isPad?'the top of the screen':'the bottom of the screen'; ov.querySelector('.pn').innerHTML='<h2>Ready to play offline \u2713</h2><p>Now put it on your home screen like an app:</p><ol><li>Open this page in <b>Safari</b> (not inside another app).</li><li>Tap the <b>Share</b> button (a square with an arrow), at '+shareWhere+'.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the game from the new icon. It works with no internet, even in Airplane Mode.</li></ol><button id="oflGo">PLAY</button>'; ov.querySelector('#oflGo').onclick=()=>{ov.remove();ov=null}; };
+  const el=document.createElement('div'); el.style.cssText='position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));z-index:98;text-align:center;font:600 12px system-ui;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none'; document.body.appendChild(el);
+  const c=await caches.open(MT_V), F=MT_FILES, tot=F.length; let done=0, bad=0; const show=()=>{ mk(); prog(Math.round(done/tot*100)); el.textContent=ov?'':'Saving for offline play… '+Math.round(done/tot*100)+'%  (stay online)'; };
   const one=async(f)=>{ try{ if(!(await c.match(f,{ignoreSearch:true}))){ let ok=false; for(let k=0;k<3&&!ok;k++){ try{ const r=await fetch(f,{cache:'reload'}); if(r.status===200){ await c.put(f,r); ok=true; } }catch(_){ await new Promise(r=>setTimeout(r,800)); } } if(!ok) bad++; } }catch(_){ bad++; } done++; show(); };
   const idle=()=>new Promise(r=>{ const t=()=>{ const L=document.getElementById('load'), S=window.__dbg&&window.__dbg.S; if(!L && !(S&&S.state==='run') && document.visibilityState==='visible') r(); else setTimeout(t,1500); }; t(); });
   await idle(); await new Promise(r=>setTimeout(r,6000)); show(); let i=0; while(i<F.length){ await idle(); await one(F[i++]); }
-  if(bad){ el.textContent='Offline save not finished ('+bad+' files). Open again while online.'; el.style.color='#ffb13a'; } else { el.textContent='✓ Ready to play offline · '+MT_V.replace('mt-',''); caches.keys().then(ks=>ks.filter(x=>x!==MT_V).forEach(x=>caches.delete(x))); el.style.color='#7dffa0'; setTimeout(()=>el.remove(),15000); } })(); }</script>
+  if(bad){ el.textContent='Offline save not finished ('+bad+' files). Open again while online.'; el.style.color='#ffb13a'; } else { el.textContent='✓ Ready to play offline · '+MT_V.replace('mt-',''); caches.keys().then(ks=>ks.filter(x=>x!==MT_V).forEach(x=>caches.delete(x))); el.style.color='#7dffa0'; if(ov) steps(); else try{localStorage.setItem(okey,'1')}catch(_){}; setTimeout(()=>el.remove(),15000); } })(); }</script>
 </body>
 </html>

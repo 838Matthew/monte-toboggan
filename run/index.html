@@ -164,6 +164,6 @@
   const one=async(f)=>{ try{ if(!(await c.match(f,{ignoreSearch:true}))){ let ok=false; for(let k=0;k<3&&!ok;k++){ try{ const r=await fetch(f,{cache:'reload'}); if(r.status===200){ await c.put(f,r); ok=true; } }catch(_){ await new Promise(r=>setTimeout(r,800)); } } if(!ok) bad++; } }catch(_){ bad++; } done++; show(); };
   const idle=()=>new Promise(r=>{ const t=()=>{ const L=document.getElementById('load'), S=window.__dbg&&window.__dbg.S; if(!L && !(S&&S.state==='run') && document.visibilityState==='visible') r(); else setTimeout(t,1500); }; t(); });
   await idle(); await new Promise(r=>setTimeout(r,6000)); show(); let i=0; while(i<F.length){ await idle(); await one(F[i++]); }
-  if(bad){ el.textContent='Offline save not finished ('+bad+' files). Open again while online.'; el.style.color='#ffb13a'; } else { el.textContent='✓ Ready to play offline · '+MT_V.replace('mt-',''); el.style.color='#7dffa0'; setTimeout(()=>el.remove(),15000); } })(); }</script>
+  if(bad){ el.textContent='Offline save not finished ('+bad+' files). Open again while online.'; el.style.color='#ffb13a'; } else { el.textContent='✓ Ready to play offline · '+MT_V.replace('mt-',''); caches.keys().then(ks=>ks.filter(x=>x!==MT_V).forEach(x=>caches.delete(x))); el.style.color='#7dffa0'; setTimeout(()=>el.remove(),15000); } })(); }</script>
 </body>
 </html>

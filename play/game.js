@@ -41,7 +41,7 @@ function skyTexLate(phi) {
   b.src = 'textures/pv_up.jpg';
   return t;
 }
-let TP = !/fp/.test(location.hash);
+let TP = true;
 (() => {
 'use strict';
 // ---------- constants ----------
@@ -766,7 +766,7 @@ function step(dt) {
   if (b && S.v > 0.1) a -= 11 * (1 + 0.25 * UG.b - 0.04 * UG.w);
   if (S.scrape) a -= 2.4;
   if (pu) a += 7; if (S.recover > 0) a += 5 * Math.min(1, S.recover);
-  S.v = Math.max(0, S.v + a * dt);
+  a *= 0.55 + 0.45 * clamp(CI / 45, 0, 1); S.v = Math.max(0, S.v + a * dt); { const vc = 15 + 0.32 * CI; if (S.v > vc && S.state === 'run' && !(S.jy > 0)) S.v += (vc - S.v) * Math.min(1, dt * 1.5); }
   if (S.v < 0.8 && !b && p.slope > 0.02) S.v += 1.0 * dt; // carreiros give it a push when it stalls
   // lateral
   const grip = Math.min(1, S.v / 3);
@@ -1191,7 +1191,7 @@ function updateSled(dt, p) {
   sled.visible = true;
 }
 const vbtn = document.createElement('button'); vbtn.id = 'vbtn'; vbtn.innerHTML = '<b>🎥</b><span>View</span>';
-vbtn.onclick = (e) => { e.stopPropagation(); TP = !TP; toast(TP ? 'Chase view' : 'Rider view'); blip(660, 0.1, 0.1, 'triangle'); }; vbtn.addEventListener('pointerdown', (e) => e.stopPropagation()); document.body.appendChild(vbtn);
+vbtn.style.setProperty('display','none','important'); vbtn.onclick = (e) => { e.stopPropagation(); TP = true; toast(TP ? 'Chase view' : 'Rider view'); blip(660, 0.1, 0.1, 'triangle'); }; vbtn.addEventListener('pointerdown', (e) => e.stopPropagation()); document.body.appendChild(vbtn);
 function updateCamera(dt) {
   rig.visible = !TP; skyDome.position.copy(camera.position); if (window.__pDome) window.__pDome.position.copy(camera.position);
   if (!TP && (S.state === 'crash' || S.state === 'crashed')) { crashCam(dt); return; }
@@ -1836,11 +1836,11 @@ window.__g = { S, start, at, scene, zones, WT, coinList, CRS }; window.__CAM = c
   .seg button.on{background:#f6e7c4;color:#1a1408;opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.35)}.seg button:active{transform:scale(.95)}
   #setReset{width:100%;border:1px solid rgba(255,120,110,.5);background:transparent;color:#ff9b90;font:700 14px system-ui;padding:12px;border-radius:14px;margin-top:4px}
   `; document.head.appendChild(st);
-  const DEF = [['mtSV', 'Camera', [['Behind', 0], ['Rider seat', 1]], ''], ['mtSC', 'Camera distance', [['Near', 1], ['Normal', 0], ['Far', 2]], ''], ['mtSJ', 'Steering', [['Touch anywhere', 0], ['Fixed joystick', 1]], 'Drag left or right to steer, up to push, down to brake.'], ['mtSD', 'Play style', [['Standard', 0], ['Relaxed', 1]], 'Relaxed takes 40% less damage from knocks.'], ['mtSM', 'Music', [['On', 0], ['Off', 1]], ''], ['mtSF', 'Sound effects', [['On', 0], ['Off', 1]], ''], ['mtCheat', 'Cheat sheet', [['Off', 0], ['On', 1]], 'For testing. Opens every level, rider, outfit and toboggan, each stamped EASY UNLOCK so nobody can pretend they earned it. Upgrades still cost coins.']];
+  const DEF = [['mtSC', 'Camera distance', [['Near', 1], ['Normal', 0], ['Far', 2]], ''], ['mtSJ', 'Steering', [['Touch anywhere', 0], ['Fixed joystick', 1]], 'Drag left or right to steer, up to push, down to brake.'], ['mtSD', 'Play style', [['Standard', 0], ['Relaxed', 1]], 'Relaxed takes 40% less damage from knocks.'], ['mtSM', 'Music', [['On', 0], ['Off', 1]], ''], ['mtSF', 'Sound effects', [['On', 0], ['Off', 1]], ''], ['mtCheat', 'Cheat sheet', [['Off', 0], ['On', 1]], 'For testing. Opens every level, rider, outfit and toboggan, each stamped EASY UNLOCK so nobody can pretend they earned it. Upgrades still cost coins.']];
   const b = document.createElement('button'); b.id = 'setBtn'; b.className = 'tap'; b.innerHTML = '<img src="textures/ic_cog.png" alt="Settings">'; document.getElementById('hm').appendChild(b);
   const sp = document.createElement('div'); sp.id = 'setP'; sp.innerHTML = '<div id="setC" class="zk"><h2>Settings<button class="tap">×</button></h2><div id="setRows"></div><button id="setReset" class="tap">Reset all progress</button></div>'; document.body.appendChild(sp);
   for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) sp.addEventListener(ev, (e) => e.stopPropagation());
-  function apply() { TP = !LS('mtSV'); CAMK = [1, 0.8, 1.28][LS('mtSC')] || 1; window.__fixJ = !!LS('mtSJ'); window.__dmK = LS('mtSD') ? 0.6 : 1; window.__sfxOff = !!LS('mtSF'); const mo = !LS('mtSM'); if (MUS.on !== mo) $('mute').click(); }
+  function apply() { TP = true; CAMK = [1, 0.8, 1.28][LS('mtSC')] || 1; window.__fixJ = !!LS('mtSJ'); window.__dmK = LS('mtSD') ? 0.6 : 1; window.__sfxOff = !!LS('mtSF'); const mo = !LS('mtSM'); if (MUS.on !== mo) $('mute').click(); }
   function draw() { $('setRows').innerHTML = DEF.map(([k, lab, opts, note]) => '<div class="setR"><label>' + lab + '</label><div class="seg">' + opts.map(([n, v]) => '<button class="tap' + (LS(k) === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '">' + n + '</button>').join('') + '</div>' + (note ? '<p>' + note + '</p>' : '') + '</div>').join(''); }
   b.onclick = (e) => { e.stopPropagation(); audioInit(); draw(); sp.classList.add('on'); blip(620, 0.1, 0.1, 'triangle'); };
   sp.querySelector('h2 button').onclick = () => sp.classList.remove('on'); sp.onclick = (e) => { if (e.target === sp) sp.classList.remove('on'); };

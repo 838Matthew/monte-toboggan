@@ -103,3 +103,8 @@ html body #hm:not([data-sec=home]) #hmArt{background-image:none!important;backgr
 /* v55: room for the offline bar under the buttons */
 @media (max-aspect-ratio:3/5){#hmMain{bottom:calc(76px + env(safe-area-inset-bottom))!important}}
 @media (max-aspect-ratio:3/5) and (max-height:780px){#hmMain{bottom:calc(74px + env(safe-area-inset-bottom))!important}}
+/* v57: one clean loading screen (home painting + logo + wicker bar); the old painted opening scene is never shown */
+
+html body #load.v36{background:#0b1230 url(l46_night.webp) 50% 38%/cover no-repeat!important}
+html body:not(.n44) #load.v36{background-image:url(l46_day.webp)!important}
+html body #load.v36:before{content:"";position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 8vh);transform:translateX(-50%);width:min(78vw,36vh,440px);aspect-ratio:900/474;background:url(l46_logo.webp) center/contain no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}

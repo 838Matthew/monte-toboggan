@@ -11,7 +11,7 @@
   for (let i = 0; i < 7; i++) html += `<div class="pt" style="left:${15 + Math.random() * 85}%;background-image:url(${P(1 + (i % 11))});animation-duration:${7 + Math.random() * 6}s;animation-delay:${2 + i * 1.6}s"></div>`;
   html += '<div class="tob"></div>';
   html += '<div class="lg"><div class="bst"></div><div class="brd"><b>MONTE</b><span>TOBOGGAN RUN</span><div class="hat"></div></div><div class="rb"><span>FUNCHAL · MADEIRA</span></div></div>';
-  S.innerHTML = html; document.body.appendChild(S);
+  S.innerHTML = html; /* v57: the old painted scene is never added to the page */
   const tob = S.querySelector('.tob');
   let tobA = null;
   function tobSpot() { const c = document.getElementById('hmCrs'); const tw = tob.offsetWidth, th = tob.offsetHeight; const ct = c ? c.getBoundingClientRect().top : innerHeight * 0.6; return [(innerWidth - tw) / 2, Math.max(innerHeight * 0.28, ct - th + 6)]; }

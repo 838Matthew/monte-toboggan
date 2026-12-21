@@ -1238,7 +1238,7 @@ function wipeCam(p, dt) { // close, slow swing round the tumble so the comic fal
   if (!S.wc) S.wc = camera.position.clone(); S.wc.lerp(want, Math.min(1, dt * 3.5)); camera.position.copy(S.wc); camera.lookAt(cx, p.y + 0.7, cz); }
 function camClamp(force) { // keep the play camera on the street side of walls and houses
   const c = camera.position, q = at(S.s, {}); let best = S.s, bd = 1e9; for (let o = -8; o <= 2; o += 1) { const z = at(Math.max(0, S.s + o), {}), dd = (c.x - z.x) ** 2 + (c.z - z.z) ** 2; if (dd < bd) { bd = dd; best = Math.max(0, S.s + o); } }
-  const z = at(best, q), dx = c.x - z.x, dz = c.z - z.z, lat = dx * z.tz - dz * z.tx, al = dx * z.tx + dz * z.tz, sd = lat > 0 ? 1 : -1, wt = WT[sd][Math.max(0, Math.min(N, best | 0))] || 0, lim = W - 0.35;
+  const z = at(best, q), dx = c.x - z.x, dz = c.z - z.z, lat = dx * z.tz - dz * z.tx, al = dx * z.tx + dz * z.tz, sd = lat > 0 ? 1 : -1, wt = WT[sd][Math.max(0, Math.min(N, best | 0))] || 0, lim = W - 0.85;
   let nl = lat; if (Math.abs(lat) > lim && (force || c.y - z.y < wt + 0.4)) nl = sd * lim;
   if (c.y - z.y < 3.2) for (const k of cars) { if (Math.abs(best - k.s) > k.half + 1.2) continue; const inner = W - k.w - 0.45; if (nl * k.side > inner) nl = k.side * inner; } // never inside or on top of a parked car
   if (nl !== lat) { c.x = z.x + z.tz * nl + z.tx * al; c.z = z.z - z.tx * nl + z.tz * al; } }
@@ -1258,7 +1258,7 @@ function crashStep(dt) {
   for (let k = 0; k < 2 && S.v > 3; k++) { const p = at(S.s, tmp2); spark(p.x + p.tz * S.x, p.y + 0.1, p.z - p.tx * S.x, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3); }
   if (S.crashT > 2.8 && S.state === 'crash') {
     S.state = 'crashed'; hud.ovTitle.style.color = ''; hud.ovTitle.textContent = 'Wiped out';
-    hud.ovBody.textContent = (S.lostC ? 'You dropped ' + S.lostC + ' coins.\n' : '') + 'Back on from checkpoint ' + S.cp + ' (+5 s penalty).'; hud.go.textContent = 'Carry on'; hud.ov.classList.remove('hide');
+    hud.ovBody.textContent = (S.lostC ? 'You dropped ' + S.lostC + ' coins.\n' : '') + 'Back on from checkpoint ' + S.cp + ' (+5 s penalty).'; hud.go.textContent = 'Carry on'; { const th = $('toHome'); if (th) { th.style.display = ''; th.style.zIndex = 5; } } hud.ov.classList.remove('hide');
   }
 }
 function resume() {

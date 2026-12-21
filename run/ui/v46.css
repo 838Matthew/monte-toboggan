@@ -95,3 +95,5 @@ html body #h46 .lg{background-image:var(--l46logo,url(l46_logo.webp))!important}
 /* v54: the wardrobe/garage 3D preview must show through: painting backdrop and overlays only on the home section */
 #hm:not([data-sec=home]):before,#hm:not([data-sec=home]):after{display:none!important}
 html body #hm:not([data-sec=home]) #hmArt{background-image:none!important;background-color:transparent!important;animation:none!important}
+/* v54: +12% colour pop in the run */
+#c{filter:saturate(1.14) contrast(1.04)}

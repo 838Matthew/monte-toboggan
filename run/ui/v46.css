@@ -61,7 +61,7 @@ html body #hm #hmArt,html body.n44 #hm #hmArt{background-size:100% auto!importan
 @keyframes k48Y{from{transform:scale(1)}to{transform:scale(1.05)}}
 }
 @media (max-aspect-ratio:3/5){
-html body #hm{background:#0b1230}
+html body #hm[data-sec=home]{background:#0b1230}
 html body #hm #hmArt,html body.n44 #hm #hmArt{background-color:transparent!important;-webkit-mask-image:linear-gradient(transparent 0,#000 21%,#000 66%,transparent 80%);mask-image:linear-gradient(transparent 0,#000 21%,#000 66%,transparent 80%)}
 }
 @media (max-aspect-ratio:3/5) and (max-height:700px){html body #hm #hmArt,html body.n44 #hm #hmArt{background-position:50% 40px!important}}
@@ -91,3 +91,7 @@ html body #hm #hmArt,html body.n44 #hm #hmArt{background-position:50% 74px!impor
 html body #hm #hmArt,html body.n44 #hm #hmArt{background-image:var(--l46art,url(l46_day.webp))!important}
 html body #h46 .lg{background-image:var(--l46logo,url(l46_logo.webp))!important}
 #np{top:auto!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}
+
+/* v54: the wardrobe/garage 3D preview must show through: painting backdrop and overlays only on the home section */
+#hm:not([data-sec=home]):before,#hm:not([data-sec=home]):after{display:none!important}
+html body #hm:not([data-sec=home]) #hmArt{background-image:none!important;background-color:transparent!important;animation:none!important}

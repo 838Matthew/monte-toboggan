@@ -97,3 +97,9 @@ html body #h46 .lg{background-image:var(--l46logo,url(l46_logo.webp))!important}
 html body #hm:not([data-sec=home]) #hmArt{background-image:none!important;background-color:transparent!important;animation:none!important}
 /* v54: +12% colour pop in the run */
 #c{filter:saturate(1.14) contrast(1.04)}
+/* v55: the old painted opening scene only serves the loading screen; never shown on the home menu */
+#scn.home,#scn.sec{display:none!important}
+#ov.home,#ov .home{display:none!important}
+/* v55: room for the offline bar under the buttons */
+@media (max-aspect-ratio:3/5){#hmMain{bottom:calc(76px + env(safe-area-inset-bottom))!important}}
+@media (max-aspect-ratio:3/5) and (max-height:780px){#hmMain{bottom:calc(74px + env(safe-area-inset-bottom))!important}}

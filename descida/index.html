@@ -124,6 +124,27 @@
 @keyframes ln{from{transform:translate(0,0) rotate(-14deg)}to{transform:translate(380%,90vw) rotate(-14deg)}}
 </style>
 <link rel="stylesheet" href="ui/opening.css"><script src="ui/opening.js"></script><link rel="stylesheet" href="ui/v44.css"><link rel="stylesheet" href="ui/v46.css"><script src="ui/v44.js"></script><script src="ui/v46.js"></script>
+<style>
+#trav{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:radial-gradient(120% 80% at 50% 36%,#22375c 0%,#0e1728 62%,#070b15 100%);opacity:0;transition:opacity .4s;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
+#trav.on{opacity:1}
+#trav .k{font:700 12px Nunito,system-ui,sans-serif;letter-spacing:.32em;color:#e9c77a;text-transform:uppercase;margin-bottom:8px}
+#trav .n{font:italic 700 clamp(30px,9vw,46px)/1.05 Playfair,Georgia,serif;color:#fff6e2;text-shadow:0 3px 14px rgba(0,0,0,.6);margin-bottom:20px;text-align:center}
+#trav .cd{height:min(48vh,440px);aspect-ratio:336/597;border-radius:14px;background:#f3e6c8 center/cover no-repeat;border:5px solid #f6ecd2;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px #b78a3c;transform:rotate(-2.5deg);animation:travC 5s ease-in-out infinite alternate}
+@keyframes travC{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(1.5deg) translateY(-8px)}}
+#trav .rt{position:relative;width:min(70vw,300px);height:4px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:34px}
+#trav .rt i{position:absolute;left:0;top:0;bottom:0;width:4%;border-radius:3px;background:linear-gradient(90deg,#d9962a,#f6c453);transition:width .5s}
+#trav .rt b{position:absolute;top:50%;left:4%;width:38px;height:38px;margin:-27px 0 0 -19px;background:url(ui/ld_tob.webp) center/contain no-repeat;transition:left .5s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+#trav .rt:before,#trav .rt:after{content:'';position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:#f6c453;box-shadow:0 0 0 3px rgba(246,196,83,.25)}
+#trav .rt:before{left:-5px}#trav .rt:after{right:-5px}
+#trav .fr{display:flex;justify-content:space-between;width:min(70vw,300px);margin-top:12px;font:700 11px Nunito,system-ui,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.62);text-transform:uppercase}
+</style>
+<script>
+// "Travelling to..." scene shown while a different area of Funchal loads
+window.__trav=function(name,d,from){ if(document.getElementById('trav')) return; var o=document.createElement('div'); o.id='trav'; o.innerHTML='<div class="k">Travelling to</div><div class="n"></div><div class="cd"></div><div class="rt"><i></i><b></b></div><div class="fr"><span></span><span></span></div>'; o.querySelector('.n').textContent=name; if(d>=0&&d<6) o.querySelector('.cd').style.backgroundImage='url(ui/cd_'+d+'.webp)'; var f=o.querySelectorAll('.fr span'); f[0].textContent=from||''; f[1].textContent=name; (document.body||document.documentElement).appendChild(o); requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add('on')})}); return o; };
+(function(){ var t=null; try{ t=JSON.parse(sessionStorage.getItem('mtTrav')||'null'); sessionStorage.removeItem('mtTrav'); }catch(_){} if(!t) return;
+  document.addEventListener('DOMContentLoaded',function(){ var o=window.__trav(t.n,t.d,t.f); if(!o) return; o.style.transition='none'; o.classList.add('on'); var i=o.querySelector('.rt i'), b=o.querySelector('.rt b'), t0=Date.now();
+    var iv=setInterval(function(){ var L=document.getElementById('load'), w=L?parseFloat((document.getElementById('ldb')||{style:{}}).style.width)||4:100; i.style.width=w+'%'; b.style.left=w+'%'; if(!L&&Date.now()-t0>1600){ clearInterval(iv); o.style.transition='opacity .5s'; o.classList.remove('on'); setTimeout(function(){o.remove()},520); } },150); }); })();
+</script>
 <div id="load" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">
 <div class="ln" style="top:8%"></div><div class="ln" style="top:34%;animation-delay:.5s;opacity:.6"></div><div class="ln" style="top:58%;animation-delay:1s;opacity:.4"></div>
 <div class="ic"></div><div class="sh"></div>

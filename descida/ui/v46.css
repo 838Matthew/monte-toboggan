@@ -108,3 +108,16 @@ html body #hm:not([data-sec=home]) #hmArt{background-image:none!important;backgr
 html body #load.v36{background:#0b1230 url(l46_night.webp) 50% 38%/cover no-repeat!important}
 html body:not(.n44) #load.v36{background-image:url(l46_day.webp)!important}
 html body #load.v36:before{content:"";position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 8vh);transform:translateX(-50%);width:min(78vw,36vh,440px);aspect-ratio:900/474;background:url(l46_logo.webp) center/contain no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+
+/* v58 golden hour grade */
+body.tg #c{filter:saturate(1.1) contrast(1.05)}
+body.tg:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 120% 95% at 50% 46%,rgba(0,0,0,0) 52%,rgba(30,14,8,.26) 100%)}
+
+/* v58 speed bottom-left (big, like a speedo) and mini route map top-right */
+#mini{position:fixed;z-index:4;right:calc(14px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:64px;height:92px;border-radius:16px;background:rgba(18,22,38,.46);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.14);pointer-events:none}
+body.home #mini{display:none}
+#hud>div:last-child{position:fixed!important;left:calc(18px + env(safe-area-inset-left));bottom:calc(58px + env(safe-area-inset-bottom));top:auto!important;right:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;display:flex;align-items:baseline;gap:6px;text-shadow:0 2px 0 rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.45)}
+#kmh{font-size:54px!important;font-weight:900!important;font-style:italic;line-height:.9;letter-spacing:-1px;color:#fff}
+#hud>div:last-child .u{font-size:13px!important;font-weight:800!important;font-style:italic;letter-spacing:1px;opacity:.9}
+#mute{top:calc(112px + env(safe-area-inset-top))!important;right:calc(24px + env(safe-area-inset-right))!important}
+#hud>div:last-child{bottom:calc(66px + env(safe-area-inset-bottom))}

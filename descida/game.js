@@ -77,7 +77,7 @@ function at(s, o = _o) {
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-const LD = { n: 0, tot: 30, tex: 1 }; const ldTick = () => { LD.n++; const b = document.getElementById('ldb'); if (b) b.style.width = Math.min(96, 6 + LD.n / LD.tot * 90) + '%'; };
+const LD = { n: 0, tot: 54, tex: 1 }; const ldTick = () => { LD.n++; const b = document.getElementById('ldb'); if (b) b.style.width = Math.min(96, 6 + LD.n / LD.tot * 90) + '%'; };
 THREE.DefaultLoadingManager.onStart = () => { LD.tex = 1; }; THREE.DefaultLoadingManager.onLoad = () => { LD.tex = 0; };
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('c');
@@ -966,7 +966,7 @@ function gameplay(dt) {
     if (c.taken || !near || c.s > CB - 1) { if (c.vis) { cdummy.scale.set(0, 0, 0); cdummy.updateMatrix(); coinMesh.setMatrixAt(i, cdummy.matrix); c.vis = false; } continue; }
     if (S.state === 'run' && Math.abs(c.s - S.s) < 5.5 && Math.abs(c.x + (c.dx || 0) - S.x) < 1.6) c.dx = (c.dx || 0) + (S.x - c.x - (c.dx || 0)) * Math.min(1, dt * 8);
     const cx = c.x + (c.dx || 0), p = at(c.s, tmp2); cdummy.position.set(p.x + p.tz * cx, p.y + 0.75 + (c.h || 0) + Math.sin(S.time * 4 + c.ph) * 0.08, p.z - p.tx * cx); cdummy.rotation.set(0, Math.atan2(p.tx, p.tz) + S.time * 4 + c.ph, 0); { const cd = cdummy.position.distanceTo(camera.position), k = cd < 1.2 ? 0 : cd < 3.2 ? (cd - 1.2) / 2 : 1; cdummy.scale.set(k, k, k); } cdummy.updateMatrix(); coinMesh.setMatrixAt(i, cdummy.matrix); c.vis = true;
-    if (S.state === 'run' && Math.abs(c.s - S.s) < 1.6 && Math.abs(cx - S.x) < (c.h ? 1.5 : 1.05) && (!c.h || Math.abs((S.jy || 0) - c.h) < 1.5)) { c.taken = true; c.tk = 0; G.coins++; G.combo++; G.comboT = 3.2; addScore(10); if (G.combo % 12 === 0) popText('OLÉ!'); const f0 = 700 + Math.min(G.combo, 14) * 55; blip(f0, 0.14, 0.12); setTimeout(() => blip(f0 * 1.5, 0.16, 0.1), 55); for (let k = 0; k < 3; k++) spark(cdummy.position.x, cdummy.position.y, cdummy.position.z, (Math.random() - 0.5) * 3, 2 + Math.random() * 2, (Math.random() - 0.5) * 3); gcn.style.transform = 'scale(1.45)'; setTimeout(() => (gcn.style.transform = ''), 110); if (G.combo % 5 === 0) popText('x' + mult() + ' COMBO!', '#7dffb0'); }
+    if (S.state === 'run' && Math.abs(c.s - S.s) < 1.6 && Math.abs(cx - S.x) < (c.h ? 1.5 : 1.05) && (!c.h || Math.abs((S.jy || 0) - c.h) < 1.5)) { c.taken = true; c.tk = 0; G.coins++; G.combo++; G.comboT = 3.2; addScore(10); if (G.combo % 12 === 0) popText('OLÉ!'); const f0 = 700 + Math.min(G.combo, 14) * 55; blip(f0, 0.14, 0.12); setTimeout(() => blip(f0 * 1.5, 0.16, 0.1), 55); for (let k = 0; k < 3; k++) spark(cdummy.position.x, cdummy.position.y, cdummy.position.z, (Math.random() - 0.5) * 3, 2 + Math.random() * 2, (Math.random() - 0.5) * 3); gcn.style.transform = 'scale(1.14)'; setTimeout(() => (gcn.style.transform = ''), 110); if (G.combo % 5 === 0) popText('x' + mult() + ' COMBO!', '#7dffb0'); }
   }
   if (gcn.__n !== G.coins) { gcn.__n = G.coins; gcn.innerHTML = '<i></i>' + G.coins; }
   coinMesh.instanceMatrix.needsUpdate = true;
@@ -1288,7 +1288,7 @@ function updateCamera(dt) {
     if (window.__camO) { const o = window.__camO; camera.position.set(sled.position.x + nx * o[0] + p.tx * o[1], p.y + o[2], sled.position.z + nz * o[0] + p.tz * o[1]); camera.lookAt(sled.position.x, p.y + 0.8, sled.position.z); }
     const sl = document.getElementById('streaks'); if (sl) sl.style.opacity = clamp((S.v - 8) / 14 + G.boost, 0, 0.95);
   }
-  { const asp = camera.aspect, base = 66 + Math.min(S.v, 28) * 0.95 + G.boost * 12 + Math.min(S.jy || 0, 3) * 2.6, want = asp < 1 ? Math.min(104, base * (1 + (1 - asp) * 0.75)) : base; camera.fov += (want - camera.fov) * Math.min(1, dt * 3); } camera.updateProjectionMatrix();
+  { const asp = camera.aspect, base = 64 + Math.min(S.v, 28) * 0.6 + G.boost * 8 + Math.min(S.jy || 0, 3) * 2.6, want = asp < 1 ? Math.min(94, base * (1 + (1 - asp) * 0.75)) : base; camera.fov += (want - camera.fov) * Math.min(1, dt * 3); } camera.updateProjectionMatrix();
   for (const m of bbs) m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
   // carreiros lean with steering
   arms[0].position.x = -0.82 + S.steer * 0.1; arms[1].position.x = 0.82 + S.steer * 0.1;
@@ -1306,11 +1306,14 @@ function wipeCam(p, dt) { // close, slow swing round the tumble so the comic fal
   for (const r of ragList) { const o = r.o.position, h = Math.hypot(o.x - want.x, o.z - want.z); if (h < 2.4) want.y = Math.max(want.y, o.y + 1.3 + (2.4 - h) * 0.8); }
   if (!S.wc) S.wc = camera.position.clone(); S.wc.lerp(want, Math.min(1, dt * 3.5)); camera.position.copy(S.wc); camera.lookAt(cx, p.y + 0.7, cz); }
 function camClamp(force) { // keep the play camera on the street side of walls and houses
-  const c = camera.position, q = at(S.s, {}); let best = S.s, bd = 1e9; for (let o = -8; o <= 2; o += 1) { const z = at(Math.max(0, S.s + o), {}), dd = (c.x - z.x) ** 2 + (c.z - z.z) ** 2; if (dd < bd) { bd = dd; best = Math.max(0, S.s + o); } }
+  const c = camera.position, q = at(S.s, {}); let best = S.s, bd = 1e9; for (let o = -16; o <= 2; o += 1) { const z = at(Math.max(0, S.s + o), {}), dd = (c.x - z.x) ** 2 + (c.z - z.z) ** 2; if (dd < bd) { bd = dd; best = Math.max(0, S.s + o); } }
   const z = at(best, q), dx = c.x - z.x, dz = c.z - z.z, lat = dx * z.tz - dz * z.tx, al = dx * z.tx + dz * z.tz, sd = lat > 0 ? 1 : -1, wt = WT[sd][Math.max(0, Math.min(N, best | 0))] || 0, lim = W - 0.85;
-  let nl = lat; if (Math.abs(lat) > lim && (force || c.y - z.y < wt + 0.4)) nl = sd * lim;
+  let nl = lat; if (Math.abs(lat) > lim && (force || c.y - z.y < Math.max(wt + 0.4, 7))) nl = sd * lim; // v58: houses are tall, so stay on the street unless the camera is high above the roofs
   if (c.y - z.y < 3.2) for (const k of cars) { if (Math.abs(best - k.s) > k.half + 1.2) continue; const inner = W - k.w - 0.45; if (nl * k.side > inner) nl = k.side * inner; } // never inside or on top of a parked car
-  if (nl !== lat) { c.x = z.x + z.tz * nl + z.tx * al; c.z = z.z - z.tx * nl + z.tz * al; } }
+  if (nl !== lat) { c.x = z.x + z.tz * nl + z.tx * al; c.z = z.z - z.tx * nl + z.tz * al; }
+  // v58: never inside a tow truck or a tuk-tuk: lift the camera over it
+  for (const r of rampList) if (r.big && !r.off && best > r.s - 0.8 && best < r.s + r.len + 0.8 && Math.abs(nl - r.cx) < r.hw + 0.6 && c.y - z.y < 2.7) c.y = z.y + 2.7;
+  for (const m of movers) if (m.kind === 'tuktuk' && m.g.visible && Math.abs(best - m.s) < 2.3 && Math.abs(nl - m.x) < 1.3 && c.y - z.y < 2.6) c.y = z.y + 2.6; }
 function crashCam(dt) {
   const p = at(S.s, tmp), nx = p.tz, nz = -p.tx, t = S.crashT;
   S.spin *= Math.exp(-0.55 * dt); S.crashRoll += S.spin * dt;

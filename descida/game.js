@@ -1842,7 +1842,7 @@ function frame(now) {
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { window.__fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
 }
 requestAnimationFrame(frame);
-window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }; window.__CAM = camera; window.__PS = propSrc; window.__dbg = { S, damage, G, lv: () => [CI, CA, CB] };
+window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }; window.__CAM = camera; window.__PS = propSrc; window.__dbg = { S, damage, G, lv: () => [CI, CA, CB], at, limits, inp };
 
 // ================= v31: 100 levels, route map, goals, results card =================
 {

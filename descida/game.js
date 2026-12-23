@@ -1565,6 +1565,18 @@ function updateStanders() { for (const st of standers) { const g = st.g; if (st.
     if (S.state !== 'run' || S.jy > 0.6 || Math.abs(st.x) > W + 0.2 || Math.abs(st.s - S.s) > 1.15 || Math.abs(st.x - S.x) > 0.95) continue;
     const sd = st.x >= S.x ? 1 : -1; st.f = { o: g, s: st.s, x: st.x, h: 0.1, vs: S.v * 0.85 + 2, vx: sd * (1.5 + Math.random() * 2), vh: 7.5 + Math.random() * 2.5, w: [-(6 + Math.random() * 6), (Math.random() - 0.5) * 6, sd * (3 + Math.random() * 4)], bn: 0, y0: g.rotation.y }; flyers.push(st.f);
     S.v *= 0.88; S.vx += -sd * 1.4; S.shake = Math.max(S.shake, 0.6); S.sqT = 0; G.combo = 0; damage(3 * S.diff); popText('DESCULPE!', '#ffe14a'); comicSfx('whistleUp'); comicSfx('boing', 220); if (window.__starAt) window.__starAt(1.4); if (navigator.vibrate) navigator.vibrate(18); } }
+/* v60: soft contact shadows under the toboggan, people, animals and roadside things, so nothing floats on the cobbles */
+const cshIM = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(0.55, 'rgba(0,0,0,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 72); im.frustumCulled = false; im.count = 0; im.renderOrder = 1; scene.add(im); return im; })();
+const cshNo = /^(t2_|p_|c_lm_|pylon|cabin|c_an_pigeons|c_an_canary|c_an_lizard|c_rt_washing)/, cshMx = new THREE.Matrix4(), cshQ = {};
+function updateCsh() { let k = 0; const mx = cshIM.count !== undefined ? 72 : 0, s0 = S.s - 12, s1 = S.s + 48;
+  const put = (x, z, sq, w, l) => { if (k >= mx) return; const i = Math.max(1, Math.min(N - 2, sq | 0)), dy = (py[i + 1] - py[i - 1]) / 2, tl = Math.hypot(1, dy), ax = tx[i] / tl, ay = dy / tl, az = tz[i] / tl, lx = tz[i], lz = -tx[i], nx = -ax * ay, ny = 1 / tl, nz = -az * ay, lat = (x - px[i]) * lx + (z - pz[i]) * lz, al = (x - px[i]) * tx[i] + (z - pz[i]) * tz[i], y = py[i] + dy * al + 0.03;
+    cshMx.set(lx * w, nx, ax * l, x, 0, ny, ay * l, y, lz * w, nz, az * l, z, 0, 0, 0, 1); cshIM.setMatrixAt(k++, cshMx); };
+  if (!S.home || S.state !== 'ready') { const h = Math.max(0, sled.position.y - at(S.s, cshQ).y), f = 1 - Math.min(h, 3) * 0.22; if (sled.visible) put(sled.position.x, sled.position.z, S.s - 0.5, 2.5 * f, 3.9 * f); }
+  for (const m of movers) { if (!m.g || !m.g.visible || m.s < s0 || m.s > s1) continue; const r = (MV[m.kind] || { r: 0.4 }).r, big = m.kind === 'tuktuk' || m.kind === 'scooter'; if (m.g.position.y - py[Math.max(0, Math.min(N - 1, m.s | 0))] > 0.7) continue; put(m.g.position.x, m.g.position.z, m.s, r * (big ? 2.6 : 2.4), big ? r * 4.6 : r * 2.4); }
+  for (const st of standers) { if (st.s === undefined || st.s < s0 || st.s > s1 || !st.g.visible || (st.p && st.g.position.distanceToSquared(st.p) > 0.05)) continue; put(st.g.position.x, st.g.position.z, st.s, 0.95, 0.8); }
+  for (const m of bbs) { const u = m.userData, h = m.scale.y; if (u.s < s0 || u.s > s1 || !m.visible || h < 0.3 || h > 3.2 || Math.abs(u.lat || 0) > W + 1.3 || cshNo.test(u.f || '')) continue; const w = Math.abs(m.scale.x); put(m.position.x, m.position.z, u.s, Math.min(w * 0.95, 3.2), Math.min(0.9, 0.35 + w * 0.22)); }
+  cshIM.count = k; cshIM.instanceMatrix.needsUpdate = true; }
 function updateMovers(dt) {
   updateStanders();
   if (window.__paras) for (const g of window.__paras) { const c = g.userData.c; c[3] += dt * 0.16; g.position.set(c[0] + Math.cos(c[3]) * 14, c[1] + Math.sin(c[3] * 2.3) * 1.5, c[2] + Math.sin(c[3]) * 14); g.rotation.set(0, -c[3], 0.18); }
@@ -1772,20 +1784,40 @@ function updatePick(dt) {
   }
 }
 window.__ucam = (dt) => updateCamera(dt); window.__sim = (dt) => { if (S.state === 'run') { step(dt / 2); step(dt / 2); } else if (S.state === 'crash') crashStep(S.crashT < 1.3 ? dt * 0.45 : dt); else if (S.state === 'intro') introStep(dt); else if (S.fin) { S.finT += dt; S.v = Math.max(0, S.v - 3 * dt); S.s = Math.min(S.s + S.v * dt, N - 3); } updateMovers(dt); updateFlyers(dt); }; // test hook: advance the game without drawing
+/* v60 film glow: the picture is drawn off screen, its brightest parts (sun, lamps, sea glitter, white walls in sun) are blurred at quarter size and added back.
+   If the phone cannot do it, or it ever fails or runs slow, the game draws the plain picture exactly as before. Settings has a Glow switch. */
+const FX = { on: false, ok: true, k: 0.65 };
+(() => { if (!renderer.capabilities.isWebGL2 || /nofx/.test(location.hash)) { FX.ok = false; return; }
+  try { const V = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null), qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; qs.add(quad);
+    const mk = (f, u) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: 'precision highp float;varying vec2 vUv;uniform sampler2D t;' + f, uniforms: Object.assign({ t: { value: null } }, u), depthTest: false, depthWrite: false, toneMapped: false });
+    const mB = mk('uniform vec2 px;void main(){vec3 c=(texture2D(t,vUv+px*vec2(-1.,-1.)).rgb+texture2D(t,vUv+px*vec2(1.,-1.)).rgb+texture2D(t,vUv+px*vec2(-1.,1.)).rgb+texture2D(t,vUv+px*vec2(1.,1.)).rgb)*.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.78,1.,l),1.);}', { px: { value: new THREE.Vector2() } });
+    const mG = mk('uniform vec2 d;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}', { d: { value: new THREE.Vector2() } });
+    const mC = mk('uniform sampler2D b;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb,g=texture2D(b,vUv).rgb*k;gl_FragColor=vec4(c+g*(1.-c*.6),1.);}', { b: { value: null }, k: { value: FX.k } });
+    let rt = null, ra = null, rb = null, W0 = 0, H0 = 0; const sz = new THREE.Vector2(), opt = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false };
+    const fit = () => { renderer.getDrawingBufferSize(sz); if (sz.x === W0 && sz.y === H0) return; W0 = sz.x; H0 = sz.y; if (rt) { rt.dispose(); ra.dispose(); rb.dispose(); }
+      rt = new THREE.WebGLMultisampleRenderTarget(W0, H0, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, stencilBuffer: false }); rt.samples = 4; const w = Math.max(8, W0 >> 2), h = Math.max(8, H0 >> 2); ra = new THREE.WebGLRenderTarget(w, h, opt); rb = new THREE.WebGLRenderTarget(w, h, opt); };
+    const pass = (m, src, dst) => { m.uniforms.t.value = src.texture; quad.material = m; renderer.setRenderTarget(dst); renderer.render(qs, qc); };
+    let first = true; FX.draw = () => { fit(); const gl = renderer.getContext(); renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      mB.uniforms.px.value.set(1 / W0, 1 / H0); pass(mB, rt, ra); for (const r of [1, 2.2]) { mG.uniforms.d.value.set(r / ra.width, 0); pass(mG, ra, rb); mG.uniforms.d.value.set(0, r / ra.height); pass(mG, rb, ra); }
+      mC.uniforms.b.value = ra.texture; mC.uniforms.k.value = FX.k; pass(mC, rt, null);
+      if (first) { first = false; if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) throw new Error('glow not supported'); } };
+    FX.on = !LS('mtFx'); } catch (e) { FX.ok = false; FX.on = false; } })();
+function drawFrame() { if (FX.on && FX.ok && !S.home) { try { FX.draw(); return; } catch (e) { FX.ok = false; renderer.setRenderTarget(null); } } renderer.render(scene, camera); }
+window.__FX = FX;
 function frame(now) {
   requestAnimationFrame(frame);
   if (window.__paused) { last = now; return; }
   const dtR = Math.min(0.05, (now - last) / 1000); last = now; dtS += (dtR - dtS) * (Math.abs(dtR - dtS) > 0.03 ? 1 : 0.22); let dt = dtS; if (S.fin && S.finT < 0.5) dt *= 0.35;
   // v37 adaptive resolution: keep the frame rate steady on phones by trading a little sharpness
   arT += dtR; arN++; if (arT > 2.5) { const ms = arT / arN * 1000; arT = 0; arN = 0; const pr = renderer.getPixelRatio(), mx = Math.min(window.devicePixelRatio || 1, 2);
-    if (ms > 21 && pr > 1.15) { renderer.setPixelRatio(Math.max(1.1, pr - 0.25)); resize(); } else if (ms < 14.5 && pr < mx - 0.01 && !S.home) { renderer.setPixelRatio(Math.min(mx, pr + 0.15)); resize(); } window.__pr = renderer.getPixelRatio(); }
+    if (ms > 21 && pr <= 1.15 && FX.on) FX.on = false; /* v60: glow goes first if the phone is struggling */ if (ms > 21 && pr > 1.15) { renderer.setPixelRatio(Math.max(1.1, pr - 0.25)); resize(); } else if (ms < 14.5 && pr < mx - 0.01 && !S.home) { renderer.setPixelRatio(Math.min(mx, pr + 0.15)); resize(); } window.__pr = renderer.getPixelRatio(); }
   if (S.state === 'run') { const n = 2; for (let i = 0; i < n; i++) step(dt / n); }
   else if (S.state === 'crash' || S.state === 'crashed') { if (S.state === 'crash') crashStep(S.crashT < 1.3 ? dt * 0.45 : dt); }
   else if (S.state === 'intro') introStep(dt);
   else if (S.fin) { S.finT += dt; S.v = Math.max(0, S.v - 3 * dt); S.s = Math.min(S.s + S.v * dt, N - 3); }
   updateSparks(dt); updateSplinters(dt); updateCamera(dt); musicTick(S.state === 'run' ? S.v : 4);
   if (S.state === 'run' && (S.pushing || S.recover > 0.2 || S.v < 6)) { footT -= dt; if (footT <= 0) { footstep(); footT = clamp(0.5 - S.v * 0.02, 0.22, 0.5); } } updateCabins(now / 1000);
-  updateMovers(dt); updatePick(dt); updateCrit(dt); updateFlyers(dt); if (window.__mkTick) window.__mkTick(dt); if (window.__fwTick) window.__fwTick(dt); if (window.__pfxTick) window.__pfxTick(dt); if (window.__crowdTick) window.__crowdTick(dt); window.__uiTick();
+  updateMovers(dt); updateCsh(); updatePick(dt); updateCrit(dt); updateFlyers(dt); if (window.__mkTick) window.__mkTick(dt); if (window.__fwTick) window.__fwTick(dt); if (window.__pfxTick) window.__pfxTick(dt); if (window.__crowdTick) window.__crowdTick(dt); window.__uiTick();
   audioUpdate(S.state === 'run' || S.state === 'crash' ? S.v : 0, S.scrape, S.brake);
   { const tt = fmt(S.time), kk = Math.round(S.v * 3.6); if (hud.time.__t !== tt) { hud.time.__t = tt; hud.time.textContent = tt; } if (hud.kmh.__t !== kk) { hud.kmh.__t = kk; hud.kmh.textContent = kk; } }
   { const [lo, hi] = limits(S.s); const gl = clamp(1 - (hi - S.x) / 0.3, 0, 1), gr = clamp(1 - (S.x - lo) / 0.3, 0, 1);
@@ -1799,7 +1831,7 @@ function frame(now) {
   if (S.fin) confettiStep(dt); if (window.__coinFx) window.__coinFx(dt); if (window.__starFx) window.__starFx(dt);
   if (window.__todStep) window.__todStep(dt); if (window.__setStep) window.__setStep();
   if (window.__flyT) window.__flyT(dtR);
-  renderer.render(scene, camera);
+  drawFrame();
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { window.__fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
 }
 requestAnimationFrame(frame);
@@ -1961,11 +1993,11 @@ window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }
   .seg button.on{background:#f6e7c4;color:#1a1408;opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.35)}.seg button:active{transform:scale(.95)}
   #setReset{width:100%;border:1px solid rgba(255,120,110,.5);background:transparent;color:#ff9b90;font:700 14px system-ui;padding:12px;border-radius:14px;margin-top:4px}
   `; document.head.appendChild(st);
-  const DEF = [['mtSC', 'Camera distance', [['Near', 1], ['Normal', 0], ['Far', 2]], ''], ['mtSJ', 'Steering', [['Touch anywhere', 0], ['Fixed joystick', 1]], 'Drag left or right to steer, up to push, down to brake.'], ['mtSD', 'Play style', [['Standard', 0], ['Relaxed', 1]], 'Relaxed takes 40% less damage from knocks.'], ['mtSM', 'Music', [['On', 0], ['Off', 1]], ''], ['mtSF', 'Sound effects', [['On', 0], ['Off', 1]], ''], ['mtCheat', 'Cheat sheet', [['Off', 0], ['On', 1]], 'For testing. Opens every level, rider, outfit and toboggan, each stamped EASY UNLOCK so nobody can pretend they earned it. Upgrades still cost coins.']];
+  const DEF = [['mtSC', 'Camera distance', [['Near', 1], ['Normal', 0], ['Far', 2]], ''], ['mtSJ', 'Steering', [['Touch anywhere', 0], ['Fixed joystick', 1]], 'Drag left or right to steer, up to push, down to brake.'], ['mtSD', 'Play style', [['Standard', 0], ['Relaxed', 1]], 'Relaxed takes 40% less damage from knocks.'], ['mtSM', 'Music', [['On', 0], ['Off', 1]], ''], ['mtSF', 'Sound effects', [['On', 0], ['Off', 1]], ''], ['mtFx', 'Glow', [['On', 0], ['Off', 1]], 'Soft film-style glow round the sun, lamps and sea. Turn it off if the game ever feels less smooth.'], ['mtCheat', 'Cheat sheet', [['Off', 0], ['On', 1]], 'For testing. Opens every level, rider, outfit and toboggan, each stamped EASY UNLOCK so nobody can pretend they earned it. Upgrades still cost coins.']];
   const b = document.createElement('button'); b.id = 'setBtn'; b.className = 'tap'; b.innerHTML = '<img src="textures/ic_cog.png" alt="Settings">'; document.getElementById('hm').appendChild(b);
   const sp = document.createElement('div'); sp.id = 'setP'; sp.innerHTML = '<div id="setC" class="zk"><h2>Settings<button class="tap">×</button></h2><div id="setRows"></div><button id="setReset" class="tap">Reset all progress</button></div>'; document.body.appendChild(sp);
   for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) sp.addEventListener(ev, (e) => e.stopPropagation());
-  function apply() { TP = true; CAMK = [1, 0.8, 1.28][LS('mtSC')] || 1; window.__fixJ = !!LS('mtSJ'); window.__dmK = LS('mtSD') ? 0.6 : 1; window.__sfxOff = !!LS('mtSF'); const mo = !LS('mtSM'); if (MUS.on !== mo) $('mute').click(); }
+  function apply() { TP = true; CAMK = [1, 0.8, 1.28][LS('mtSC')] || 1; window.__fixJ = !!LS('mtSJ'); window.__dmK = LS('mtSD') ? 0.6 : 1; window.__sfxOff = !!LS('mtSF'); FX.on = !LS('mtFx'); const mo = !LS('mtSM'); if (MUS.on !== mo) $('mute').click(); }
   function draw() { $('setRows').innerHTML = DEF.map(([k, lab, opts, note]) => '<div class="setR"><label>' + lab + '</label><div class="seg">' + opts.map(([n, v]) => '<button class="tap' + (LS(k) === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '">' + n + '</button>').join('') + '</div>' + (note ? '<p>' + note + '</p>' : '') + '</div>').join(''); }
   b.onclick = (e) => { e.stopPropagation(); audioInit(); draw(); sp.classList.add('on'); blip(620, 0.1, 0.1, 'triangle'); };
   sp.querySelector('h2 button').onclick = () => sp.classList.remove('on'); sp.onclick = (e) => { if (e.target === sp) sp.classList.remove('on'); };

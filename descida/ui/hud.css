@@ -1,0 +1,61 @@
+/* Run display (v60): one kit for everything on screen during a run.
+   Navy glass, gold hairline, cream Nunito numerals. Same colours as the menus (v44 kit). */
+html body{--h-glass:rgba(20,30,54,.62);--h-line:rgba(212,175,55,.7);--h-cream:#f8efd9;--h-gold:#f0c95a;--h-terra:#c9542c;--h-sh:0 4px 14px rgba(6,10,24,.38);--h-t:calc(10px + env(safe-area-inset-top));--h-l:calc(14px + env(safe-area-inset-left));--h-r:calc(14px + env(safe-area-inset-right))}
+html body #hud,html body #gs,html body #toast,html body #mute,html body #gcn,html body #gsm{font-family:Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+
+/* progress along the route: thin gold line on navy */
+html body #prog{height:4px!important;background:rgba(20,30,54,.55)!important}
+html body #bar{background:linear-gradient(90deg,#d4af37,#f6dd8c)!important;box-shadow:none!important;border-radius:0 2px 2px 0}
+
+/* health: heart and bar inside one glass pill */
+html body #hpw{left:var(--h-l)!important;top:var(--h-t)!important;width:132px!important;height:30px!important;box-sizing:border-box;border-radius:15px!important;border:1.5px solid var(--h-line)!important;background:var(--h-glass)!important;box-shadow:var(--h-sh)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:hidden;padding:0}
+html body #hpw:before{content:"";position:absolute;left:34px;right:9px;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:rgba(6,10,24,.55)}
+html body #hpf{position:absolute;left:34px;top:50%;height:8px!important;margin-top:-4px;max-width:calc(100% - 43px);border-radius:4px!important;background:linear-gradient(180deg,#a8e6b4,#4fbf74)!important;box-shadow:none!important;transition:width .25s cubic-bezier(.2,.9,.3,1)}
+html body #hpf[data-l=mid]{background:linear-gradient(180deg,#f6dd8c,#e0a52e)!important}
+html body #hpf[data-l=lo]{background:linear-gradient(180deg,#f2a08a,#c9542c)!important}
+html body #hph{left:calc(var(--h-l) + 7px)!important;top:calc(var(--h-t) + 5px)!important;width:20px!important;height:20px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:0!important}
+html body #hph:before{content:"";position:absolute;inset:0;background:#e8604a;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-10-9.3C.3 8.300 2.200 4 6.200 4c2.200 0 3.900 1.200 5.800 3.400C13.900 5.200 15.600 4 17.800 4c4 0 5.900 4.300 4.200 7.700C19.500 16.400 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-10-9.3C.3 8.300 2.200 4 6.200 4c2.200 0 3.900 1.200 5.800 3.400C13.900 5.200 15.600 4 17.800 4c4 0 5.900 4.300 4.200 7.700C19.500 16.400 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #hpw.heal{transform:scale(1.06);box-shadow:0 0 0 2px rgba(120,220,150,.55),var(--h-sh)!important}
+html body #hpw.hurt{transform:scale(1.06);box-shadow:0 0 0 2px rgba(232,96,74,.7),var(--h-sh)!important}
+
+/* time: small glass pill under health */
+html body #hud{padding:0!important;display:block!important;text-shadow:none!important}
+html body #hud>div:first-child{position:fixed;left:var(--h-l);top:calc(var(--h-t) + 38px);height:26px;box-sizing:border-box;display:flex;align-items:center;padding:0 11px!important;border-radius:13px!important;border:1.5px solid var(--h-line)!important;background:var(--h-glass)!important;box-shadow:var(--h-sh)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body #time{font-size:14px!important;font-weight:800!important;color:var(--h-cream);letter-spacing:.02em}
+html body #time:before{content:""!important;display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--h-gold);background:linear-gradient(var(--h-gold),var(--h-gold)) 50% 28%/1.5px 4px no-repeat;opacity:1!important}
+
+/* score, combo and coins: centred stack */
+html body #gs{top:calc(var(--h-t) - 2px)!important;text-shadow:none!important}
+html body #gsv{font-size:34px!important;font-weight:900!important;line-height:1.05!important;letter-spacing:-.01em;background:none!important;-webkit-text-fill-color:var(--h-cream)!important;color:var(--h-cream)!important;filter:none!important;text-shadow:0 2px 0 rgba(20,30,54,.55),0 3px 12px rgba(6,10,24,.5)!important}
+html body #gcn{margin-top:4px!important;height:26px;box-sizing:border-box;padding:0 11px 0 6px!important;border-radius:13px!important;border:1.5px solid var(--h-line)!important;background:var(--h-glass)!important;color:var(--h-cream)!important;font:800 14px Nunito,system-ui,sans-serif!important;box-shadow:var(--h-sh)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body #gcn i{width:15px!important;height:15px!important;background:radial-gradient(circle at 35% 30%,#fbeeb4,#e8bb45 58%,#b98a1e)!important;box-shadow:inset 0 0 0 1px rgba(120,84,10,.8)!important}
+html body #gsm{font-size:12px!important;font-weight:900!important;letter-spacing:.06em;text-transform:uppercase;color:#fff6e6!important;margin-top:4px!important}
+html body #gsm:not(:empty){height:26px;box-sizing:border-box;line-height:23px;margin-right:6px;padding:0 11px!important;border-radius:13px!important;border:1.5px solid rgba(255,214,170,.6);background:linear-gradient(180deg,#d9663a,#b9472a)!important;box-shadow:var(--h-sh)!important;vertical-align:top}
+
+/* route map */
+html body #mini{right:var(--h-r)!important;top:var(--h-t)!important;border-radius:15px!important;background:var(--h-glass)!important;box-shadow:var(--h-sh),inset 0 0 0 1.5px var(--h-line)!important}
+
+/* pause: same glass, round, gold bars */
+html body #pbtn{left:auto!important;right:calc(var(--h-r) + 10px)!important;top:calc(var(--h-t) + 100px)!important;width:44px!important;height:44px!important;border-radius:50%!important;border:1.5px solid var(--h-line)!important;background:var(--h-glass)!important;box-shadow:var(--h-sh)!important;filter:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:0!important;padding:0!important}
+html body #pbtn:before{content:""!important;position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;width:14px;height:16px;margin:-8px 0 0 -7px;background:linear-gradient(90deg,var(--h-cream) 0 5px,transparent 5px 9px,var(--h-cream) 9px 14px)!important;border-radius:1.5px}
+html body #pbtn:active{transform:scale(.92)}
+/* the music switch lives in Pause and Settings, not on the road */
+html body #mute{display:none!important}
+
+/* speed, bottom left */
+html body #hud>div:last-child{left:calc(18px + env(safe-area-inset-left))!important;bottom:calc(30px + env(safe-area-inset-bottom))!important;text-shadow:0 2px 0 rgba(20,30,54,.6),0 4px 14px rgba(6,10,24,.5)!important;gap:5px!important}
+html body #kmh{font-size:50px!important;font-weight:900!important;font-style:italic;line-height:.9;letter-spacing:-1px;color:var(--h-cream)!important}
+html body #hud>div:last-child .u{font-size:12px!important;font-weight:900!important;font-style:italic;letter-spacing:.1em;color:var(--h-gold);opacity:1!important}
+
+/* push energy: slim bar, bottom centre */
+html body #enw{bottom:calc(14px + env(safe-area-inset-bottom))!important;width:112px!important;height:6px!important;border-radius:3px!important;background:rgba(20,30,54,.6)!important;box-shadow:0 0 0 1px rgba(212,175,55,.45)}
+html body #en{background:linear-gradient(90deg,#d4af37,#f6dd8c)!important;border-radius:3px}
+
+/* short messages */
+html body #toast{top:calc(112px + env(safe-area-inset-top))!important;font:900 13px/1 Nunito,system-ui,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--h-cream)!important;background:var(--h-glass)!important;border:1.5px solid var(--h-line)!important;border-radius:16px!important;padding:8px 14px!important;box-shadow:var(--h-sh)!important;text-shadow:none!important;white-space:nowrap;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body #hint{font:700 12px Nunito,system-ui,sans-serif!important;color:var(--h-cream);bottom:calc(30px + env(safe-area-inset-bottom))!important;opacity:.8}
+
+/* small phones */
+@media (max-width:379px){html body #hpw{width:112px!important}html body #gsv{font-size:30px!important}html body #kmh{font-size:44px!important}}
+/* tablets: a little larger, further from the edges */
+@media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + env(safe-area-inset-top));--h-l:calc(22px + env(safe-area-inset-left));--h-r:calc(22px + env(safe-area-inset-right))}html body #toast{top:calc(132px + env(safe-area-inset-top))!important;font-size:16px!important;padding:10px 18px!important}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + env(safe-area-inset-left))!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}html body #hud>div:last-child .u{font-size:15px!important}}

@@ -106,7 +106,7 @@ if (!TOON) { skyDome.material.transparent = true;
   const paint = (k) => { const im = IM[k]; if (!im || !im.complete || !im.naturalWidth) return; if (im.naturalWidth >= 2000) { pg.drawImage(im, 0, 0, 4096, 528); pg.drawImage(im, 0, im.naturalHeight - 2, im.naturalWidth, 2, 0, 526, 4096, 498); if (k === 'gold') { let gr = pg.createLinearGradient(0, 0, 0, 528); gr.addColorStop(0, '#143574'); gr.addColorStop(0.6, '#1f4c98'); gr.addColorStop(0.8, '#3a6fbc'); gr.addColorStop(0.9, '#7f9fd0'); gr.addColorStop(0.955, '#e6b79c'); gr.addColorStop(1, '#ffae6c'); pg.fillStyle = gr; pg.fillRect(0, 0, 4096, 528); pg.save(); pg.globalCompositeOperation = 'soft-light'; pg.globalAlpha = 0.9; pg.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * 0.86, 0, 250, 4096, 278); pg.globalCompositeOperation = 'source-over'; pg.globalAlpha = 0.22; pg.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * 0.86, 0, 250, 4096, 278); pg.restore(); const sx = 0.37 * 4096; gr = pg.createRadialGradient(sx, 450, 0, sx, 450, 560); gr.addColorStop(0, 'rgba(255,220,170,.8)'); gr.addColorStop(0.1, 'rgba(255,180,100,.3)'); gr.addColorStop(0.45, 'rgba(255,150,80,.08)'); gr.addColorStop(1, 'rgba(255,160,90,0)'); pg.save(); pg.globalCompositeOperation = 'lighter'; pg.fillStyle = gr; pg.fillRect(0, 0, 4096, 1024); pg.restore(); gr = pg.createLinearGradient(0, 496, 0, 700); gr.addColorStop(0, 'rgba(240,178,120,0)'); gr.addColorStop(0.16, 'rgba(240,178,120,.9)'); gr.addColorStop(1, 'rgba(226,160,110,1)'); pg.fillStyle = gr; pg.fillRect(0, 440, 4096, 584); } pt.needsUpdate = true; return; } for (let i = 0; i < 4; i++) { pg.save(); if (i % 2) { pg.translate((i + 1) * 1024, 0); pg.scale(-1, 1); } else pg.translate(i * 1024, 0); pg.drawImage(im, 0, 0, 1024, 528); pg.drawImage(im, 0, im.naturalHeight - 2, im.naturalWidth, 2, 0, 526, 1024, 498); pg.restore(); } pt.needsUpdate = true; };
   window.__skyPhoto = (k) => { want = k; if (!IM[k]) { const im = new Image(); im.onload = () => { if (want === k) paint(k); }; im.src = 'textures/sky_' + k + '.jpg'; IM[k] = im; } else paint(k); };
   window.__skyPhoto('day'); }
-const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 2500);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.2, 2500);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 
@@ -143,13 +143,15 @@ function speckle(g, w, h, n, amt) {
   }
 }
 const flatTex = (c) => { const k = document.createElement('canvas'); k.width = k.height = 8; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 8, 8); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, 8, 1); g.fillRect(0, 0, 1, 8); const t = new THREE.CanvasTexture(k); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; return t; };
+/* v60: wall relief comes from a blurred copy of the photo, so fine detail cannot sparkle as the camera moves */
+const softBump = (t) => { const c = document.createElement('canvas'); c.width = c.height = 256; const b = new THREE.CanvasTexture(c); b.wrapS = b.wrapT = THREE.RepeatWrapping; let n = 0; const go = () => { const im = t.image; if (!im || !im.width) { if (n++ < 400) setTimeout(go, 250); return; } const q = document.createElement('canvas'); q.width = q.height = 72; q.getContext('2d').drawImage(im, 0, 0, 72, 72); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(q, 0, 0, 256, 256); b.needsUpdate = true; }; go(); return b; };
 const imgTex = (u) => { if (TOON) return flatTex(u.includes('road') ? '#34343d' : u.includes('stone') ? '#c9b79a' : u.includes('roof') ? '#e0663a' : '#ffffff'); const t = new THREE.TextureLoader().load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return t; };
 const stoneTex = imgTex('textures/stone.jpg'), plCream = imgTex('textures/plaster_cream.jpg'), plOchre = imgTex('textures/plaster_ochre.jpg'), plTerra = imgTex('textures/plaster_terra.jpg'), facadeTex = imgTex('textures/facade.jpg'), foliageTex = imgTex('textures/foliage.jpg'), skyTex = imgTex('textures/sky.jpg'), roadTex = imgTex('textures/' + DC.road[0]), canopyTex = imgTex('textures/canopy.jpg'), bougTex = imgTex('textures/boug.jpg'), wBasalt = imgTex('textures/wall_basalt.jpg'), viewTex = imgTex('textures/funchal.jpg'), roofImg = imgTex('textures/roof.jpg'), wBlocks = imgTex('textures/wall_blocks.jpg'), wMossy = imgTex('textures/wall_mossy.jpg'), wRubble = imgTex('textures/wall_rubble.jpg'), wAzul = imgTex('textures/wall_azulejo.jpg'), plY = imgTex('textures/pl_yellow.jpg'), plP = imgTex('textures/pl_pink.jpg'), plG = imgTex('textures/pl_green.jpg'), plB = imgTex('textures/pl_blue.jpg'), plW = imgTex('textures/pl_white.jpg'), kerbTex = imgTex('textures/road_kerb.jpg'), plinthTex = imgTex('textures/wall_plinth.jpg'), fTex = ['f_white', 'f_blue', 'f_pink', 'f_yellow'].map((n) => imgTex('textures/' + n + '.jpg'));
 roadTex.repeat.set(DC.road[1], DC.road[1]); const basaltMat = new THREE.MeshLambertMaterial({ map: wBasalt, side: THREE.DoubleSide }), viewMat = new THREE.MeshBasicMaterial({ map: viewTex, side: THREE.DoubleSide, color: 0xc4c8cc });
 const M = (map, extra) => new THREE.MeshLambertMaterial(Object.assign({ map, side: THREE.DoubleSide }, extra || {}));
 const wallMats = [M(wRubble), M(plW), M(plY), M(plP), M(plG), M(plB), M(wAzul), M(plCream)];
 const mossyMat = M(wMossy), blocksMat = M(wBlocks), grassMat = M(canopyTex, { color: 0xa9c08a }), slopeMat = M(canopyTex, { color: 0x7f9a68 }), kerbMat = M(kerbTex, { color: 0xd0d0d0 });
-const roadMat = TOON ? M(roadTex) : new THREE.MeshPhongMaterial({ map: roadTex, color: DC.road[2], bumpMap: roadTex, bumpScale: 0.06, shininess: 22, specular: 0x4a3a28, side: THREE.DoubleSide });
+const roadMat = TOON ? M(roadTex) : new THREE.MeshPhongMaterial({ map: roadTex, color: DC.road[2], bumpMap: roadTex, bumpScale: 0.045, shininess: 18, specular: 0x2c2218, side: THREE.DoubleSide });
 const winTex = tex(256, 384, (g, w, h) => {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); speckle(g, w, h, 1200, 0.1);
   const shut = ['#4f6b4a', '#6b4a3a', '#46566b'];
@@ -216,7 +218,7 @@ const PWD = [['fern', 'levada', 'boug', 'hedge', 'pwall', 'agap'], ['rock', 'lev
   window.__WIN = WIN; const POTS = []; // v58 flower pots on window sills
   const eaveMat = new THREE.MeshLambertMaterial({ color: 0x5a3d28, side: THREE.DoubleSide }), corniceMat = new THREE.MeshLambertMaterial({ color: 0xa39a8c, side: THREE.DoubleSide });
   const quad = (b, P, U) => { const n = b.p.length / 3; for (let k = 0; k < 4; k++) { b.p.push(P[k][0], P[k][1], P[k][2]); b.u.push(U[k][0], U[k][1]); } b.i.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); };
-  const DEP = 7, hm = (n) => M(imgTex('textures/h_' + n + '.jpg')), hfC = {}, hfM = (n) => { if (hfC[n]) return hfC[n]; const t = imgTex('textures/hf_' + n + '.jpg'); return (hfC[n] = TOON ? M(t) : new THREE.MeshPhongMaterial({ map: t, bumpMap: t, bumpScale: 0.11, shininess: 3, specular: 0x0c0a08, side: THREE.DoubleSide })); }, hdMap = (q) => ({ n: q[0], m: hfM(q[0]), h: q[1], w: q[2], g: q[3], nf: 1 }), HD = DC.hd.map(hdMap), HDS = DC.hds ? DC.hds.map((L) => L.map(hdMap)) : null; window.__hfC = hfC;
+  const DEP = 7, hm = (n) => M(imgTex('textures/h_' + n + '.jpg')), hfC = {}, hfM = (n) => { if (hfC[n]) return hfC[n]; const t = imgTex('textures/hf_' + n + '.jpg'); return (hfC[n] = TOON ? M(t) : new THREE.MeshPhongMaterial({ map: t, bumpMap: softBump(t), bumpScale: 0.3, shininess: 3, specular: 0x0c0a08, side: THREE.DoubleSide })); }, hdMap = (q) => ({ n: q[0], m: hfM(q[0]), h: q[1], w: q[2], g: q[3], nf: 1 }), HD = DC.hd.map(hdMap), HDS = DC.hds ? DC.hds.map((L) => L.map(hdMap)) : null; window.__hfC = hfC;
   for (const side of [1, -1]) {
     const P = (i, lat, y) => [px[i] + tz[i] * side * lat, y, pz[i] - tx[i] * side * lat];
     const wall = (m, i0, i1, hOf, capM) => {
@@ -1134,7 +1136,10 @@ const eqSet = (key, cur) => { if (key === 'mtRA') { if (ridB() === cur) LS('mtRB
 const RP = window.__RP = { kt: 1.2, kr: 0.62, sx: 0.238, sy: 0.2, st: 0.61, sb: -0.18, sz: -0.25, sat: 40, y0: 0.3, y1: 0.8 };
 const dStars = (d) => { let s = 0, n = 0; CRS.forEach((c, i) => { if (c[4].d === d) { n++; let m = LS('mtG' + i), p = 0; while (m) { p += m & 1; m >>= 1; } s += p || LS('mtS' + i); } }); return [s, Math.ceil(n * 2.4), n]; };
 const GATE = () => { for (let d = 0; d < 5; d++) { const last = CRS.findIndex((c) => c[4].d === d + 1) - 1, q = dStars(d); if (q[0] < q[1]) return { d, last, s: q[0], need: q[1] }; } return null; }; window.__gate = GATE;
-window.__play = (i) => { i = Math.max(0, Math.min(i, CRS.length - 1)); if (CRS[i][4].d !== DI || (i === CRS.length - 1) !== GD) { LS('mtCrs', i); LS('mtGo', 1); { const fin = i === CRS.length - 1, nm = fin ? 'The Sea' : window.__DIST[CRS[i][4].d], d = fin ? 5 : CRS[i][4].d, fr = GD ? 'Funchal' : window.__DIST[DI]; try { sessionStorage.setItem('mtTrav', JSON.stringify({ n: nm, d, f: fr })); } catch (_) {} if (window.__trav) window.__trav(nm, d, fr); } setTimeout(() => { try { location.hash = ''; } catch (_) {} location.reload(); }, 650); return; } setCourse(i); if (window.__go) window.__go('home'); start(); };
+/* v60: one shared fade between the menus and the run, so no screen change is a hard cut; it also swallows double taps */
+const curtain = (() => { const el = document.createElement('div'); el.id = 'curt'; el.style.cssText = 'position:fixed;inset:0;z-index:96;background:#0b1230;opacity:0;pointer-events:none;transition:opacity .2s ease'; document.body.appendChild(el); let busy = false; return (fn) => { if (busy) return; busy = true; el.style.pointerEvents = 'auto'; el.style.opacity = '1'; setTimeout(() => { try { fn(); } finally { setTimeout(() => { el.style.transitionDuration = '.34s'; el.style.opacity = '0'; el.style.pointerEvents = 'none'; setTimeout(() => { el.style.transitionDuration = '.2s'; busy = false; }, 340); }, 140); } }, 210); }; })();
+const leaveTo = (sec) => curtain(() => { if (window.__pause) window.__pause(false); window.__homeSec = sec; homeBtn.click(); S.home = true; });
+window.__play = (i) => { i = Math.max(0, Math.min(i, CRS.length - 1)); if (CRS[i][4].d !== DI || (i === CRS.length - 1) !== GD) { LS('mtCrs', i); LS('mtGo', 1); { const fin = i === CRS.length - 1, nm = fin ? 'The Sea' : window.__DIST[CRS[i][4].d], d = fin ? 5 : CRS[i][4].d, fr = GD ? 'Funchal' : window.__DIST[DI]; try { sessionStorage.setItem('mtTrav', JSON.stringify({ n: nm, d, f: fr })); } catch (_) {} if (window.__trav) window.__trav(nm, d, fr); } setTimeout(() => { try { location.hash = ''; } catch (_) {} location.reload(); }, 650); return; } curtain(() => { setCourse(i); if (window.__go) window.__go('home'); start(); }); };
 const CHT = () => LS('mtCheat') === 1, UNL = () => { if (CHT()) return 999; const g = GATE(); return g ? Math.min(LS('mtUnl'), g.last) : LS('mtUnl'); }, ownR = (k, i, arr) => arr[i][2] === 0 || ((LS(k) >> i) & 1) === 1, own = (k, i, arr) => CHT() || ownR(k, i, arr);
 window.__ac = (pv) => applyCust(pv);
 function applyCust(pv) { pv = pv || {}; const P = (pk, key, arr) => arr[pv[pk] != null ? pv[pk] : eqGet(key, arr)][1];
@@ -1150,7 +1155,7 @@ function setCourse(i) { CI = i; CA = CRS[i][1]; CB = CRS[i][2]; S.diff = CRS[i][
 function SI(n) { n = n | 0; let h = ''; for (let k = 0; k < 3; k++) h += '<img class="si" src="ui/l46_star' + (k < n ? 1 : 0) + '.webp">'; return h; }
 function renderCrs() { if (window.__lvRender) return window.__lvRender(); const u = UNL(); crsEl.innerHTML = CRS.map((c, i) => { const lock = i > u, t = LS('mtT' + i), st = LS('mtS' + i); return '<button data-i="' + i + '" class="' + (i === CI ? 'sel' : '') + (lock ? ' lock' : '') + '"><b>' + (lock ? '🔒' : i + 1) + '</b><span>' + c[0] + '<i>' + (c[2] - c[1]) + ' m' + (i === 4 ? ' · hard' : i === 0 ? ' · easy' : '') + '</i></span><em>' + (lock ? 'Finish course ' + i : (t ? fmt(t) + ' ' : '') + SI(st)) + '</em></button>'; }).join(''); }
 crsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; if (i > UNL()) { blip(180, 0.2, 0.15, 'square'); return; } blip(660, 0.12, 0.12, 'triangle'); setCourse(i); reset(); });
-homeBtn.addEventListener('click', () => { if (window.__tod) window.__tod('day'); S.home = true; S.fin = false; homeBtn.style.display = 'none'; hud.ovTitle.style.color = ''; hud.ovBody.textContent = 'Pick a course. Beat your best time.'; hud.go.textContent = 'PLAY'; renderCrs(); applyCust(); reset(); });
+homeBtn.addEventListener('click', () => { if (window.__tod) window.__tod('day'); S.home = true; S.fin = false; S.state = 'ready'; /* v60: the run stops when you leave it */ hud.ov.classList.add('hide'); homeBtn.style.display = 'none'; hud.ovTitle.style.color = ''; hud.ovBody.textContent = 'Pick a course. Beat your best time.'; hud.go.textContent = 'PLAY'; renderCrs(); applyCust(); reset(); });
 { const m = location.hash.match(/unl=(\d+)/); if (m) LS('mtUnl', +m[1]); const c = location.hash.match(/crs=(\d+)/); { let ci = c ? +c[1] : Math.min(LS('mtCrs'), UNL(), CRS.length - 1); if (GD) ci = CRS.length - 1; else { if (CRS[ci][4].d !== DI) ci = CRS.findIndex((q) => q[4].d === DI); if (ci === CRS.length - 1) ci--; } setCourse(ci); } if (/[#,]s=\d+/.test(location.hash) && !c) { CA = 0; CB = LEN; } }
 let animT = 0, pushAmt = 0, pushHold = 0, sRoll = 0, sPitch = 0, sSlip = 0;
 // v58 mini route map, top right: the level's road drawn top (start) to bottom (finish), gold where you have been, a dot for the toboggan
@@ -1305,15 +1310,17 @@ function wipeCam(p, dt) { // close, slow swing round the tumble so the comic fal
   const want = new THREE.Vector3(q.x + q.tz * lat, q.y + 2.6 + Math.min(t, 2.5) * 0.2, q.z - q.tx * lat);
   for (const r of ragList) { const o = r.o.position, h = Math.hypot(o.x - want.x, o.z - want.z); if (h < 2.4) want.y = Math.max(want.y, o.y + 1.3 + (2.4 - h) * 0.8); }
   if (!S.wc) S.wc = camera.position.clone(); S.wc.lerp(want, Math.min(1, dt * 3.5)); camera.position.copy(S.wc); camera.lookAt(cx, p.y + 0.7, cz); }
+const LOWC = []; window.__lowc = []; /* v60: bridges and arches over the street [s, clear height]; the camera ducks under them */
 function camClamp(force) { // keep the play camera on the street side of walls and houses
-  const c = camera.position, q = at(S.s, {}); let best = S.s, bd = 1e9; for (let o = -16; o <= 2; o += 1) { const z = at(Math.max(0, S.s + o), {}), dd = (c.x - z.x) ** 2 + (c.z - z.z) ** 2; if (dd < bd) { bd = dd; best = Math.max(0, S.s + o); } }
+  const c = camera.position, q = at(S.s, {}); let best = S.s, bd = 1e9; for (let o = -16; o <= 9; o += 1) { const z = at(Math.max(0, S.s + o), {}), dd = (c.x - z.x) ** 2 + (c.z - z.z) ** 2; if (dd < bd) { bd = dd; best = Math.max(0, S.s + o); } }
   const z = at(best, q), dx = c.x - z.x, dz = c.z - z.z, lat = dx * z.tz - dz * z.tx, al = dx * z.tx + dz * z.tz, sd = lat > 0 ? 1 : -1, wt = WT[sd][Math.max(0, Math.min(N, best | 0))] || 0, lim = W - 0.85;
   let nl = lat; if (Math.abs(lat) > lim && (force || c.y - z.y < Math.max(wt + 0.4, 7))) nl = sd * lim; // v58: houses are tall, so stay on the street unless the camera is high above the roofs
   if (c.y - z.y < 3.2) for (const k of cars) { if (Math.abs(best - k.s) > k.half + 1.2) continue; const inner = W - k.w - 0.45; if (nl * k.side > inner) nl = k.side * inner; } // never inside or on top of a parked car
   if (nl !== lat) { c.x = z.x + z.tz * nl + z.tx * al; c.z = z.z - z.tx * nl + z.tz * al; }
   // v58: never inside a tow truck or a tuk-tuk: lift the camera over it
   for (const r of rampList) if (r.big && !r.off && best > r.s - 0.8 && best < r.s + r.len + 0.8 && Math.abs(nl - r.cx) < r.hw + 0.6 && c.y - z.y < 2.7) c.y = z.y + 2.7;
-  for (const m of movers) if (m.kind === 'tuktuk' && m.g.visible && Math.abs(best - m.s) < 2.3 && Math.abs(nl - m.x) < 1.3 && c.y - z.y < 2.6) c.y = z.y + 2.6; }
+  for (const m of movers) if (m.kind === 'tuktuk' && m.g.visible && Math.abs(best - m.s) < 2.3 && Math.abs(nl - m.x) < 1.3 && c.y - z.y < 2.6) c.y = z.y + 2.6;
+  for (const L of LOWC) { const dq = Math.abs(best + al - L[0]); if (dq > 12) continue; const w = smooth(clamp((12 - dq) / 9.5, 0, 1)), yl = py[L[0]] + L[1]; if (c.y > yl) c.y -= (c.y - yl) * w; } }
 function crashCam(dt) {
   const p = at(S.s, tmp), nx = p.tz, nz = -p.tx, t = S.crashT;
   S.spin *= Math.exp(-0.55 * dt); S.crashRoll += S.spin * dt;
@@ -1670,7 +1677,7 @@ const UI = window.__UI = { sec: 'home', tab: 0, pv: {}, ang: 2.5, angV: 0, hop: 
   const wallet = () => { const t = '<i></i>' + LS('mtCoins'); $('hmWal').innerHTML = t; hm.querySelectorAll('.wl').forEach((e) => { e.innerHTML = t; }); };
   const coinsFly = (n) => { for (let i = 0; i < n; i++) { const d = document.createElement('i'); d.className = 'cfly'; d.style.left = (30 + Math.random() * 40) + '%'; d.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); d.style.animationDelay = (i * 0.03) + 's'; hm.appendChild(d); setTimeout(() => d.remove(), 1300); } };
   const bayOwn = (i) => i === 0 || CHT() || ((LS('mtOwnBay') >> i) & 1) === 1;
-  function whoDraw() { const el = $('shWho'); if (UI.sec === 'ward') el.innerHTML = [['A', 'a', 'Left seat'], ['B', 'b', 'Right seat']].map(([w, pk, lab]) => '<button class="tap' + (UI.who === w ? ' on' : '') + '" data-w="' + w + '"><img src="textures/rp_' + RID[UI.pv[pk]][1] + '.jpg"><span>' + RID[UI.pv[pk]][0] + '<br><small>' + lab + '</small></span></button>').join('');
+  function whoDraw() { const el = $('shWho'); if (UI.sec === 'ward') el.innerHTML = [['B', 'b', 'Rides on the right'], ['A', 'a', 'Rides on the left']].map(([w, pk, lab]) => '<button class="tap' + (UI.who === w ? ' on' : '') + '" data-w="' + w + '"><img src="textures/rp_' + RID[UI.pv[pk]][1] + '.jpg"><span>' + RID[UI.pv[pk]][0] + '<br><small>' + lab + '</small></span></button>').join('');
     else el.innerHTML = [0, 1, 2].map((i) => '<button class="tap' + (bay() === i ? ' on' : '') + (bayOwn(i) ? '' : ' lock') + '" data-b="' + i + '"><span>Toboggan ' + (i + 1) + (bayOwn(i) ? '' : '<br><small>🔒 ' + BAYC[i] + '</small>') + '</span></button>').join(''); }
   function shopDraw() { const [nm, key, ownK, arr, pk] = tabNow(), cur = UI.pv[pk], coins = LS('mtCoins'), isR = pk === 'a' || pk === 'b', up = pk === 'up', eq = up ? -1 : eqGet(key, arr); whoDraw();
     $('shTabs').innerHTML = tabsFor(UI.sec, UI.who).map((t, i) => '<button class="tap' + (i === UI.tab ? ' on' : '') + '" data-t="' + i + '">' + t[0] + '</button>').join('');
@@ -1722,7 +1729,7 @@ const UI = window.__UI = { sec: 'home', tab: 0, pv: {}, ang: 2.5, angV: 0, hop: 
     sled.updateMatrixWorld(); camera.up.set(0, 1, 0).applyQuaternion(sled.getWorldQuaternion(new THREE.Quaternion())); camera.position.set(Math.sin(th) * dist + UI.fx, hgt - 0.8, -Math.cos(th) * dist + tz); sled.localToWorld(camera.position); pv.set(UI.fx, gar ? 0.62 : 0.78, tz); if (window.__gestTick) window.__gestTick(dt); sled.localToWorld(pv); camera.lookAt(pv); camera.fov = 50; camera.setViewOffset(innerWidth, vH, 0, (vH / 2 - (stR.top + stR.bottom) / 2 - (stR.bottom - stR.top) * 0.09) * k, innerWidth, vH); UI.upSet = true;
     if (cplG) { if (UI.hop > 0) { UI.hop -= dt; const e = Math.max(0, UI.hop); cplG.scale.setScalar(1 + Math.sin(e * 22) * 0.07 * Math.min(1, e * 3)); cplG.position.y += Math.abs(Math.sin(e * 11)) * 0.16 * Math.min(1, e * 3); } else cplG.scale.setScalar(1); }
     return true; };
-  let was = null; window.__uiTick = () => { const h = !!S.home; if (!h && studio) setStudio(''); if (h !== was) { was = h; document.body.classList.toggle('hm', h); if (h) { UI.sec = 'home'; hm.dataset.sec = 'home'; hm.dataset.shop = ''; window.__uiRefresh(); } }
+  let was = null; window.__uiTick = () => { const h = !!S.home; if (!h && studio) setStudio(''); if (h !== was) { was = h; document.body.classList.toggle('hm', h); if (h) { const t = window.__homeSec || 'home'; window.__homeSec = null; UI.sec = 'home'; hm.dataset.sec = 'home'; hm.dataset.shop = ''; if (t !== 'home') go(t); else window.__uiRefresh(); } }
     const hw = $('hpw'); if (hw) { if (S.healT > 0) { S.healT -= 0.016; hw.className = 'heal'; } else if (S.hurtT > 0) { S.hurtT -= 0.016; hw.className = 'hurt'; } else if (hw.className) hw.className = ''; } };
 }
 
@@ -1764,7 +1771,7 @@ function updatePick(dt) {
     if (S.state === 'run' && Math.abs(p.s - S.s) < 1.8 && Math.abs(p.x - S.x) < 1.15) { p.taken = true; p.t = 0.35; const b = S.hp; S.hp = Math.min(100, S.hp + p.k[1]); S.healT = 0.7; pkToast(p.k, S.hp > b ? '+' + Math.round(S.hp - b) + ' ♥' : '+50 pts'); if (S.hp === b) addScore(50); blip(520, 0.18, 0.14, 'triangle'); setTimeout(() => blip(780, 0.22, 0.12, 'triangle'), 90); setTimeout(() => blip(1040, 0.3, 0.1, 'triangle'), 180); }
   }
 }
-window.__sim = (dt) => { if (S.state === 'run') { step(dt / 2); step(dt / 2); } updateMovers(dt); }; // test hook: advance the game without drawing
+window.__ucam = (dt) => updateCamera(dt); window.__sim = (dt) => { if (S.state === 'run') { step(dt / 2); step(dt / 2); } else if (S.state === 'crash') crashStep(S.crashT < 1.3 ? dt * 0.45 : dt); else if (S.state === 'intro') introStep(dt); else if (S.fin) { S.finT += dt; S.v = Math.max(0, S.v - 3 * dt); S.s = Math.min(S.s + S.v * dt, N - 3); } updateMovers(dt); updateFlyers(dt); }; // test hook: advance the game without drawing
 function frame(now) {
   requestAnimationFrame(frame);
   if (window.__paused) { last = now; return; }
@@ -1893,7 +1900,7 @@ window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }
     const ss = rp.querySelectorAll('#resS i'); ss.forEach((s) => { s.className = ''; s.style.transitionDelay = '0s'; }); rp.classList.add('on'); void rp.offsetWidth;
     ss.forEach((s, k) => { s.style.transitionDelay = (0.4 + k * 0.32) + 's'; s.classList.add('sh'); if (k < r.n) { s.classList.add('won'); setTimeout(() => { if (!rp.classList.contains('on')) return; blip([784, 988, 1319][k], 0.3, 0.2, 'triangle'); if (navigator.vibrate) navigator.vibrate(18); }, 400 + k * 320); } }); };
   $('resB').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; rp.classList.remove('on'); blip(660, 0.12, 0.12, 'triangle');
-    if (a === 'next') { if (CI + 1 > UNL()) { homeBtn.click(); S.home = true; setTimeout(() => window.__go('crs'), 60); } else window.__play(CI + 1); } else if (a === 'again') start(); else if (a === 'home') { homeBtn.click(); S.home = true; setTimeout(() => window.__go('home'), 60); } else { homeBtn.click(); S.home = true; setTimeout(() => window.__go('crs'), 60); } };
+    if (a === 'next') { if (CI + 1 > UNL()) leaveTo('crs'); else window.__play(CI + 1); } else if (a === 'again') curtain(start); else leaveTo(a === 'home' ? 'home' : 'crs'); };
 }
 
 // ================= v31: time of day (day / golden / night festa) + fireworks =================
@@ -1989,7 +1996,7 @@ window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }
   let wasPlaying = [];
   const setP = (on) => { if (!!window.__paused === on) return; window.__paused = on; pp.classList.toggle('on', on); if (on) { pp.querySelector('p').textContent = 'Level ' + (CI + 1) + ' · ' + window.__DIST[CRS[CI][4].d]; wasPlaying = [BGM, BGM2].filter((a) => !a.paused); wasPlaying.forEach((a) => a.pause()); if (AC && AC.suspend) AC.suspend(); S.steer = 0; S.pushing = false; S.brake = false; } else { if (AC && AC.resume) AC.resume(); wasPlaying.forEach((a) => { const p = a.play(); if (p && p.catch) p.catch(() => {}); }); } };
   pb.onclick = () => { if (S.state === 'run' || S.state === 'intro') setP(true); };
-  pp.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setP(false); if (a === 'again') start(); else if (a === 'map' || a === 'home') { homeBtn.click(); S.home = true; setTimeout(() => window.__go(a === 'map' ? 'crs' : 'home'), 60); } };
+  pp.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; if (a === 'again') curtain(() => { setP(false); start(); }); else if (a === 'map' || a === 'home') leaveTo(a === 'map' ? 'crs' : 'home'); else setP(false); };
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.state === 'run' && !S.auto) setP(true); });
   window.__pause = setP;
 }
@@ -2151,7 +2158,7 @@ if (!TOON) {
     [['station', 15, 680, -28, 5], ['boats', 2.3, 1225, -6.6, 0.5], ['fort', 15, 1590, -44, 7], ['boats', 2.3, 1700, -6.6, 0.5], ['ship', 42, 1760, -260, 30]],
     [['bridge', 0, 385, 0, 0], ['aqueduct', 15, 690, -34, 5], ['se', 30, 985, -26, 6], ['station', 15, 1290, -28, 5], ['fort', 15, 1590, -44, 7], ['ship', 40, 1850, -170, 3.4]]][GD ? 6 : DI] || [];
   for (const [n, h, s, lat, dy] of LM) {
-    if (n === 'bridge') { const m = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 6.13), new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load('textures/c_lm_bridge.png'), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xb8b8b8 })); m.position.set(px[s], py[s] + 2.9, pz[s]); m.rotation.y = Math.atan2(tx[s], tz[s]); scene.add(m); continue; }
+    if (n === 'bridge') { const m = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 6.13), new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load('textures/c_lm_bridge.png'), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xb8b8b8 })); m.position.set(px[s], py[s] + 2.9, pz[s]); m.rotation.y = Math.atan2(tx[s], tz[s]); scene.add(m); LOWC.push([s, 2.7]); window.__lowc.push(s); continue; }
     const m = bb('c_lm_' + n + '.png', h, s, lat); m.position.y -= dy; if (h > 20) m.material.fog = true;
   }
 }

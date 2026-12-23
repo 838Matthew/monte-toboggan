@@ -743,7 +743,7 @@ document.body.appendChild(stick); const knob = stick.querySelector('.k');
 function hold(el, key, plain) {
   let x0 = 0, y0 = 0;
   const on = (e) => { e.preventDefault(); if (plain) { inp[key] = 1; el.classList.add('on'); } else { const fx = window.__fixJ; x0 = fx ? innerWidth / 2 : e.clientX; y0 = fx ? innerHeight - 150 : e.clientY; inp.act = 1; stick.style.left = x0 + 'px'; stick.style.top = y0 + 'px'; stick.style.display = 'block'; knob.style.transform = ''; if (fx) mv(e); } try { el.setPointerCapture(e.pointerId); } catch (_) {} };
-  const mv = (e) => { if (plain || !inp.act) return; let dx = clamp(e.clientX - x0, -70, 70), dy = clamp(e.clientY - y0, -70, 70); const dz = (v) => Math.sign(v) * Math.max(0, Math.abs(v) - 8) / 62;
+  const mv = (e) => { if (plain || !inp.act) return; /* v60: the stick's centre follows the thumb once it passes the rim, so turning back the other way answers at once */ if (!window.__fixJ) { const rx = e.clientX - x0; if (rx > 70) x0 = e.clientX - 70; else if (rx < -70) x0 = e.clientX + 70; stick.style.left = x0 + 'px'; } let dx = clamp(e.clientX - x0, -70, 70), dy = clamp(e.clientY - y0, -70, 70); const dz = (v) => Math.sign(v) * Math.pow(Math.max(0, Math.abs(v) - 7) / 63, 1.15);
     inp.sw = clamp(dz(dx), -1, 1) * -1; inp.b = dy > 28 ? 1 : 0; inp.p = dy < -28 ? 1 : 0; knob.style.transform = `translate(${dx * 0.7}px,${dy * 0.7}px)`; };
   const off = () => { if (plain) { inp[key] = 0; el.classList.remove('on'); return; } inp.act = 0; inp.sw = 0; inp.b = 0; inp.p = 0; knob.style.transform = ''; if (!(window.__fixJ && S.state === 'run')) stick.style.display = 'none'; };
   el.addEventListener('pointerdown', on); el.addEventListener('pointermove', mv);
@@ -789,7 +789,7 @@ function finish() {
 // ---------- physics ----------
 const tmp = {};
 function limits(s) {
-  let hi = W - 0.65, lo = -(W - 0.65);
+  let hi = W - 0.82, lo = -(W - 0.82);
   for (const c of cars) {
     if (c.dead) continue; const ds = Math.abs(s - c.s); if (ds > c.half + 1.25) continue;
     const t = clamp((c.half + 1.25 - ds) / 0.25, 0, 1), lim = W - c.w - 0.8;
@@ -809,7 +809,7 @@ function step(dt) {
     l = want > 0.15 ? 1 : 0; r = want < -0.15 ? 1 : 0;
   }
   const target = clamp((l ? 1 : 0) - (r ? 1 : 0) + (inp.sw || 0), -1, 1);
-  S.steer += (target - S.steer) * Math.min(1, dt * 4.5);
+  S.steer += (target - S.steer) * Math.min(1, dt * 16);
   S.brake = !!b;
   const pu = (inp.p || keys.ShiftLeft || keys.KeyW) && !b && S.energy > 0.02;
   S.pushing = !!pu;
@@ -826,10 +826,14 @@ function step(dt) {
   if (S.v < 0.8 && !b && p.slope > 0.02) S.v += 1.0 * dt; // carreiros give it a push when it stalls
   // lateral
   const grip = Math.min(1, S.v / 3);
-  const cent = (dr ? 0.5 : 0.62) * (1 - 0.13 * UG.w) * S.v * S.v * p.k;
-  const ax = cent + (dr ? 10 : 11.5) * (1 + 0.13 * UG.h) * S.steer * grip - 0.5 * S.x;
+  /* v60 steering: the finger sets the sideways speed directly and the sled reaches it in about a tenth of a second.
+     (Before, input was smoothed twice, so it answered half a second late and kept sliding after you let go.)
+     Bends still pull gently outwards. After a knock the sled keeps its bounce for a moment before control returns. */
+  if (S.vx !== 0 && Math.abs(S.vx - (S.vxL === undefined ? S.vx : S.vxL)) > 0.9) S.ctlT = 0.32; S.ctlT = Math.max(0, (S.ctlT || 0) - dt);
+  const drift = clamp(0.15 * (1 - 0.13 * UG.w) * S.v * S.v * p.k, -2.4, 2.4), vT = 4.8 * (1 + 0.13 * UG.h) * S.steer * grip + drift;
+  const rate = S.ctlT > 0 ? 2.2 : S.jy > 0 ? 3.5 : 9.5, ax = clamp((vT - S.vx) * rate, -14, 14);
   S.ax += (ax - S.ax) * Math.min(1, dt * 8);
-  S.vx += ax * dt; S.vx *= Math.exp(-(dr ? 0.45 : 2.2 + (b ? 1.2 : 0)) * dt);
+  S.vx += (vT - S.vx) * (1 - Math.exp(-rate * dt)); S.vxL = S.vx;
   S.x += S.vx * dt;
   S.s += S.v * dt; S.time += dt; gameplay(dt);
   // walls / cars
@@ -839,9 +843,10 @@ function step(dt) {
     if (S.x * c.side - lim < 0.42) { if (S.bonkT <= 0) { window.__bonk(c, 1.5 + S.v * 0.12, false); S.v *= 0.78; S.vx = -c.side * (3.6 + S.v * 0.1); S.wob = c.side * 1.1; } continue; } // only the corner caught it: glance off with a shimmy
     S.s = Math.min(S.s, c.s - c.half - 1.6); if (S.bonkT <= 0 && S.v > 3) window.__bonk(c, Math.max(2, S.v * 0.5), true); S.v = Math.min(S.v, 1.2); S.vx = -c.side * 3.4; }
   const [lo, hi] = S.jy > 0.5 ? [-(W - 0.75), W - 0.75] : limits(S.s); S.scrape = false;
-  { const c = (S.x > hi || S.x < lo) && !(S.jy > 0.5) ? cars.find((k) => !k.dead && !k.pier && Math.abs(S.s - k.s) < k.half + 1.25 && Math.sign(S.x) === k.side) : null; if (c && c.bin) window.__knock(c, S.v); else if (c && S.bonkT <= 0 && Math.abs(S.vx) > 1.3) { const sp = Math.abs(S.vx); S.x = S.x > 0 ? hi : lo; window.__bonk(c, sp, false); } else if (c) { S.x = S.x > 0 ? hi : lo; if (S.vx * c.side > 0) S.vx = 0; S.scrape = S.v > 0.5; S.v *= 1 - Math.min(0.5, dt * 0.35); } }
-  if (S.x > hi) { S.x = hi; if (S.vx > 0) { hit(S.vx, 1); if (window.__pfx && S.vx > 1.2) __pfx.hit(Math.min(1.5, S.vx / 4), 1); } S.scrape = S.v > 0.5; }
-  if (S.x < lo) { S.x = lo; if (S.vx < 0) { hit(-S.vx, -1); if (window.__pfx && S.vx < -1.2) __pfx.hit(Math.min(1.5, -S.vx / 4), -1); } S.scrape = S.v > 0.5; }
+  { const c = (S.x > hi || S.x < lo) && !(S.jy > 0.5) ? cars.find((k) => !k.dead && !k.pier && Math.abs(S.s - k.s) < k.half + 1.25 && Math.sign(S.x) === k.side) : null; if (c && c.bin) window.__knock(c, S.v); else if (c && S.bonkT <= 0 && Math.abs(S.vx) > 1.3 && S.touchC !== c) { S.touchN = c; const sp = Math.abs(S.vx); S.x = S.x > 0 ? hi : lo; window.__bonk(c, sp, false); } else if (c) { S.touchN = c; S.x = S.x > 0 ? hi : lo; if (S.vx * c.side > 0) S.vx = 0; S.scrape = S.v > 0.5; S.v *= 1 - Math.min(0.5, dt * 0.35); } }
+  if (S.x > hi) { S.x = hi; S.wallN = 1; if (S.vx > 0 && S.wallS === 1) S.vx = 0; if (S.vx > 0) { hit(S.vx, 1); if (window.__pfx && S.vx > 1.2) __pfx.hit(Math.min(1.5, S.vx / 4), 1); } S.scrape = S.v > 0.5; }
+  if (S.x < lo) { S.x = lo; S.wallN = -1; if (S.vx < 0 && S.wallS === -1) S.vx = 0; if (S.vx < 0) { hit(-S.vx, -1); if (window.__pfx && S.vx < -1.2) __pfx.hit(Math.min(1.5, -S.vx / 4), -1); } S.scrape = S.v > 0.5; }
+  S.wallS = S.wallN || 0; S.wallN = 0; S.touchC = S.touchN || null; S.touchN = null;
   if (S.brake && S.v > 4 && window.__pfx && Math.random() < 0.35) __pfx.spark(Math.random() < 0.5); if (S.brake && S.v > 4 && Math.random() < 0.5) { const cp = at(S.s, tmp2), nx = cp.tz, nz = -cp.tx, sd = Math.floor(S.time * 2) % 2 ? 0.55 : -0.55;
     spark(cp.x + nx * (S.x + sd) - cp.tx * 1.3, cp.y + 0.05, cp.z + nz * (S.x + sd) - cp.tz * 1.3, -cp.tx * S.v * 0.15 + (Math.random() - 0.5), 0.8 + Math.random() * 1.5, -cp.tz * S.v * 0.15 + (Math.random() - 0.5)); }
   if (S.scrape && S.v > 2) { // sparks
@@ -856,7 +861,7 @@ function step(dt) {
   // drains
   while (S.nextDrain < drains.length && S.s >= drains[S.nextDrain]) {
     S.nextDrain++; const q = clamp(S.v / 16, 0.2, 1.4);
-    S.bumpV += 1.8 * q; S.v *= 0.985; S.vx += (Math.random() - 0.5) * 0.5 * q; thump(0.35 * q, false);
+    S.bumpV += 1.8 * q; S.v *= 0.985; thump(0.35 * q, false);
   }
   // camera spring
   S.bumpV += (-170 * S.bumpY - 13 * S.bumpV) * dt; S.bumpY += S.bumpV * dt;

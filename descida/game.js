@@ -149,7 +149,9 @@ const sun = new THREE.DirectionalLight(0xffe8c8, 1.32);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 const sc = sun.shadow.camera; sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 1; sc.far = 160;
-sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.09; window.__sunL = sun;
+/* v60: half the walls are built with their surface direction pointing indoors. The shadow test then stepped INTO the wall instead of out of it, so every sunlit wall on that side of the street threw a faint striped shadow on itself. The step now always goes towards the sun, whichever way the wall was built */
+{ const C = THREE.ShaderChunk, k = 'shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias'; if (C.shadowmap_vertex.indexOf(k) < 0) console.warn('shadow chunk changed'); C.shadowmap_vertex = C.shadowmap_vertex.replace(k, 'shadowWorldNormal * ( dot( shadowWorldNormal, vec3( directionalShadowMatrix[ i ][ 0 ].z, directionalShadowMatrix[ i ][ 1 ].z, directionalShadowMatrix[ i ][ 2 ].z ) ) > 0.0 ? -1.0 : 1.0 ) * directionalLightShadows[ i ].shadowNormalBias'); }
 scene.add(sun); scene.add(sun.target);
 const DOT = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 2, 16, 16, 15); gr.addColorStop(0, '#fff'); gr.addColorStop(0.7, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
 const GLOW = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,.75)'); gr.addColorStop(0.5, 'rgba(255,255,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -287,24 +289,37 @@ const mossyMat = M(wMossy), blocksMat = M(wBlocks), grassMat = groundify(M(lawnT
 const rowTex = (base, draw) => { const t = tex(256, 256, (g, w, h) => { let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; g.fillStyle = base; g.fillRect(0, 0, w, h); draw(g, r); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 const earthTex = rowTex('#64402f', (g, r) => { for (let y = 0; y < 256; y++) { const f = Math.sin(y / 256 * 6.2832 * 5 - 1.5708) * 0.5 + 0.5; g.fillStyle = 'rgba(' + (f > 0.5 ? '150,104,78,' + ((f - 0.5) * 0.4).toFixed(3) : '30,16,10,' + ((0.5 - f) * 0.9).toFixed(3)) + ')'; g.fillRect(0, y, 256, 1); } for (let k = 0; k < 5200; k++) { const c = r(); g.fillStyle = 'rgba(' + (c < 0.45 ? '52,30,20' : c < 0.9 ? '164,104,74' : '120,112,100') + ',' + (0.08 + r() * 0.2) + ')'; g.fillRect(r() * 256, r() * 256, 1 + r() * 3.5, 1 + r() * 2.5); } });
 const terMats = [slopeMat, groundify(M(lawnTex, { color: 0x6d8a5c }), 16, 90, 0.2), ((m) => { m.customProgramCacheKey = () => 'soil'; m.onBeforeCompile = (sh) => { sh.uniforms.gSun = GSUN; sh.fragmentShader = 'uniform float gSun;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.25, 0.5, gSun)); /* tilled soil drops back at night like the grass beside it */'); }; return m; })(M(earthTex, { color: 0xb4a69c })), groundify(M(lawnTex, { color: 0x7f9468 }), 16, 90, 0.2)], BANS = [];
-const roadMat = new THREE.MeshPhongMaterial({ map: roadTex, color: DC.road[2], bumpMap: roadTex, bumpScale: 0.045, shininess: 18, specular: 0x2c2218, side: THREE.DoubleSide });
+const roadMat = new THREE.MeshPhongMaterial({ map: roadTex, color: DC.road[2], bumpMap: roadTex, bumpScale: DC.yl ? 0.016 : 0.045 /* tarmac is flat; at full strength it looked like leather under the lamps */, shininess: 18, specular: 0x2c2218, side: THREE.DoubleSide });
 /* v60: the road is polished by a century of sledge runners, so it catches the low sun: a soft path of light runs down the cobbles towards the sun. It is worked out from the smooth road surface, not the bumpy one, so it glows steadily and does not sparkle; stones shine, the joints between them do not, and shadows cut it */
-{ roadMat.customProgramCacheKey = () => 'road'; roadMat.onBeforeCompile = (sh) => { sh.uniforms.gNoise = { value: gNoiseTex }; sh.uniforms.rRep = { value: DC.road[1] }; sh.uniforms.gSun = GSUN;
+const roadLook = (mat, rp, tar) => { mat.customProgramCacheKey = () => 'road' + (tar ? 'T' : ''); mat.onBeforeCompile = (sh) => { sh.uniforms.gNoise = { value: gNoiseTex }; sh.uniforms.rRep = { value: rp }; sh.uniforms.gSun = GSUN;
   sh.fragmentShader = 'uniform sampler2D gNoise; uniform float rRep, gSun; float rPol;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   { /* wear and dirt: the middle of the road and two wandering runner lines are rubbed smooth and pale; grit, damp and moss gather along the kerbs; the whole surface shifts in tone every few metres, as an old street does */
     float rLat = vUv.x / rRep * 1.5 - ${(+W).toFixed(2)}, rAl = vUv.y / rRep * 3.0; vec3 n1 = texture2D(gNoise, vec2(rAl * 0.0043, rLat * 0.011 + 0.2)).rgb, n2 = texture2D(gNoise, vec2(rAl * 0.021, rLat * 0.031 + 0.6)).rgb, n3 = texture2D(gNoise, vec2(rAl * 0.11, rLat * 0.13)).rgb;
     float rc = (n1.r - 0.5) * 2.4, ln = exp(-pow((abs(rLat - rc) - 0.44) / 0.17, 2.0)), ln2 = exp(-pow((abs(rLat + rc * 0.7 + 0.25) - 0.44) / 0.2, 2.0)); rPol = clamp(exp(-pow(rLat / 1.75, 4.0)) * (0.35 + 0.5 * n2.g) + (ln * 0.6 + ln2 * 0.42) * (0.55 + 0.7 * n2.r), 0.0, 1.0);
     float ed = smoothstep(${(W - 0.95).toFixed(2)}, ${(W - 0.05).toFixed(2)}, abs(rLat) + (n2.b - 0.5) * 0.9 + (n3.g - 0.5) * 0.35);
-    diffuseColor.rgb *= mix(vec3(0.84), vec3(1.22, 1.19, 1.13), rPol) * (0.84 + 0.34 * n1.g) * (0.93 + 0.14 * n3.r); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.63, 0.5) + vec3(0.006, 0.008, 0.002), ed * 0.85); }`).replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
+    diffuseColor.rgb *= mix(vec3(0.84), vec3(1.22, 1.19, 1.13), rPol) * (0.84 + 0.34 * n1.g) * (0.93 + 0.14 * n3.r); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.63, 0.5) + vec3(0.006, 0.008, 0.002), ed * 0.85);
+    ${tar ? `/* v60: an old town tarmac street. Sun-bleached grey, squares and long trenches dug up and filled in with newer tar, black sealed cracks, fine crazing, tyre-dark lanes and a drip line down the middle */
+    float px1 = max(fwidth(rLat), fwidth(rAl)) + 0.004, gr = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(vec3(gr), diffuseColor.rgb, 0.5) * vec3(1.62, 1.57, 1.5); diffuseColor.rgb = diffuseColor.rgb * 0.72 + vec3(0.034, 0.033, 0.032);
+    vec2 wb = (n3.rg - 0.5) * 0.09; float seal = 0.0;
+    for (int k = 0; k < 2; k++) { float cl = k == 0 ? 11.0 : 17.0, ci = floor(rAl / cl + float(k) * 0.37), hA = fract(sin(ci * 12.99 + float(k) * 7.1) * 43758.5), hB = fract(sin(ci * 78.23 + float(k) * 3.7) * 24634.6), hC = fract(sin(ci * 37.7 + float(k) * 1.9) * 15731.7);
+      if (hA < 0.72) { vec2 pc = vec2(rLat - (hB - 0.5) * 3.4, rAl - (ci - float(k) * 0.37 + 0.3 + 0.4 * hC) * cl) + wb, hs = vec2(0.38 + 0.75 * hC, 0.5 + 1.7 * fract(hB * 7.3)); vec2 q2 = abs(pc) - hs; float d2 = max(q2.x, q2.y), inn = 1.0 - smoothstep(-px1, px1, d2); float tn = fract(hC * 9.7); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.333))) * mix(vec3(0.52, 0.53, 0.56), vec3(1.22, 1.17, 1.08), tn) , inn * 0.8); seal = max(seal, (1.0 - smoothstep(0.004, 0.014 + px1 * 0.9, abs(d2))) * (0.2 + 0.7 * n3.b)); } }
+    { float ti = floor(rAl / 64.0), hT = fract(sin(ti * 51.7) * 9731.3), tl = (hT - 0.5) * 2.6 + (n1.b - 0.5) * 0.35, ta = fract(rAl / 64.0) * 64.0, d2 = max(abs(rLat - tl + wb.x) - 0.27, abs(ta - 30.0) - 13.0 - 10.0 * hT); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.67, 0.7), 1.0 - smoothstep(-px1, px1, d2)); seal = max(seal, (1.0 - smoothstep(0.004, 0.014 + px1 * 0.9, abs(d2))) * (0.25 + 0.5 * n3.b)); }
+    { vec3 c1 = texture2D(gNoise, vec2(rAl * 0.028, 0.37)).rgb, c2 = texture2D(gNoise, vec2(rAl * 0.19, 0.71)).rgb, c3 = texture2D(gNoise, vec2(rLat * 0.23, floor(rAl / 7.0) * 0.137)).rgb;
+      float c4 = texture2D(gNoise, vec2(rAl * 0.93, 0.13)).r, dl = abs(rLat - (c1.r - 0.5) * 6.4 - (c2.r - 0.5) * 0.5 - (c4 - 0.5) * 0.14), on = smoothstep(0.5, 0.56, c1.g) * smoothstep(0.3, 0.42, n3.b); seal = max(seal, (1.0 - smoothstep(0.002, 0.009 + px1 * 0.8, dl)) * on * 0.85); float dt = abs(fract(rAl / 7.0) * 7.0 - 3.5 - (c3.r - 0.5) * 1.6); seal = max(seal, (1.0 - smoothstep(0.002, 0.008 + px1 * 0.8, dt)) * smoothstep(0.5, 0.56, c3.g) * 0.7); }
+    float cz = smoothstep(0.55, 0.68, n2.r * 0.6 + n1.b * 0.4), cn = abs(n3.r - 0.5) + abs(texture2D(gNoise, vec2(rAl, rLat) * 0.31).g - 0.5) * 0.7; diffuseColor.rgb *= 1.0 - 0.5 * cz * (1.0 - smoothstep(0.02, 0.07, cn));
+    diffuseColor.rgb *= 1.0 - 0.13 * exp(-pow((abs(rLat) - 0.95) / 0.42, 2.0)) * (0.4 + n2.b) - 0.16 * exp(-pow(rLat / 0.2, 2.0)) * smoothstep(0.35, 0.7, n2.g);
+    seal = clamp(seal, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.02, 0.02, 0.021), seal * 0.8); rPol = clamp(rPol * 0.55 + seal * 0.7, 0.0, 1.0);` : ''} }`).replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
   #ifdef USE_FOG
   { /* polished stone mirrors the bright evening sky at the end of the street: a soft sheen that grows towards the distance, broken by every joint. In shade this is what keeps the road from being one dark sheet */
     vec3 qV = normalize(vViewPosition), qN = normalize(vNormal); qN *= sign(dot(qN, qV)); qN = normalize(mix(qN, normal, 0.3)); float fr = pow(1.0 - max(dot(qN, qV), 0.0), 4.0), st = smoothstep(0.08, 0.42, dot(diffuseColor.rgb, vec3(0.5)));
-    reflectedLight.indirectSpecular += fogColor * fr * (0.1 + 0.62 * rPol) * (0.25 + 0.75 * st) * mix(0.35, 0.85, gSun); }
+    reflectedLight.indirectSpecular += fogColor * fr * (0.1 + 0.62 * rPol) * (0.25 + 0.75 * st) * mix(0.35, 0.85, gSun);
+    /* sunlit house fronts throw warm light down onto the shaded street */ float rB = texture2D(gNoise, vec2(vUv.y / rRep * 0.05, 0.43)).g; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.76, 0.5) * gSun * (0.16 + 0.5 * smoothstep(0.35, 0.7, rB)) * (0.75 + 0.5 * rPol)${tar ? ' * 0.6' : ''}; }
   #endif
   #if NUM_DIR_LIGHTS > 0
   { vec3 rN = normalize(vNormal); rN *= sign(dot(rN, normalize(vViewPosition))); vec3 rH = normalize(directLight.direction + normalize(vViewPosition)); float rG = pow(max(dot(rN, rH), 0.0), 90.0) * 0.36 + pow(max(dot(rN, rH), 0.0), 14.0) * 0.07, rL = smoothstep(0.1, 0.5, dot(diffuseColor.rgb, vec3(0.5)));
     reflectedLight.directSpecular += directLight.color * rG * (0.2 + 0.8 * rL); }
-  #endif`); }; }
+  #endif`); }; return mat; };
+roadLook(roadMat, DC.road[1], !!DC.yl);
 
 
 // ---------- ribbon geometry builder ----------
@@ -332,7 +347,7 @@ function flush() {
 }
 // road
 { const rf = (i) => { const nx = tz[i], nz = -tx[i]; return [px[i] + nx * W, py[i], pz[i] + nz * W, W * 2 / 3, i / 3, px[i] - nx * W, py[i], pz[i] - nz * W, 0, i / 3]; };
-  if (DC.roads) DC.roads.forEach((r, k) => { const t = k === 0 ? roadTex : imgTex('textures/' + r[0]); t.repeat.set(r[1], r[1]); const m = k === 0 ? roadMat : (M(t, { color: r[2] })); if (roadMat.userData) m.userData = roadMat.userData; strip(bucket(m), k * 300, k === 5 ? N : (k + 1) * 300, rf); });
+  if (DC.roads) DC.roads.forEach((r, k) => { const t = k === 0 ? roadTex : imgTex('textures/' + r[0]); t.repeat.set(r[1], r[1]); const m = k === 0 ? roadMat : roadLook(new THREE.MeshPhongMaterial({ map: t, color: r[2], bumpMap: t, bumpScale: /asphalt/.test(r[0]) ? 0.016 : 0.045, shininess: 18, specular: 0x2c2218, side: THREE.DoubleSide }), r[1], /asphalt/.test(r[0])); strip(bucket(m), k * 300, k === 5 ? N : (k + 1) * 300, rf); });
   else strip(bucket(roadMat), 0, N, rf); }
 const zones = DC.zones;
 zones.forEach((z) => {
@@ -446,7 +461,7 @@ const PWD = [['fern', 'levada', 'boug', 'hedge', 'pwall', 'agap'], ['rock', 'lev
         for (let q = i0 + 2; q < i1 - 1; q += 4) extraTrees.push({ s: q, side, off: R(1.6, 5), sc: R(0.6, 1.0), dy: H });
       } else {
         const ti = hd.g, top = py[(i0 + i1) >> 1] + hd.h, flip = hd.nf ? false : rnd() < 0.5; for (let q = i0; q <= i1; q++) HT[side][q] = top - py[q];
-        strip(bucket(hd.m), i0, i1, (q) => { let u = (q - i0) / (i1 - i0); if (flip) u = 1 - u; const a = P(q, W, py[q] - 0.25), b = P(q, W, top); return [a[0], a[1], a[2], u, 0, b[0], b[1], b[2], u, 1]; });
+        for (let r = 0; r < 6; r++) /* v60: built in six rows. As one tall piece per metre, level lines in the photo zigzagged across every house on a slope */ strip(bucket(hd.m), i0, i1, (q) => { let u = (q - i0) / (i1 - i0); if (flip) u = 1 - u; const yb = py[q] - 0.25, a = P(q, W, yb + (top - yb) * r / 6), b = P(q, W, yb + (top - yb) * (r + 1) / 6); return [a[0], a[1], a[2], u, r / 6, b[0], b[1], b[2], u, (r + 1) / 6]; });
         strip(bucket(roofMat), i0, i1, (q) => { const a = P(q, W - 0.6, top + 0.1), b = P(q, W + DEP * 0.6, top + 2.4); return [a[0], a[1], a[2], q / 3, 0, b[0], b[1], b[2], q / 3, 1.6]; });
         { // v58 real depth: deep eaves, a basalt plinth and stone corner pilasters standing proud of the wall
           strip(bucket(eaveMat), i0, i1, (q) => { const a = P(q, W - 0.6, top - 0.06), b = P(q, W + 0.02, top - 0.06); return [a[0], a[1], a[2], q / 2, 0, b[0], b[1], b[2], q / 2, 1]; });
@@ -1642,6 +1657,9 @@ function updateSled(dt, p) {
   if (cplG) { cplG.position.y = S.bumpY * 0.03 + up * Math.abs(Math.sin(S.time * 9)) * 0.03; cplG.rotation.z = lean * 0.35; }
   sled.visible = true;
 }
+/* the shadow picture moves in whole-pixel steps with the toboggan, so shadow edges on walls and road stand still instead of crawling */
+const snX = new THREE.Vector3(), snY = new THREE.Vector3(), snZ = new THREE.Vector3();
+function sunSnap() { snZ.copy(SUN_DIR).normalize(); snX.set(snZ.z, 0, -snZ.x).normalize(); snY.crossVectors(snZ, snX); const t = sun.target.position, px1 = (sun.shadow.camera.right - sun.shadow.camera.left) / sun.shadow.mapSize.x, a = t.dot(snX), b = t.dot(snY); t.addScaledVector(snX, Math.round(a / px1) * px1 - a).addScaledVector(snY, Math.round(b / px1) * px1 - b); }
 const YAX = new THREE.Vector3(0, 1, 0);
 function updateCamera(dt) {
   skyDome.position.copy(camera.position); if (window.__pDome) window.__pDome.position.copy(camera.position);
@@ -1670,7 +1688,7 @@ function updateCamera(dt) {
   for (const m of bbs) m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
   // sun follows the sledge (keeps shadows sharp)
   sun.target.position.set(camera.position.x, camera.position.y - 1, camera.position.z);
-  sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 70); sunGlare.position.copy(camera.position).addScaledVector(SUN_DIR, 1750);
+  sunSnap(); sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 70); sunGlare.position.copy(camera.position).addScaledVector(SUN_DIR, 1750);
 }
 
 function wipeCam(p, dt) { // close, slow swing round the tumble so the comic falls read on a phone
@@ -2775,13 +2793,13 @@ pA.then(async () => {
   const DEC = asphalt ? [['rd_manhole', 1.1, 1.1], ['rd_pothole', 1.5, 1.45], ['rd_skid', 2.2, 2.1], ['rd_drain', 0.9, 0.9], ['rd_arrow', 1.0, 1.6], ['rd_boug', 1.6, 1.4]]
     : [['rd_drain', 0.9, 0.9], ['rd_jacaranda', 1.7, 1.6], ['rd_boug', 1.6, 1.4], ['rd_manhole', 1.0, 1.0], ['rd_jacaranda', 1.5, 1.4]];
   const buf = {}, a = {}, b = {}, DONE = [], WEBP = { rd_arrow: 1, rd_boug: 1, rd_jacaranda: 1, rd_skid: 1, rd_pothole: 1 } /* only the petals and paint, lifted off their old squares of paving */;
-  let k = 0; for (let q = 30; q < endS; q += 12 + hh(q) * 17) { const d = DEC[k++ % DEC.length], f = d[0], w = d[1] * 1.35, L = d[2] * 1.35, arrow = f === 'rd_arrow';
+  let k = 0; for (let q = 30; q < endS; q += 12 + hh(q) * 17) { const d = DEC[k++ % DEC.length], f = d[0], w = d[1] * 1.35, L = d[2] * 1.35, arrow = f === 'rd_arrow'; if (drains.some((z) => Math.abs(z - q) < 1.2 + L / 2)) continue; /* never on top of a drain */
     const x0 = arrow ? (hh(q + 5) < 0.5 ? -1 : 1) * 1.15 : (hh(q + 1) * 2 - 1) * (W - 0.4 - w / 2); at(q - L / 2, a); at(q + L / 2, b);
     const P = (p, x) => [p.x + p.tz * x, p.y + 0.025, p.z - p.tx * x], c = [P(a, x0 - w / 2), P(a, x0 + w / 2), P(b, x0 + w / 2), P(b, x0 - w / 2)];
     if (f === 'rd_boug' || f === 'rd_jacaranda') DONE.push([q, x0, w / 2]); const r = arrow ? 0 : (hh(q + 9) * 4) | 0, U = arrow ? [[0, 0], [1, 0], [1, 1], [0, 1]] : [[0, 1], [1, 1], [1, 0], [0, 0]], o = buf[f] || (buf[f] = { p: [], u: [] });
     for (const i of [0, 1, 2, 0, 2, 3]) { o.p.push(...c[i]); o.u.push(...U[(i + r) % 4]); } }
   for (const f in buf) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(buf[f].p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(buf[f].u, 2)); g.computeVertexNormals();
-    const dm = new THREE.MeshLambertMaterial({ map: tex(f + (WEBP[f] ? '.webp' : '.webp')), transparent: true, alphaTest: WEBP[f] ? 0.05 : 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide });
+    const dm = new THREE.MeshLambertMaterial({ color: /manhole|drain/.test(f) ? 0x8c9096 : 0xffffff, map: tex(f + '.webp'), transparent: true, alphaTest: WEBP[f] ? 0.05 : 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide });
     const m = new THREE.Mesh(g, dm); m.renderOrder = 1; m.receiveShadow = true; scene.add(m); }
   { /* driving through fallen blossom kicks it into the air */ let last = -1; window.__decTick = () => { const s0 = last; last = S.s; if (S.state !== 'run' || S.home || s0 < 0 || S.s <= s0 || S.s - s0 > 4 || S.jy > 0.15 || S.v < 4) return; for (const [q, x, hw] of DONE) if (q > s0 && q <= S.s && Math.abs(S.x - x) < hw * 0.6 + 0.55 && window.__pfx) window.__pfx.petals(7); }; }
   // ---- pictures fixed flat against a wall, facing the road

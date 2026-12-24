@@ -1934,7 +1934,7 @@ async function loadProps() {
     g.scale.setScalar(4.2 / g.userData.size.z);
   });
   // bins as small obstacles
-  if (propSrc.bin) { let q = 70; while (q < LEN - 40) { const z = zoneAt(q); if (!z && !inMk(q)) { const side = rnd() < 0.5 ? -1 : 1, p = at(q, {}), g = inst('bin'); place(g, p, (W - 0.4) * side, rnd() * 6.28); cars.push({ s: q, side, w: 0.85, half: 0.6, g, bin: 1, home: [g.position.clone(), g.rotation.clone()] }); } q += R(90, 160); } }
+  if (propSrc.bin) { let q = 70; while (q < LEN - 40) { const z = zoneAt(q); if (!z && !inMk(q)) { const side = rnd() < 0.5 ? -1 : 1, p = at(q, {}), g = inst('bin'); place(g, p, (W - 0.4) * side, rnd() * 6.28); cars.push({ s: q, side, w: 0.85, half: 0.6, g, bin: 1, home: [g.position.clone(), g.rotation.clone()] }); /* nobody stands inside or right behind a bin */ for (const m of bbs) { const u = m.userData; if (Math.abs(u.lat) > W + 0.4 || Math.sign(u.lat) !== side || Math.abs(u.s - q) > 1.35) continue; u.s = q + (u.s >= q ? 1.45 : -1.45); const e = at(u.s, {}); m.position.set(e.x + e.tz * u.lat, e.y, e.z - e.tx * u.lat); if (u.rep) repPut(m); } } q += R(90, 160); } }
   // palms + bananas in gardens and on open-view sides
   const green = [];
   for (const z of zones) for (let q = z.a + 3; q < z.b && !z.pier; q += R(7, 12)) {
@@ -2094,7 +2094,7 @@ async function loadHD() {
   }
   await addScript('models/carreiro.js');
   for (const q of pushers) { const g2 = await glbParse('carreiro'); if (!g2) break; const m = g2.scene;
-    m.traverse((o) => { if (o.isMesh) { const tx = o.material.map; if (tx) { tx.encoding = THREE.LinearEncoding; tx.needsUpdate = true; } o.material = new THREE.MeshLambertMaterial({ map: tx, color: 0xe2dacd /* sun-warmed linen; the photo's white came out lilac in the shade */, skinning: true, side: THREE.DoubleSide }); o.castShadow = true; o.frustumCulled = false; cutRopes(o); } });
+    m.traverse((o) => { if (o.isMesh) { const tx = o.material.map; if (tx) { tx.encoding = THREE.LinearEncoding; tx.needsUpdate = true; } o.material = new THREE.MeshLambertMaterial({ map: tx, emissive: 0x2c2823, emissiveMap: tx, color: 0xeae1d3 /* a little light of their own, so they stand out from the shade; sun-warmed linen; the photo's white came out lilac in the shade */, skinning: true, side: THREE.DoubleSide }); o.castShadow = true; o.frustumCulled = false; cutRopes(o); } });
     q.g.children.forEach((ch) => { ch.visible = false; }); const h = new THREE.Group(); h.add(m); h.rotation.y = -Math.PI / 2; h.scale.setScalar(1.74); h.position.y = 0.87; q.g.add(h);
     const fix = (c) => { c.tracks.forEach((t) => { if (/position$/.test(t.name)) for (let i = 3; i < t.values.length; i += 3) { t.values[i] = t.values[0]; t.values[i + 2] = t.values[2]; } }); return c; };
     const mx = new THREE.AnimationMixer(m), clip = (n) => fix(g2.animations.find((a) => a.name === n) || g2.animations[0]);

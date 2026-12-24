@@ -8,7 +8,12 @@ window.FOOD = (THREE) => {
     glass: new THREE.MeshPhongMaterial({ color: 0xeaf4f8, specular: 0xffffff, shininess: 160, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide }),
     poncha: new THREE.MeshPhongMaterial({ color: 0x8a5406, emissive: 0x7a3c02, specular: 0x6a5530, shininess: 60, transparent: true, opacity: 0.93 }),
     foam: new THREE.MeshPhongMaterial({ color: 0x8a6a2c, emissive: 0x6a4410, specular: 0x221a0c, shininess: 20 }),
-    wine: new THREE.MeshPhongMaterial({ color: 0x3c1402, emissive: 0x3e1400, specular: 0x3a2818, shininess: 90, transparent: true, opacity: 0.97 }) };
+    wine: new THREE.MeshPhongMaterial({ color: 0x2a0a02, emissive: 0x441a03, specular: 0x5a4028, shininess: 110, transparent: true, opacity: 0.97 }) };
+  /* glass shows by its edges: clear in the middle, a dark line and a glint where it turns away. Without this a wine glass over a sunny road was only a floating brown bowl. Drinks glow in the middle, where the light comes through, and darken to the sides */
+  const edge = (m, key, frag) => { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float eF = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));\n' + frag); }; m.customProgramCacheKey = () => 'food-' + key; };
+  edge(M.glass, 'glass', 'float eR = smoothstep(0.55, 0.97, eF); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.10, 0.13, 0.15), eR * 0.55); gl_FragColor.a = clamp(gl_FragColor.a + eR * 0.62 + 0.03, 0.0, 0.9);');
+  edge(M.wine, 'wine', 'gl_FragColor.rgb *= mix(1.3, 0.42, smoothstep(0.05, 0.95, eF));');
+  edge(M.poncha, 'poncha', 'gl_FragColor.rgb *= mix(1.3, 0.62, smoothstep(0.1, 0.95, eF));');
   const at = (t, u, v) => [(t % 4 + 0.012 + 0.976 * u) / 4, 1 - ((t >> 2) + 0.012 + 0.976 * (1 - v)) / 4], tri = (x) => Math.abs(((x % 2) + 2) % 2 - 1);
   const mk = () => ({ p: [], n: [], u: [], c: [], i: [] });
   /* one curved sheet: f(a, b) gives the point, g(a, b, point) the picture place, h(a, b, point) the shade, m moves it into place */

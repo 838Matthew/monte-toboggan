@@ -35,8 +35,6 @@
 #pauseP{background:radial-gradient(ellipse at 50% 45%,rgba(13,21,36,.35),rgba(13,21,36,.8))!important}
 #pauseC{animation:k44C .5s var(--k-sp)!important}
 @keyframes k44C{from{opacity:0;transform:translateY(60px) scale(.86) rotate(-2deg)}to{opacity:1;transform:none}}
-#resP{background:var(--pc,url(pk_bg_fin.jpg)) center/cover no-repeat,#1b2a4a!important}
-#resP:before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(13,21,36,.25),rgba(13,21,36,.1) 40%,rgba(13,21,36,.4))}
 #resC{width:min(86vw,350px)!important;position:relative}
 #resC>small,#resC>h2,#resC #resS{position:relative;z-index:2}
 #resC small{color:#7a6946!important;font:800 11px Nunito,system-ui!important;letter-spacing:.16em!important}
@@ -51,7 +49,6 @@
 #resN div{color:#8a7a5a!important;font:800 10px Nunito,system-ui!important}#resN b{color:var(--k-ink)!important;font:800 21px Nunito,system-ui!important}
 #resX{color:#2f8a55!important;font:800 13px Nunito,system-ui!important}
 #resB{flex-wrap:wrap;gap:4px!important}#resB button{flex:1 1 30%!important;min-height:48px;font-size:14px!important}#resB button.pri{flex:1 1 100%!important;order:-1;min-height:60px;font:900 20px/1 Playfair,Georgia,serif!important;letter-spacing:.08em!important}
-#resBd{top:-104px!important}
 
 /* ---------- wipeout / carry on ---------- */
 #ov{background:radial-gradient(ellipse at 50% 50%,rgba(13,21,36,.2),rgba(13,21,36,.82))!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}

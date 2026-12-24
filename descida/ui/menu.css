@@ -22,3 +22,12 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 .ph .bk:before{content:"";position:absolute;left:54%;top:50%;width:10px;height:10px;border-left:3px solid #fff4dc;border-bottom:3px solid #fff4dc;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
 .lvB b,#lvC h3,.ph h2,#resC h2,#resN b{font-variant-numeric:lining-nums}
 #shWho button.on small{color:#80590f!important}
+/* results: the card rises over the live street, with the riders in view above it */
+#resP{background:radial-gradient(ellipse at 50% 50%,rgba(13,21,36,.3),rgba(13,21,36,.72))}
+#resC{padding-top:10px!important}
+#resBd{position:absolute;right:-20px;top:-58px;width:92px;height:92px;pointer-events:none;z-index:3}
+#resBd b{position:absolute;inset:0;background:center/contain no-repeat;transform:scale(0);filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+#resP.on #resBd.go b{animation:bdPop .7s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes bdPop{0%{transform:scale(0) rotate(-50deg)}100%{transform:rotate(9deg)}}
+@media (max-aspect-ratio:3/4){#resP{align-items:flex-end;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(rgba(13,21,36,0) 34%,rgba(13,21,36,.5) 58%,rgba(13,21,36,.82))}}
+#lvC h3,.ph h2,#resC h2,#resN b,.lvB b{font-variant-numeric:lining-nums!important}

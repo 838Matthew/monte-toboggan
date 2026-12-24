@@ -125,3 +125,6 @@ html body #gcn s{text-decoration:none;opacity:.62;font-weight:700;margin-left:1p
 html body #gcn.hit{animation:hitG .7s cubic-bezier(.2,1.5,.4,1)}
 @keyframes hitG{30%{transform:scale(1.28);background:linear-gradient(180deg,#f6cf62,#d99a1e);color:#3a2404}}
 html body #toast img.si{height:16px;margin:-3px 5px -3px 0;vertical-align:middle}
+/* the combo and coin pills sit on one line; a light evening shade at the very top keeps the score readable against the sun */
+html body #gsm:not(:empty),html body #gcn{vertical-align:top}
+#hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(150px + env(safe-area-inset-top));background:linear-gradient(rgba(14,16,34,.42),rgba(14,16,34,.2) 45%,rgba(14,16,34,0));pointer-events:none;z-index:-1}

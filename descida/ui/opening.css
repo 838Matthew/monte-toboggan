@@ -29,8 +29,6 @@
 #load.v36 .tip{margin-bottom:58px;font:700 14px Nunito,system-ui;color:#fff6e0;text-shadow:0 1px 2px #000;text-align:center;padding:8px 16px;border-radius:14px;background:rgba(40,22,6,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);max-width:80vw;animation:upIn .6s ease-out 2.8s both;transition:opacity .35s}
 /* painted menu buttons (v36) */
 @keyframes shine{0%,70%{left:-80px}100%{left:110%}}
-#hmNav button{background:none!important;border:16px solid transparent!important;border-image:url(bt_wood.webp) 60 fill / 18px stretch!important;box-shadow:none!important;padding:0 0 2px!important;filter:drop-shadow(0 5px 6px rgba(0,0,0,.4))}
-#hmNav button:active{border-image-source:url(bp_wood.webp)!important;transform:translateY(2px) scale(.96)}
 #hmNav span{color:#fff2d6!important;text-shadow:0 1px 0 #4a2a0c,0 2px 4px rgba(0,0,0,.6)}
 
 /* district cards on the route map (v36) */
@@ -44,8 +42,6 @@
 #lvD button.lock:after{content:'🔒';position:absolute;top:8px;right:8px;font-size:16px}
 #lvD button[data-d="0"]{background-image:url(cd_0.webp)!important}#lvD button[data-d="1"]{background-image:url(cd_1.webp)!important}#lvD button[data-d="2"]{background-image:url(cd_2.webp)!important}
 #lvD button[data-d="3"]{background-image:url(cd_3.webp)!important}#lvD button[data-d="4"]{background-image:url(cd_4.webp)!important}#lvD button[data-d="5"]{background-image:url(cd_5.webp)!important}
-#lvPlay{background:none!important;border:14px solid transparent!important;border-image:url(bt_green.webp) 64 fill / 18px stretch!important;box-shadow:none!important;color:#fff8e6!important;font:900 20px Georgia,serif!important;letter-spacing:.08em;text-shadow:0 2px 0 #1d4a12;filter:drop-shadow(0 5px 7px rgba(0,0,0,.45));padding:4px 10px!important}
-#lvPlay:active{border-image-source:url(bp_green.webp)!important;transform:translateY(2px) scale(.97)}
 
 /* v37: Rover parked above the level card; lighter bottom shade */
 #hmRover{position:absolute;left:auto;right:2%;top:-92px;width:min(29vw,124px);aspect-ratio:640/300;background:url(op_rover.webp) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(20,10,0,.5));animation:rvIn .9s cubic-bezier(.2,1.3,.4,1) .2s both;pointer-events:auto;cursor:pointer;transform-origin:50% 100%}

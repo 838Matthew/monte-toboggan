@@ -1,7 +1,7 @@
 /* Run display (v60): one kit for everything on screen during a run.
    Navy glass, gold hairline, cream Nunito numerals. Same colours as the menus (v44 kit). */
 html body{--h-glass:rgba(20,30,54,.62);--h-line:rgba(212,175,55,.7);--h-cream:#f8efd9;--h-gold:#f0c95a;--h-terra:#c9542c;--h-sh:0 4px 14px rgba(6,10,24,.38);--h-t:calc(10px + env(safe-area-inset-top));--h-l:calc(14px + env(safe-area-inset-left));--h-r:calc(14px + env(safe-area-inset-right))}
-html body #hud,html body #gs,html body #toast,html body #gcn,html body #gsm{font-family:Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+html body #hud,html body #gs,html body #toast,html body #gcn,html body #gsm{font-family:Nunito,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
 
 /* progress along the route: thin gold line on navy */
 html body #prog{height:4px!important;background:rgba(20,30,54,.55)!important}
@@ -59,7 +59,7 @@ html body
 /* tablets: a little larger, further from the edges */
 @media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + env(safe-area-inset-top));--h-l:calc(22px + env(safe-area-inset-left));--h-r:calc(22px + env(safe-area-inset-right))}html body #toast{top:calc(132px + env(safe-area-inset-top))!important;font-size:16px!important;padding:10px 18px!important}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + env(safe-area-inset-left))!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}html body #hud>div:last-child .u{font-size:15px!important}
 /* v60: on an iPad the whole top display is 1.4 times larger (it was phone-sized on a big screen) */
-html body #hpw,html body #hud>div:first-child,html body #gs,html body #gcn,html body #gsm,html body #mini,html body #pbtn,html body #toast{zoom:1.4}}
+html body #hpw,html body #rgap,html body #hud>div:first-child,html body #gs,html body #gcn,html body #gsm,html body #mini,html body #pbtn,html body #toast{zoom:1.4}}
 
 /* Speed streaks. Soft, uneven shafts at the screen edges only, and only when really moving (above about 60 km/h, or on a boost).
    Before: hair-thin white lines every 9 degrees over the whole screen from walking pace, which read as scratches on the picture. */
@@ -97,5 +97,31 @@ html body #hpw,html body #hud>div:first-child,html body #gs,html body #gcn,html 
 #coach.ok .g i{animation:none;transform:none;background:#4fc37a;border-color:#2e8b52}#coach.ok .g i:after{content:'';position:absolute;left:7.5px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}#coach.ok .g b{opacity:0}
 
 /* while the wipeout card is up, the dials step aside */
-body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
+body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 #ovBody q{display:block;margin:0 0 12px;quotes:none;font:italic 700 21px/1.3 Playfair,Georgia,serif;color:#ffe9b8}
+
+/* the song name: low and out of the way of the messages */
+#np{top:auto!important;left:auto!important;right:calc(18px + env(safe-area-inset-right))!important;transform:none!important;bottom:calc(34px + env(safe-area-inset-bottom))!important;background:var(--h-glass)!important;border:1px solid rgba(212,175,55,.45)!important;font:700 12px Nunito,system-ui!important;padding:6px 13px!important}
+body.home #np{right:auto!important;left:50%!important;transform:translateX(-50%)!important;bottom:auto!important;top:calc(66px + env(safe-area-inset-top))!important}
+
+/* this level's goals: shown during the countdown */
+#rgoal{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,24px) scale(.96);opacity:0;z-index:6;pointer-events:none;min-width:212px;box-sizing:border-box;padding:12px 20px 12px 16px;border-radius:20px;background:linear-gradient(180deg,rgba(26,38,68,.86),rgba(15,23,42,.88));border:1.5px solid var(--h-line);box-shadow:0 12px 30px rgba(6,10,24,.45),inset 0 1px 0 rgba(255,240,200,.14);transition:opacity .28s,transform .45s cubic-bezier(.2,1.3,.4,1)}
+#rgoal.on{opacity:1;transform:translate(-50%,0)}
+#rgoal h4{margin:0 0 7px;font:900 18px/1.1 Playfair,Georgia,serif;font-variant-numeric:lining-nums;color:#f6e7c4;letter-spacing:.01em}
+#rgoal p{margin:5px 0 0;font:800 14.5px/1.2 Nunito,system-ui;color:var(--h-cream);white-space:nowrap}
+#rgoal p img{height:16px!important;width:auto;margin:0 8px 0 0!important;vertical-align:-3px!important}
+#rgoal em{display:block;margin-top:9px;padding-top:8px;border-top:1px solid rgba(212,175,55,.35);font:700 12.5px Nunito,system-ui;color:#ffd86b;white-space:nowrap}
+
+/* clock: a line that runs out with the time goal, and the gap to your best run */
+html body #hud>div:first-child.tg:after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;border-radius:1px;background:linear-gradient(90deg,#d4af37,#f6dd8c);transform:scaleX(var(--tg,1));transform-origin:0 50%;transition:transform .2s linear}
+html body #hud>div:first-child.soon:after{background:#ff9478}
+html body #hud>div:first-child.late:after{display:none}
+html body #hud>div:first-child.tg #time{transform:translateY(-1px)}
+#rgap{position:fixed;left:var(--h-l);top:calc(var(--h-t) + 70px);height:24px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 10px 0 7px;border-radius:12px;border:1.5px solid rgba(255,216,107,.55);background:var(--h-glass);box-shadow:var(--h-sh);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:900 13px Nunito,system-ui;font-variant-numeric:tabular-nums}
+#rgap:empty{display:none}
+#rgap:before{content:"";width:14px;height:10px;background:url(ghost.svg) center/contain no-repeat}
+#rgap.up{color:#8ff0ae}#rgap.dn{color:#ffab94}
+html body #gcn s{text-decoration:none;opacity:.62;font-weight:700;margin-left:1px}
+html body #gcn.hit{animation:hitG .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes hitG{30%{transform:scale(1.28);background:linear-gradient(180deg,#f6cf62,#d99a1e);color:#3a2404}}
+html body #toast img.si{height:16px;margin:-3px 5px -3px 0;vertical-align:middle}

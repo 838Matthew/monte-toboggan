@@ -1,0 +1,24 @@
+/* menus: play buttons, coin counter, headers. One place for each; the older layers of rules are gone */
+#hmPlay,html body #lvPlay{border:0!important;border-image:none!important;background:url(l46_playw.webp) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;color:#fff4dc!important;font:900 30px/1 Playfair,Georgia,serif!important;text-shadow:0 2px 0 #6e2a12,0 4px 12px rgba(0,0,0,.4)!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));transition:transform .18s var(--k-sp),filter .18s;position:relative;cursor:pointer}
+#hmPlay{width:min(82vw,330px);height:88px;padding:0 0 0 .2em;letter-spacing:.2em;animation:k44U .7s var(--k-out) 1.55s both,k44P 2.4s ease-in-out 2.6s infinite}
+html body #lvPlay{width:142px;height:82px;flex:none;margin:0;padding:0 0 0 .12em!important;font-size:22px!important;letter-spacing:.12em;background-image:url(l46_plays.webp)!important;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+#hmPlay:active,html body #lvPlay:active{transform:translateY(3px) scale(.96);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)) brightness(.9)}
+html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!important;letter-spacing:.05em}
+/* a soft gleam that follows the shape of the button */
+#hmPlay:after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:url(l46_playw.webp) center/100% 100% no-repeat;mask:url(l46_playw.webp) center/100% 100% no-repeat;background:linear-gradient(108deg,rgba(255,244,214,0) 42%,rgba(255,244,214,.42) 50%,rgba(255,244,214,0) 58%) 130% 0/260% 100% no-repeat;animation:gleam 4.6s ease-in-out 2.4s infinite both}
+@keyframes gleam{0%{background-position:130% 0}42%,100%{background-position:-30% 0}}
+/* coin counter: the same size and the same place on every screen */
+.chip{display:inline-flex;align-items:center;justify-content:flex-end;box-sizing:border-box;width:108px;height:40px;padding:0 12px 0 40px;background:url(l46_pill.webp) center/100% 100% no-repeat;color:#5a3c10;font:900 15px Nunito,system-ui;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.chip i{display:none!important}
+#hmTop{position:absolute;right:calc(22px + env(safe-area-inset-right));top:calc(20px + env(safe-area-inset-top));transition:opacity .25s}
+#hm:not([data-sec=home]) #hmTop{animation:none;opacity:0;visibility:hidden}
+.ph{padding:calc(20px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 12px calc(22px + env(safe-area-inset-left))!important;min-height:40px}
+.ph .bk{width:40px!important;height:40px!important;flex:none}
+/* swatches */
+.sw u.wk{background:#fff url(../textures/wicker.jpg) center/118px;background-blend-mode:multiply}
+#shWho small img.lk{width:11px;height:auto;border-radius:0;vertical-align:-1px;margin-right:4px;opacity:.8}
+/* back arrow drawn, not typed, so it is the same in every font */
+.ph .bk{font-size:0!important;padding:0!important;position:relative}
+.ph .bk:before{content:"";position:absolute;left:54%;top:50%;width:10px;height:10px;border-left:3px solid #fff4dc;border-bottom:3px solid #fff4dc;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+.lvB b,#lvC h3,.ph h2,#resC h2,#resN b{font-variant-numeric:lining-nums}
+#shWho button.on small{color:#80590f!important}

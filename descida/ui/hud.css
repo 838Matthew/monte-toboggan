@@ -128,3 +128,4 @@ html body #toast img.si{height:16px;margin:-3px 5px -3px 0;vertical-align:middle
 /* the combo and coin pills sit on one line; a light evening shade at the very top keeps the score readable against the sun */
 html body #gsm:not(:empty),html body #gcn{vertical-align:top}
 #hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(150px + env(safe-area-inset-top));background:linear-gradient(rgba(14,16,34,.42),rgba(14,16,34,.2) 45%,rgba(14,16,34,0));pointer-events:none;z-index:-1}
+html body #gsm:empty{display:none!important}

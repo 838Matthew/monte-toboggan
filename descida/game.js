@@ -1060,7 +1060,7 @@ function start() {
 }
 hud.go.addEventListener('click', () => { if (S.state === 'crashed') resume(); else start(); });
 function finish() {
-  LS('mtRuns', LS('mtRuns') + 1); LS('mtCoins', LS('mtCoins') + G.coins); applyCust(); S.state = 'done'; S.fin = true; S.finT = 0; coachStop(); RACE.done(); hud.toast.style.opacity = 0; toastT = 0; S.v = Math.min(S.v, 10); popText('CHEGADA!', '#ffd35a'); confettiStart(); [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => blip(f, 0.45, 0.2, 'triangle'), i * 140));
+  LS('mtRuns', LS('mtRuns') + 1); LS('mtCoins', LS('mtCoins') + G.coins); applyCust(); S.state = 'done'; S.fin = true; S.finT = 0; coachStop(); RACE.done(); hud.toast.style.opacity = 0; toastT = 0; S.v = Math.min(S.v, 10); S.finSd = camSide(S.s + 3, 12, 13); confettiStart(); [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => blip(f, 0.45, 0.2, 'triangle'), i * 140));
   const R = window.__lvStars(), stars = R.best; const bk = 'mtT' + CI, pb = LS(bk); let extra = '';
   if (!pb || S.time < pb) { LS(bk, S.time.toFixed(2)); extra = pb ? 'New best time! (was ' + fmt(pb) + ')' : ''; }
   if (stars > LS('mtS' + CI)) LS('mtS' + CI, stars); if (CI + 1 < CRS.length && LS('mtUnl') < CI + 1) { LS('mtUnl', CI + 1); extra = 'Level ' + (CI + 2) + ' unlocked' + (CRS[CI + 1][4].d !== CRS[CI][4].d ? ' · new district: ' + window.__DIST[CRS[CI + 1][4].d] : ''); }
@@ -1529,7 +1529,9 @@ const FLOCK = { tick() {} };
 const tmpF = {};
 /* past the line: roll to a stop. A toboggan that crosses it in mid-air still has to come down (it used to hang there for the whole celebration) */
 function finStep(dt) { S.finT += dt; S.v = Math.max(0, S.v - 3 * dt); S.s = Math.min(S.s + S.v * dt, N - 3); if (S.jy > 0) { S.jv -= 9.6 * dt; S.jy = Math.max(0, S.jy + S.jv * dt); if (S.jy === 0) { S.jv = 0; S.sqT = 0; thump(0.5, true); if (window.__pfx) window.__pfx.puff(sled.position.x, at(S.s, tmpF).y + 0.1, sled.position.z, 8, 0.8); } } }
-function finCam(p) { const k = S.resT > 0 && innerWidth < innerHeight * 0.75 ? smooth((S.finT - S.resT) / 1.1) : 0, e = smooth(S.finT / 3.2), f = -4.7 + e * 11.2 - k * 1.9, h = 3.3 + Math.sin(e * Math.PI) * 0.5 - e * 1.5 - k * 0.25 + Math.sin(S.finT * 0.8) * 0.06, lat = clamp(S.x + (S.x > 0 ? -1 : 1) * Math.sin(e * Math.PI) * 1.9 + Math.sin(Math.max(0, S.finT - 3.2) * 0.32) * 1.2, -2.1, 2.1), c = at(clamp(S.s + f, 0, N - 3), tmpF);
+/* which side of the toboggan a camera can swing past without going through a parked car: 1 or -1, and a small swing when there are cars on both */
+function camSide(s, a, b) { let l = 0, r = 0; for (const c of cars) if (c.s > s - a && c.s < s + b) { if (c.side > 0) l = 1; else r = 1; } return l && r ? (S.x > 0 ? -0.35 : 0.35) : l ? -1 : r ? 1 : S.x > 0 ? -1 : 1; }
+function finCam(p) { const k = S.resT > 0 && innerWidth < innerHeight * 0.75 ? smooth((S.finT - S.resT) / 1.1) : 0, e = smooth(S.finT / 3.2), f = -4.7 + e * 11.2 - k * 1.9, h = 3.3 + Math.sin(e * Math.PI) * 0.5 - e * 1.5 - k * 0.25 + Math.sin(S.finT * 0.8) * 0.06, lat = clamp(S.x + (S.finSd || 1) * Math.sin(e * Math.PI) * 1.9 + Math.sin(Math.max(0, S.finT - 3.2) * 0.32) * 1.2, -2.1, 2.1), c = at(clamp(S.s + f, 0, N - 3), tmpF);
   const ad = Math.abs(clamp(S.s + f, 0, N - 3) - CB), hh = ad < 3.5 ? Math.min(h, 2.45 + ad * 0.25) : h; // pass under the CHEGADA banner, never through it
   camera.position.set(c.x + c.tz * lat, p.y + hh, c.z - c.tx * lat); const e2 = smooth(S.finT / 0.9); pv.set(p.x + p.tz * S.x + p.tx * 7.4 * (1 - e2), p.y + 0.95 * e2 - p.slope * 7.4 * (1 - e2), p.z - p.tx * S.x + p.tz * 7.4 * (1 - e2)); camera.lookAt(pv);
   /* results: on a phone the card takes the lower two thirds, so the picture slides up and the riders stay in view above it (there used to be a painted postcard in place of the street) */
@@ -1570,14 +1572,14 @@ const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 function orbitCam(p, th, dist, hgt, e) { const bx = -p.tx, bz = -p.tz, c = Math.cos(th), s = Math.sin(th), dx = bx * c - bz * s, dz = bx * s + bz * c, sx = p.x + p.tz * S.x, sz = p.z - p.tx * S.x;
   camera.position.set(sx + dx * dist, p.y + hgt, sz + dz * dist); pv.set(sx + p.tx * 7.4 * e, p.y + 1.0 * (1 - e) - p.slope * 7.4 * e, sz + p.tz * 7.4 * e); camera.lookAt(pv); }
 const TI = 3.4; S.home = true;
-function introStep(dt) { const t0 = S.introT; S.introT += dt; const cue = (t, s, c) => { if (t0 < t && S.introT >= t) { popText(s, c || '#ffffff'); blip(440, 0.25, 0.16, 'triangle'); } };
+function introStep(dt) { const t0 = S.introT; S.introT += dt; const cue = (t, s) => { if (t0 < t && S.introT >= t) { let d = $('cnt'); if (d) d.remove(); d = document.createElement('div'); d.id = 'cnt'; d.textContent = s; document.body.appendChild(d); setTimeout(() => d.remove(), 900); blip(440, 0.25, 0.16, 'triangle'); } };
   cue(0.55, '3'); cue(1.5, '2'); cue(2.45, '1');
-  if (S.introT >= TI) { S.state = 'run'; S.v = 5; popText('VAI!', '#7dffb0'); blip(880, 0.5, 0.2, 'triangle'); setTimeout(() => { if (S.state === 'run') coachStart(); }, 900); } }
+  if (S.introT >= TI) { if ($('cnt')) $('cnt').remove(); S.state = 'run'; S.v = 5; popText('VAI!', '#7dffb0'); blip(880, 0.5, 0.2, 'triangle'); setTimeout(() => { if (S.state === 'run') coachStart(); }, 900); } }
 addEventListener('pointerdown', () => { if (S.state === 'intro' && S.introT > 0.5) { S.introT = Math.max(S.introT, TI - 0.1); } });
 function homeCam(t) { const d = 26 + Math.sin(t * 0.13) * 6; camera.position.set(CC.ax + CC.ux * d - CC.sx * 7, CC.ay + CC.uy * d + 1.5 + Math.sin(t * 0.4) * 0.3, CC.az + CC.uz * d - CC.sz * 7);
   pv.set(camera.position.x + CC.ux * 100 + CC.sx * (52 + Math.sin(t * 0.21) * 10), camera.position.y - 24, camera.position.z + CC.uz * 100 + CC.sz * (52 + Math.sin(t * 0.21) * 10)); camera.lookAt(pv); camera.fov = 78; camera.updateProjectionMatrix(); }
 /* v60: the countdown opens on your riders' faces, then the camera swings past the toboggan and settles behind it exactly where the run begins (it was a small nudge seen from behind) */
-function introCam(p) { const e = smooth((S.introT - 0.75) / (TI - 0.8)), f = 5.0 - e * 9.7, e2 = smooth((S.introT - 1.75) / (TI - 1.8)), a = 7.4 * e2, lat = clamp(S.x + (S.x > 0 ? -1 : 1) * (Math.sin(e * Math.PI) * 1.9 + (1 - e) * 0.7), -2.15, 2.15);
+function introCam(p) { const e = smooth((S.introT - 0.75) / (TI - 0.8)), f = 5.0 - e * 9.7, e2 = smooth((S.introT - 1.75) / (TI - 1.8)), a = 7.4 * e2, lat = clamp(S.x + (S.inSd = S.introT < 0.1 || !S.inSd ? camSide(S.s, 7, 8) : S.inSd) * (Math.sin(e * Math.PI) * 1.9 + (1 - e) * 0.7), -2.15, 2.15);
   camera.position.set(p.x + p.tx * f + p.tz * lat, p.y + 1.75 + e * 1.55 + Math.sin(e * Math.PI) * 0.45 - p.slope * Math.max(0, f) * 0.8, p.z + p.tz * f - p.tx * lat); pv.set(p.x + p.tz * S.x + p.tx * a, p.y + 0.95 * (1 - e2) - p.slope * a, p.z - p.tx * S.x + p.tz * a); camera.lookAt(pv); }
 // unlocks: outfits after 5 finished runs, toboggan styles after 10
 
@@ -2321,7 +2323,7 @@ const pickList = []; window.__pk = pickList;
   const F = window.FOOD(THREE), solid = (f) => { const G = F.make(f), gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffc070, transparent: true, opacity: 0.24, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); gl.scale.set(2.4, 2.4, 1); G.add(gl); G.material = gl.material; return G; };
   for (let q = 95, i = 0; q < LEN - 40; q += 118, i++) { if (cars.find((c) => Math.abs(c.s - q) < c.half + 4)) q += 9; const k = pickK(i), sp = solid(k[2]); scene.add(sp); pickList.push({ s: q, x: [-1.2, 1.1, 0, 1.3, -0.9][i % 5], k, sp, taken: false, t: 0 }); }
 }
-{ const st = document.createElement('style'); st.textContent = '#pkT{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));z-index:6;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(255,250,240,.96);color:#3a2410;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 3px #ff8a9a;font-family:Nunito,system-ui,sans-serif;animation:pkIn 1.7s cubic-bezier(.2,1.4,.4,1) forwards;white-space:nowrap}#pkT img{width:50px;height:50px;object-fit:contain;animation:pkIc .5s cubic-bezier(.2,1.8,.4,1)}#pkT b{display:block;font-size:17px;line-height:1.1}#pkT i{display:block;font-style:normal;font-size:11.5px;opacity:.65}#pkT u{text-decoration:none;font-weight:800;font-size:19px;color:#e2334f;margin-left:6px}@keyframes pkIn{0%{transform:translate(-50%,30px) scale(.5);opacity:0}12%{transform:translate(-50%,0) scale(1.08);opacity:1}20%{transform:translate(-50%,0) scale(1)}80%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-26px) scale(.92);opacity:0}}@keyframes pkIc{0%{transform:scale(.2) rotate(-30deg)}100%{transform:none}}#pkG{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(255,150,170,0) 45%,rgba(255,120,150,.5) 100%);animation:pkG .8s ease-out forwards}@keyframes pkG{0%{opacity:0}20%{opacity:1}100%{opacity:0}}'; document.head.appendChild(st); }
+/* the food card and its glow are styled in ui/hud.css */
 function pkToast(k, plus) { for (const id of ['pkT', 'pkG']) { const o = document.getElementById(id); if (o) o.remove(); } const d = document.createElement('div'); d.id = 'pkT'; d.innerHTML = '<img src="' + k[3] + '" alt=""><span><b>' + k[0] + '!</b><i>' + k[4] + '</i></span><u>' + plus + '</u>'; const g = document.createElement('div'); g.id = 'pkG'; document.body.append(g, d); setTimeout(() => { d.remove(); g.remove(); }, 1750); }
 // ---------- v33: animals on the road (cat darts, goat stands, pigeons scatter) ----------
 const crit = []; window.__crit = crit;
@@ -2367,6 +2369,13 @@ const FX = { on: false, ok: true, k: 0.65 };
 window.__cam = camera;
 function drawFrame() { if (window.__yaw) camera.rotateOnWorldAxis(YAX, window.__yaw); /* test hook: look sideways */ if (FX.on && FX.ok && !S.home) { try { FX.draw(); return; } catch (e) { FX.ok = false; renderer.setRenderTarget(null); } } renderer.render(scene, camera); }
 window.__FX = FX;
+/* v60: models too far off to see are not drawn. A parked car is 20,000 triangles and a street holds sixty of them; most stood hidden behind houses hundreds of metres away and were still drawn, with their shadows, in every picture.
+   Uses the drawing layer, not 'visible', which other parts of the game switch for their own reasons. The list is looked over again every few seconds because cars and people arrive while the game loads */
+const FAR = { L: [], n: 0 }, farP = new THREE.Vector3(); window.__far = FAR;
+function farCull() {
+  if (FAR.n++ % 300 === 0) { FAR.L.length = 0; scene.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry) return; const g = o.geometry, n = g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0; if (n < 1200) return; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(); if (r > 7 || !(r > 0)) return; for (let p = o; p; p = p.parent) if (p === sled) return; if (o.userData.far0 === undefined) o.userData.far0 = o.layers.mask; o.userData.farD = Math.max(95, Math.min(190, r * 75)); FAR.L.push(o); }); }
+  if (FAR.n % 9 !== 1) return; for (const o of FAR.L) o.layers.mask = farP.setFromMatrixPosition(o.matrixWorld).distanceTo(camera.position) > o.userData.farD ? 0 : o.userData.far0;
+}
 function frame(now) {
   requestAnimationFrame(frame);
   if (window.__paused) { last = now; return; }
@@ -2381,7 +2390,7 @@ function frame(now) {
   else if (S.fin) { finStep(dt); }
   updateSparks(dt); updateSplinters(dt); updateCamera(dt); musicTick(S.state === 'run' ? S.v : 4);
   if (S.state === 'run' && (S.pushing || S.recover > 0.2 || S.v < 6)) { footT -= dt; if (footT <= 0) { footstep(); footT = clamp(0.5 - S.v * 0.02, 0.22, 0.5); } } updateCabins(now / 1000); for (const m of TSEG) m.visible = Math.abs(m.userData.s - S.s) < (m.userData.r || 170); GT.value = window.__gTo != null ? window.__gTo : now / 1000; AIR.tick(GT.value); FEEL.tick(dt); LEAF.tick(); if (window.__decTick) window.__decTick(); FLOCK.tick(dt, now / 1000);
-  updateMovers(dt); updateCsh(); updatePick(dt); updateCrit(dt); updateFlyers(dt); if (window.__mkTick) window.__mkTick(dt); if (window.__fwTick) window.__fwTick(dt); if (window.__pfxTick) window.__pfxTick(dt); if (window.__crowdTick) window.__crowdTick(dt); window.__uiTick();
+  farCull(); updateMovers(dt); updateCsh(); updatePick(dt); updateCrit(dt); updateFlyers(dt); if (window.__mkTick) window.__mkTick(dt); if (window.__fwTick) window.__fwTick(dt); if (window.__pfxTick) window.__pfxTick(dt); if (window.__crowdTick) window.__crowdTick(dt); window.__uiTick();
   audioUpdate(S.state === 'run' || S.state === 'crash' ? S.v : 0, S.scrape, S.brake);
   RACE.tick(dt); { const tt = fmt(S.time), kk = Math.round(S.v * 3.6); if (hud.time.__t !== tt) { hud.time.__t = tt; hud.time.textContent = tt; } if (hud.kmh.__t !== kk) { hud.kmh.__t = kk; hud.kmh.textContent = kk; } }
   { const [lo, hi] = limits(S.s); const gl = clamp(1 - (hi - S.x) / 0.3, 0, 1), gr = clamp(1 - (S.x - lo) / 0.3, 0, 1);

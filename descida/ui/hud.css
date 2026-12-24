@@ -58,7 +58,9 @@ html body #hint{font:700 12px Nunito,system-ui,sans-serif!important;color:var(--
 /* small phones */
 @media (max-width:379px){html body #hpw{width:112px!important}html body #gsv{font-size:30px!important}html body #kmh{font-size:44px!important}}
 /* tablets: a little larger, further from the edges */
-@media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + env(safe-area-inset-top));--h-l:calc(22px + env(safe-area-inset-left));--h-r:calc(22px + env(safe-area-inset-right))}html body #toast{top:calc(132px + env(safe-area-inset-top))!important;font-size:16px!important;padding:10px 18px!important}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + env(safe-area-inset-left))!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}html body #hud>div:last-child .u{font-size:15px!important}}
+@media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + env(safe-area-inset-top));--h-l:calc(22px + env(safe-area-inset-left));--h-r:calc(22px + env(safe-area-inset-right))}html body #toast{top:calc(132px + env(safe-area-inset-top))!important;font-size:16px!important;padding:10px 18px!important}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + env(safe-area-inset-left))!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}html body #hud>div:last-child .u{font-size:15px!important}
+/* v60: on an iPad the whole top display is 1.4 times larger (it was phone-sized on a big screen) */
+html body #hpw,html body #hud>div:first-child,html body #gs,html body #gcn,html body #gsm,html body #mini,html body #pbtn,html body #toast{zoom:1.4}}
 
 /* Speed streaks. Soft, uneven shafts at the screen edges only, and only when really moving (above about 60 km/h, or on a boost).
    Before: hair-thin white lines every 9 degrees over the whole screen from walking pace, which read as scratches on the picture. */

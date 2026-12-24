@@ -985,11 +985,13 @@ function crash() {
   // v44: no WIPEOUT toast (sticker says it)
 }
 
-{ const tl = new THREE.TextureLoader(), tS = tl.load('textures/fx_star.png'), tC = tl.load('textures/fx_cloud.png'), pool = [];
-  for (let i = 0; i < 8; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: i % 2 ? tC : tS, transparent: true, depthWrite: false, depthTest: false })); m.visible = false; m.renderOrder = 20; scene.add(m); pool.push({ m, t: 9, cl: i % 2 }); }
-  let ni = 0; window.__star = (x, y, z, sz, cloud) => { for (let k = 0; k < 8; k++) { const f = pool[(ni + k) % 8]; if (!!f.cl === !!cloud) { ni = (ni + k + 1) % 8; f.t = 0; f.sz = sz || 1.4; f.m.position.set(x, y, z); f.m.material.rotation = Math.random() * 6.28; f.m.visible = true; return; } } };
+{ /* v60: a knock shows as a short warm flash with sparks and a puff of dust, photo effects like the rest of the picture (the comic star and cloud stickers are deleted) */
+  const fc = document.createElement('canvas'); fc.width = fc.height = 128; { const g = fc.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,244,214,1)'); gr.addColorStop(0.16, 'rgba(255,214,140,.75)'); gr.addColorStop(0.45, 'rgba(255,150,60,.2)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const fT = new THREE.CanvasTexture(fc); fT.encoding = THREE.sRGBEncoding; const pool = [];
+  for (let i = 0; i < 4; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); m.visible = false; m.renderOrder = 20; scene.add(m); pool.push({ m, t: 9 }); }
+  let ni = 0; window.__star = (x, y, z, sz) => { const f = pool[ni++ % 4]; f.t = 0; f.sz = sz || 1.4; f.m.position.set(x, y, z); f.m.visible = true; const fx = window.__pfx; if (fx) { const q = at(S.s, {}), kv = S.v * 0.7; fx.sparks(x, y - 0.3, z, 2, f.sz / 1.4, q.tx * kv, q.tz * kv); fx.puff(x, y - 0.7, z, 3, 0.55 * f.sz / 1.4); } };
   window.__starAt = (sz) => { const p = at(S.s, {}); window.__star(p.x + p.tz * S.x, p.y + 1.1, p.z - p.tx * S.x, sz); };
-  window.__starFx = (dt) => { for (const f of pool) { if (f.t > 0.5) { if (f.m.visible) f.m.visible = false; continue; } f.t += dt; const k = f.t < 0.1 ? f.t / 0.1 : 1, e = 1 + (1 - k) * 0; f.m.scale.setScalar(f.sz * (0.4 + 0.75 * Math.sin(Math.min(1, f.t / 0.16) * 1.5708)) * (f.cl ? 1 + f.t * 1.4 : 1) * e); f.m.material.opacity = f.t < 0.22 ? 1 : Math.max(0, 1 - (f.t - 0.22) / 0.28); f.m.material.rotation += dt * (f.cl ? 0.6 : 2.2); } };
+  window.__starFx = (dt) => { for (const f of pool) { if (f.t > 0.2) { if (f.m.visible) f.m.visible = false; continue; } f.t += dt; const k = Math.min(1, f.t / 0.2); f.m.scale.setScalar(f.sz * (0.9 + 1.5 * (1 - Math.pow(1 - k, 3)))); f.m.material.opacity = 0.85 * Math.pow(1 - k, 1.6); } };
 }
 window.__bonk = (c, sp, nose) => { if (window.__starAt) window.__starAt(nose ? 1.8 : 1.4); S.bonkT = 0.35; const side = c.side; S.vx = -side * Math.max(2.4, sp * 0.9 + S.v * 0.06); S.v *= nose ? 1 : 0.9; S.recover = 0.8; S.shake = Math.max(S.shake, 0.55); S.bumpV += 3.2; S.sqT = 0; S.wob = side * (nose ? 0.6 : 0.45); S.hopT = 0;
   damage(Math.min(14, 3 + sp * 1.6) * S.diff); comicSfx('bonk'); comicSfx('boing', nose ? 210 : 260); thump(0.35, true); setTimeout(() => blip(880, 0.06, 0.05, 'triangle'), 40); popText(nose ? 'PUM!' : 'BONK!', '#9fd8ff'); G.combo = 0; c.rk = 1; if (window.__pfx) __pfx.hit(0.7, side); if (navigator.vibrate) navigator.vibrate(15); };
@@ -2369,6 +2371,7 @@ if (!TOON) {
       emit('spl', sx, b.y + 1.0, sz, { cell: 3 + Math.floor(Math.random() * 3), s0: 0.5, s1: 1.1 + pw * 0.6, life: 0.42, vx: b.p.tx * S.v * 0.8, vz: b.p.tz * S.v * 0.8, vy: 0.5, vr: (Math.random() - 0.5) * 2 });
       FX.dust(Math.min(4, 1 + Math.round(pw * 2)), 0.6 + pw * 0.3, -1.6);
       if (pw > 0.7 && !night()) FX.petals(Math.round(3 + pw * 4), side); },
+    sparks(x, y, z, n, pw, vx, vz) { for (let k = 0; k < n; k++) emit('spk', x + (Math.random() - 0.5) * 0.4, y + Math.random() * 0.3, z + (Math.random() - 0.5) * 0.4, { cell: Math.floor(Math.random() * 6), s0: 0.4 * pw, s1: (1.0 + Math.random() * 0.5) * pw, life: 0.2 + Math.random() * 0.08, vy: 0.6, vx: vx || 0, vz: vz || 0 }); },
     spark(left) { const b = base(-1.3), sd = left ? -0.55 : 0.55;
       emit('spk', b.x + b.nx * sd, b.y + 0.12, b.z + b.nz * sd, { cell: Math.floor(Math.random() * 6), s0: 0.35, s1: 0.75 + Math.random() * 0.4, life: 0.16, vx: b.p.tx * S.v * 0.7, vz: b.p.tz * S.v * 0.7 }); },
     petals(n, side) { const b = base(1.2); for (let k = 0; k < n; k++) { const a = (side ? side * 1.57 : 0) + (Math.random() - 0.5) * 2.4;
@@ -2476,7 +2479,7 @@ pA.then(async () => {
 
 
 // ================= v44: the toboggan flies off the pier and splashes into the sea =================
-{ const TL = new THREE.TextureLoader(), cT = TL.load('textures/fx_cloud.png'), dT = TL.load('textures/fx_star.png'); const parts = []; let F = null;
+{ const TL = new THREE.TextureLoader(), cT = TL.load('textures/fx_cloud.png'), dT = (() => { /* a water drop: a soft bright bead (was the comic star picture) */ const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(240,250,255,.8)'); gr.addColorStop(1, 'rgba(220,240,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(); const parts = []; let F = null;
   const spr = (tex, x, y, z, sz, col) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col || 0xffffff, transparent: true, depthWrite: false })); m.position.set(x, y, z); m.scale.setScalar(sz); scene.add(m); return m; };
   window.__pierFly = (done) => { if (!GD && !/[#,]ocean/.test(location.hash)) return done();
     const p = at(Math.min(S.s, N - 3), {}), x0 = p.x + p.tz * S.x, z0 = p.z - p.tx * S.x; F = { t: 0, ph: 0, x: x0, y: p.y, z: z0, fx: p.tx, fz: p.tz, vf: Math.max(9, S.v), vy: 8.5, rot: 0, done, wy: (window.__sea ? window.__sea.position.y : p.y - 3.1) };

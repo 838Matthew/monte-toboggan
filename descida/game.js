@@ -1060,7 +1060,7 @@ function start() {
 }
 hud.go.addEventListener('click', () => { if (S.state === 'crashed') resume(); else start(); });
 function finish() {
-  LS('mtRuns', LS('mtRuns') + 1); LS('mtCoins', LS('mtCoins') + G.coins); applyCust(); S.state = 'done'; S.fin = true; S.finT = 0; coachStop(); RACE.done(); hud.toast.style.opacity = 0; toastT = 0; S.v = Math.min(S.v, 10); S.finSd = camSide(S.s + 3, 12, 13); confettiStart(); [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => blip(f, 0.45, 0.2, 'triangle'), i * 140));
+  LS('mtRuns', LS('mtRuns') + 1); LS('mtCoins', LS('mtCoins') + G.coins); applyCust(); S.state = 'done'; S.fin = true; S.finT = 0; coachStop(); RACE.done(); hud.toast.style.opacity = 0; toastT = 0; if (popText.cur) popText.cur.remove(); /* a landing score showed through the finish banner */ S.v = Math.min(S.v, 10); S.finSd = camSide(S.s + 3, 12, 13); confettiStart(); [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => blip(f, 0.45, 0.2, 'triangle'), i * 140));
   const R = window.__lvStars(), stars = R.best; const bk = 'mtT' + CI, pb = LS(bk); let extra = '';
   if (!pb || S.time < pb) { LS(bk, S.time.toFixed(2)); extra = pb ? 'New best time! (was ' + fmt(pb) + ')' : ''; }
   if (stars > LS('mtS' + CI)) LS('mtS' + CI, stars); if (CI + 1 < CRS.length && LS('mtUnl') < CI + 1) { LS('mtUnl', CI + 1); extra = 'Level ' + (CI + 2) + ' unlocked' + (CRS[CI + 1][4].d !== CRS[CI][4].d ? ' · new district: ' + window.__DIST[CRS[CI + 1][4].d] : ''); }
@@ -1149,7 +1149,7 @@ function step(dt) {
     S.shake = Math.max(S.shake, 0.25);
   }
   // checkpoints
-  if (S.s - CA >= (S.cp + 1) * 300 && S.cp < 5) { S.cp++; S.hp = Math.min(100, S.hp + 30); toast('Checkpoint · +30 health'); }
+  if (S.s - CA >= (S.cp + 1) * 300 && S.cp < 5) { S.cp++; S.hp = Math.min(100, S.hp + 30); if (inMk(S.s + 16, 0) && !inMk(S.s, 0)) setTimeout(() => { if (S.state === 'run') toast('Checkpoint · +30 health'); }, 1500); /* not over the market's name as you ride in */ else toast('Checkpoint · +30 health'); }
   if (S.scrape && S.v > 3) damage(0.7 * dt * S.diff);
   // drains
   while (S.nextDrain < drains.length && S.s >= drains[S.nextDrain]) {
@@ -1244,7 +1244,7 @@ function decal(geo, material, sq, lat, yaw) { /* v60: anything painted on or set
 const gs = document.createElement('div'); gs.style.cssText = 'position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;text-align:center;color:#fff;font:800 28px Nunito,system-ui;text-shadow:0 2px 8px #000a;pointer-events:none;transition:transform .12s';
 gs.id = 'gs'; gs.innerHTML = '<div id="gsv">0</div><div id="gsm" style="font-size:14px;color:#ffd35a"></div>'; document.body.appendChild(gs);
 const gsv = gs.querySelector('#gsv'), gsm = gs.querySelector('#gsm');
-const gstyle = document.createElement('style'); gstyle.textContent = '@keyframes gpop{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-10px) scale(1.25);opacity:1}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}'; gstyle.textContent += '@keyframes gstk{0%{transform:scale(.2) rotate(-18deg);opacity:0}22%{transform:scale(1.18) rotate(var(--r));opacity:1}34%{transform:scale(1) rotate(var(--r))}78%{transform:scale(1) rotate(var(--r));opacity:1}100%{transform:scale(1.25) translateY(-30px) rotate(var(--r));opacity:0}}'; document.head.appendChild(gstyle);
+const gstyle = document.createElement('style'); gstyle.textContent = ''; gstyle.textContent += '@keyframes gstk{0%{transform:scale(.2) rotate(-18deg);opacity:0}22%{transform:scale(1.18) rotate(var(--r));opacity:1}34%{transform:scale(1) rotate(var(--r))}78%{transform:scale(1) rotate(var(--r));opacity:1}100%{transform:scale(1.25) translateY(-30px) rotate(var(--r));opacity:0}}'; document.head.appendChild(gstyle);
 const STK = { 'VAI!': 'vai', 'BOOST!': 'forca', 'OVER THE EDGE!': 'aijesus', 'CATRAPUM!': 'catrapum', 'UPA!': 'upa', 'BOA!': 'boa', 'PERFEITO!': 'perfeito' }; Object.values(STK).forEach((k) => { new Image().src = 'textures/st_' + k + '.webp'; });
 function popText(t, col, o) { o = o || {}; const now = performance.now(), sk = { 'VAI!': 'vai', 'OVER THE EDGE!': 'aijesus', 'CATRAPUM!': 'catrapum', 'PERFEITO!': 'perfeito', 'PUM!': 'pum', 'BONK!': 'bonk', 'CLANG!': 'clang', 'ZÁS!': 'zas', 'OUCH!': 'ouch', 'OLÉ!': 'ole', 'QUASE!': 'quase', 'BRAVO!': 'bravo', 'SPLASH!': 'splash', 'BOING!': 'boing' }[t]; if (sk) { if (now - (popText.sT || 0) < 650) return; popText.sT = now; const d = document.createElement('img'); d.src = 'textures/st_' + sk + '.webp'; const big = sk !== 'perfeito'; d.style.cssText = `position:fixed;left:50%;top:calc(${big ? 22 : 21}% + env(safe-area-inset-top));width:${big ? 190 : 140}px;margin-left:${big ? -95 : -70}px;z-index:6;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));animation:gstk ${big ? 1.1 : 0.9}s cubic-bezier(.2,1.5,.4,1) forwards;--r:${(Math.random() * 12 - 6).toFixed(1)}deg`; document.body.appendChild(d); setTimeout(() => d.remove(), big ? 1150 : 950); return; }
   const minor = t === 'BOOST!' || t === 'UPA!' || t === 'BOA!'; if (minor) { if (now - (popText.last || 0) < 900) return; popText.last = now; }
@@ -1252,8 +1252,10 @@ function popText(t, col, o) { o = o || {}; const now = performance.now(), sk = {
   if (popText.cur && popText.cur.isConnected) { const p = popText.cur; p.style.transition = 'opacity .12s,transform .12s'; p.style.opacity = 0; p.style.transform = 'translate(-50%,-14px) scale(.9)'; setTimeout(() => p.remove(), 130); }
   const d = document.createElement('div'); d.textContent = minor ? t.replace('!', '') : t;
   if (o.big) { const dur = o.dur || 2600; popText.hold = now + dur - 300; d.style.cssText = `position:fixed;left:50%;top:calc(21% + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;font:900 22px Playfair,Georgia,serif;letter-spacing:.06em;color:#fff4dc;background:none;border:22px solid transparent;border-image:url(ui/pk_navy_n.webp) 80 fill / 22px stretch;padding:0 10px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));text-shadow:0 2px 0 #0d1524;pointer-events:none;white-space:nowrap;animation:gbig ${dur / 1000}s cubic-bezier(.2,1.4,.4,1) forwards`; document.body.appendChild(d); popText.cur = d; setTimeout(() => d.remove(), dur + 50); return; }
-  { /* v60: three kit colours only (good news cream, rewards gold, knocks coral) */ const c = (col || '#ffd35a').toLowerCase(); col = /^#ff[67]/.test(c) ? '#ff9478' : /^#ff/.test(c) ? '#f0c95a' : '#f8efd9'; }
-  d.style.cssText = `position:fixed;left:50%;top:calc(${minor ? 19 : 21}% + env(safe-area-inset-top));z-index:6;font:900 ${minor ? 16 : 22}px Nunito,Nunito,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:${col};text-shadow:0 2px 0 rgba(20,30,54,.75),0 3px 12px rgba(6,10,24,.6);pointer-events:none;white-space:nowrap;animation:gpop ${minor ? 0.7 : 0.9}s ease-out forwards`; document.body.appendChild(d); popText.cur = d; setTimeout(() => d.remove(), minor ? 720 : 950); }
+  /* score words: a small caption with the amount large in the same engraved gold as the countdown. Coral for knocks. Styles in ui/hud.css */
+  d.className = 'pop' + (minor ? ' minor' : '') + (/^#ff[67]/i.test(col || '') ? ' bad' : '');
+  { const p = t.match(/^(.*\S)\s+([+x×]\s?\d+)$/); if (p) { d.innerHTML = '<i></i><b></b>'; d.firstChild.textContent = p[1]; d.lastChild.textContent = p[2]; } else if (!minor) { d.innerHTML = '<b class="w"></b>'; d.firstChild.textContent = t; } }
+  document.body.appendChild(d); popText.cur = d; setTimeout(() => d.remove(), minor ? 720 : 1050); }
 function blip(f, d, v, type) { if (!AC || window.__sfxOff) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + d * 0.7); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); }
 const mult = () => Math.min(8, 1 + Math.floor(G.combo / 5));
 function addScore(n) { G.score += n * mult(); gsv.textContent = G.score; gs.style.transform = 'translateX(-50%) scale(1.15)'; setTimeout(() => { gs.style.transform = 'translateX(-50%)'; }, 110); gsm.textContent = G.combo > 2 ? 'x' + mult() + ' · combo ' + G.combo : ''; }
@@ -2214,7 +2216,7 @@ async function loadWorld() {
 }
 const pC = loadWorld();
 { const done = () => { const el = document.getElementById('load'); if (!el || el.dataset.done) return; el.dataset.done = 1; const b = document.getElementById('ldb'); if (b) b.style.width = '100%'; el.style.opacity = 0; setTimeout(() => el.remove(), 450); };
-  let ppl = 0; Promise.all([pB, pC]).then(() => { ppl = 1; }, () => { ppl = 1; }); /* v60: on a slow connection the game used to open after 90 seconds whatever had arrived, with plain stand-in figures pushing the sled. It now waits for the real people, the ramps and the animals */ const t0 = performance.now(), wait = () => { const idle = !LD.tex && !(window.__pend > 0); wait.ok = idle ? (wait.ok || 0) + 1 : 0; if (wait.ok >= 6 || performance.now() - t0 > 60000) { if (window.__texSweep) window.__texSweep(); renderer.compile(scene, camera); setTimeout(done, 150); } else setTimeout(wait, 120); };
+  let ppl = 0; Promise.all([pB, pC]).then(() => { ppl = 1; }, () => { ppl = 1; }); /* v60: on a slow connection the game used to open after 90 seconds whatever had arrived, with plain stand-in figures pushing the sled. It now waits for the real people, the ramps and the animals */ const t0 = performance.now(), wait = () => { const idle = !LD.tex && !(window.__pend > 0); wait.ok = idle ? (wait.ok || 0) + 1 : 0; if (wait.ok >= 6 || performance.now() - t0 > 60000) { if (window.__texSweep) window.__texSweep(); renderer.compile(scene, camera); warmUp(() => setTimeout(done, 150)); } else setTimeout(wait, 120); };
   Promise.all([pA, pB, pC]).then(() => setTimeout(wait, 200), done); const cut = () => { if (ppl || performance.now() - t0 > 420000) done(); else setTimeout(cut, 1000); }; setTimeout(cut, 90000); }
 // ---------- loop ----------
 // ---------- v27: home screen, sections, wardrobe and garage with live 3D preview ----------
@@ -2372,6 +2374,30 @@ window.__FX = FX;
 /* v60: models too far off to see are not drawn. A parked car is 20,000 triangles and a street holds sixty of them; most stood hidden behind houses hundreds of metres away and were still drawn, with their shadows, in every picture.
    Uses the drawing layer, not 'visible', which other parts of the game switch for their own reasons. The list is looked over again every few seconds because cars and people arrive while the game loads */
 const FAR = { L: [], n: 0 }, farP = new THREE.Vector3(); window.__far = FAR;
+// Everything a run needs goes to the graphics chip while the loading card is still up: the pictures in small batches, then one draw of every material. Before, each new house front and the first burst of confetti held up a frame in the middle of a run.
+function warmUp(then) {
+  const list = [], seen = new Set();
+  const add = (t) => { if (!t || !t.isTexture || t.isCubeTexture || seen.has(t)) return; seen.add(t); const i = t.image; if (i && (i.tagName || i.data) && (i.tagName !== 'IMG' || i.complete)) list.push(t); };
+  scene.traverse((o) => { for (const m of [].concat(o.material || [])) { for (const k in m) add(m[k]); if (m.uniforms) for (const k in m.uniforms) add(m.uniforms[k].value); } });
+  let i = 0;
+  const step = () => {
+    const t0 = performance.now(); while (i < list.length && performance.now() - t0 < 24) { try { renderer.initTexture(list[i]); } catch (e) { /* it is sent when first drawn instead */ } i++; }
+    if (i < list.length) return setTimeout(step, 0);
+    warmDraw(); window.__warm = list.length; then();
+  };
+  step();
+}
+function warmDraw() {
+  const mats = new Set(), was = [];
+  const walk = (o) => {
+    if (!o.visible && !o.material) return;
+    if (o.material) { let fresh = false; for (const m of [].concat(o.material)) { const k = m.uuid + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? 'i' : ''); if (!mats.has(k)) { mats.add(k); fresh = true; } } was.push([o, o.visible, o.frustumCulled, o.layers.mask]); o.layers.mask = fresh ? 1 : 0; if (fresh) { o.visible = true; o.frustumCulled = false; } }
+    for (const c of o.children) walk(c);
+  };
+  walk(scene); const home = S.home; S.home = false;
+  try { drawFrame(); } catch (e) { /* the run draws them as they come */ }
+  S.home = home; for (const [o, v, f, l] of was) { o.visible = v; o.frustumCulled = f; o.layers.mask = l; }
+}
 function farCull() {
   if (FAR.n++ % 300 === 0) { FAR.L.length = 0; scene.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry) return; const g = o.geometry, n = g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0; if (n < 1200) return; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(); if (r > 7 || !(r > 0)) return; for (let p = o; p; p = p.parent) if (p === sled) return; if (o.userData.far0 === undefined) o.userData.far0 = o.layers.mask; o.userData.farD = Math.max(95, Math.min(190, r * 75)); FAR.L.push(o); }); }
   if (FAR.n % 9 !== 1) return; for (const o of FAR.L) o.layers.mask = farP.setFromMatrixPosition(o.matrixWorld).distanceTo(camera.position) > o.userData.farD ? 0 : o.userData.far0;
@@ -2720,8 +2746,7 @@ if (DI === 4 && !GD) {
   const beam = (b, p, q, w, h, row) => { const len = Math.hypot(q[1] - p[1], q[2] - p[2], q[0] - p[0]), u = [100, row + 4, 100 + len * 200, row + 60], up = Math.abs(q[2] - p[2]) > Math.abs(q[1] - p[1]), pt = (e, a, c) => (up ? Lf(e[0] + a * w / 2, e[1] + c * h / 2, e[2]) : Lf(e[0] + a * w / 2, e[1], e[2] + c * h / 2)); for (const [a0, c0, a1, c1, v] of [[-1, -1, -1, 1, 1], [1, -1, 1, 1, 0.7], [-1, -1, 1, -1, 0.5], [-1, 1, 1, 1, 0.85]]) qd(b, [pt(p, a0, c0), pt(q, a0, c0), pt(p, a1, c1), pt(q, a1, c1)], u, v); };
   const poolT = tex(512, 512, (g, w, h) => { /* light and shade on the floor: darker under the stalls, soft panes of evening light from the roof down the middle */ g.clearRect(0, 0, w, h); for (const [x0, x1] of [[0, 150], [512, 362]]) { const m = g.createLinearGradient(0, x0, 0, x1); m.addColorStop(0, 'rgba(24,14,10,.62)'); m.addColorStop(0.5, 'rgba(24,14,10,.24)'); m.addColorStop(1, 'rgba(24,14,10,0)'); g.fillStyle = m; g.fillRect(0, Math.min(x0, x1), w, 150); } /* drawn tiny and enlarged, which softens it (Safari has no canvas blur) */ const c2 = document.createElement('canvas'); c2.width = c2.height = 26;  const q = c2.getContext('2d'); q.scale(0.65, 0.65); q.fillStyle = 'rgba(255,222,160,.46)'; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const x = 2 + a * 12 + b * 2, y = 12.5 + b * 5.2; q.beginPath(); q.moveTo(x, y); q.lineTo(x + 10, y); q.lineTo(x + 12, y + 4.4); q.lineTo(x + 2, y + 4.4); q.fill(); } g.imageSmoothingEnabled = true; g.drawImage(c2, 0, 0, w, h); });
   const floorT = T('mh_floor.jpg', 1), fruitT = T('mh_fruit.webp'), debT = T('mh_debris.webp');
-  const cell = (t, cs, rs, c, r) => { const k = t.clone(); k.repeat.set(1 / cs, 1 / rs); k.offset.set(c / cs, 1 - (r + 1) / rs); k.needsUpdate = true; return k; };
-  let FR = null, DB = null; const cells = () => { if (!FR && fruitT.image && debT.image) { FR = []; for (let i = 0; i < 16; i++) FR.push(cell(fruitT, 4, 4, i % 4, i >> 2)); DB = []; for (let i = 0; i < 12; i++) DB.push(cell(debT, 4, 3, i % 4, i >> 2)); } return !!FR; };
+  const cells = () => !!(fruitT.image && debT.image);
   const halls = [MKZ[0].concat(['mh_s_fruit.webp', 'mh_s_flower.webp']), MKZ[1].concat(['mh_s_fish.webp', 'mh_s_fruit.webp'])], crates = [], glare = [], hb = nb(), rb = nb(), ni = nb(), lamps = [];
   const hallM = new THREE.MeshBasicMaterial({ map: hallT, side: THREE.DoubleSide, vertexColors: true, color: 0xcac4ba }), roofM = hallM.clone(), nightM = new THREE.MeshBasicMaterial({ color: 0x141a2c, side: THREE.DoubleSide, transparent: true, opacity: 0.86 }), poolM = new THREE.MeshBasicMaterial({ map: poolT, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
   const clothM = B(window.__shopKit.at, { alphaTest: 0.5, color: 0xd2ccc2 }); clothM.customProgramCacheKey = () => 'hallcloth'; clothM.onBeforeCompile = (s) => { s.uniforms.gT = GT; s.vertexShader = 'attribute float sw; uniform float gT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  float aph = position.x * 2.7 + position.z * 2.2; transformed += normal * max(sw, 0.0) * (sin(gT * 2.2 + aph) * 0.015 + sin(gT * 0.9 + aph * 0.35) * 0.02);'); };
@@ -2753,19 +2778,19 @@ if (DI === 4 && !GD) {
     { const pb = nb(), st = nb(), q4 = (b, P4, u0, v0, u1, v1, s) => { const n = b.p.length / 3, U = [[u0, v0], [u1, v0], [u0, v1], [u1, v1]]; for (let k = 0; k < 4; k++) { b.p.push(...P4[k]); b.u.push(U[k][0], U[k][1]); b.c.push(s, s, s); } b.i.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); };
       const box = (f0, f1, l0, l1, y0, y1, s) => { const m = 0.4, a = Math.min(l0, l1), b = Math.max(l0, l1); for (const [fa, la, fb, lb, k] of [[f0, a, f0, b, 1], [f0, a, f1, a, 0.8], [f0, b, f1, b, 0.8], [f1, a, f1, b, 0.7]]) q4(pb, [Lf(fa, la, y0), Lf(fb, lb, y0), Lf(fa, la, y1), Lf(fb, lb, y1)], (la + fa) * m, y0 * m, (la + fa) * m + (Math.abs(fb - fa) + Math.abs(lb - la)) * m, y1 * m, s * k); q4(pb, [Lf(f0, a, y1), Lf(f0, b, y1), Lf(f1, a, y1), Lf(f1, b, y1)], 0, 0, (b - a) * m, (f1 - f0) * m, s * 1.15); };
       for (const f of [A - 0.42, Z - 0.42]) { for (const sd of [-1, 1]) { box(f, f + 0.5, sd * 2.5, sd * 3.12, -0.3, 6.35, 1); box(f - 0.1, f + 0.55, sd * 2.42, sd * 3.2, -0.3, 0.42, 1.12); box(f - 0.1, f + 0.55, sd * 2.42, sd * 3.2, 6.05, 6.35, 1.2); }
-        for (let k = 0; k < 4; k++) q4(st, [Lf(f - 0.08, -2.6 + k * 1.3, 0.03), Lf(f - 0.08, -1.3 + k * 1.3, 0.03), Lf(f + 0.52, -2.6 + k * 1.3, 0.03), Lf(f + 0.52, -1.3 + k * 1.3, 0.03)], 0.27 + k * 0.01, 0.41, 0.78 + k * 0.01, 0.58, 0.92 + 0.1 * (k % 2)); }
+        for (let k = 0; k < 4; k++) q4(st, [Lf(f - 0.08, -2.6 + k * 1.3, 0.03), Lf(f - 0.08, -1.3 + k * 1.3, 0.03), Lf(f + 0.52, -2.6 + k * 1.3, 0.03), Lf(f + 0.52, -1.3 + k * 1.3, 0.03)], 0.27 + k * 0.01, 0.41, 0.78 + k * 0.01, 0.58, 1.45 + 0.14 * (k % 2)); }
       for (const [b, m] of [[pb, new THREE.MeshLambertMaterial({ map: wBlocks, vertexColors: true, side: THREE.DoubleSide, color: 0xb8aea2 })], [st, new THREE.MeshLambertMaterial({ map: kerbTex, vertexColors: true, side: THREE.DoubleSide, color: 0xc8c0b8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })]]) { const e = made(b, m); e.geometry.computeVertexNormals(); e.receiveShadow = true; e.castShadow = b === pb; } }
     const n = Math.floor((Z - A - 14) / 8); for (let k = 0; k <= n; k++) crates.push({ s: A + 9 + k * 8, x: [-1.35, 1.2, -0.1, 1.45, -1.2, 0.5, -0.6][k % 7], g: null, hit: false });
     [[A + 6, -1], [A + 19, 1], [A + 33, -1], [A + 46, 1]].forEach(([q, sd], k) => bb(['c_pp_folk_woman.webp', 'c_pp_tourist_man.webp', 'lf3.webp', 'c_pp_tourist_woman.webp'][k], [1.64, 1.78, 1.7, 1.68][k], q, sd * (W - 0.55)));
   }
   made(hb, hallM); made(rb, roofM); const niM = made(ni, nightM); niM.visible = false; const lampM = new THREE.PointsMaterial({ color: 0xffc878, size: 1.1, map: GLOW, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lamps.flat(), 3)); scene.add(new THREE.Points(lg, lampM)); const bm = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff0d0 }), lamps.length), o = new THREE.Object3D(); lamps.forEach((p, k) => { o.position.set(p[0], p[1], p[2]); o.updateMatrix(); bm.setMatrixAt(k, o.matrix); }); bm.frustumCulled = false; scene.add(bm); }
+  { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lamps.flat(), 3)); scene.add(new THREE.Points(lg, lampM)); const bm = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 12, 8), lampM.userData.globe = new THREE.MeshBasicMaterial({ color: 0xfff0d0 }), lamps.length), o = new THREE.Object3D(); lamps.forEach((p, k) => { o.position.set(p[0], p[1], p[2]); o.updateMatrix(); bm.setMatrixAt(k, o.matrix); }); bm.frustumCulled = false; scene.add(bm); }
   const hemi = scene.children.find((o) => o.isHemisphereLight), hBase = new THREE.Color(), hWarm = new THREE.Color(0xffe9cc); let hallTod = '', hk = 0, hInt = 0;
   const hallLight = () => { const t = window.__todCur; { /* under the glass roof the light on people and sledge turns from the blue shade of the street to the warm white of the hall, and back at the far door */ if (t !== hallTod) hk = 0; let k = 0; for (const [A, Z] of halls) k = Math.max(k, clamp(Math.min(S.s - A + 1, Z + 1 - S.s) / 5, 0, 1)); if (k > 0 || hk > 0) { if (!hk) { hBase.copy(hemi.color); hInt = hemi.intensity; } hemi.color.copy(hBase).lerp(hWarm, k); hemi.intensity = hInt * (1 + 0.12 * k); hk = k; } }
-    if (t === hallTod) return; hallTod = t; const n = t === 'night'; niM.visible = n; roofM.color.setHex(n ? 0x2a3046 : 0xcac4ba); hallM.color.setHex(n ? 0x9c8468 : 0xcac4ba); lampM.opacity = n ? 1 : 0.55; poolM.opacity = n ? 0.5 : 1; for (const [m, c] of HM) m.color.copy(c).multiply(new THREE.Color(n ? 0xb89a78 : 0xffffff)); /* lamplight on the stalls and the floor, not the blue of the street */ for (const q of glare) q.m.material.color.setHex(n ? 0x24335c : 0xffffff); };
+    if (t === hallTod) return; hallTod = t; const n = t === 'night'; niM.visible = n; roofM.color.setHex(n ? 0x2a3046 : 0xcac4ba); hallM.color.setHex(n ? 0x9c8468 : 0xcac4ba); lampM.opacity = n ? 1 : 0.55; lampM.userData.globe.color.setHex(n ? 0xffe9b8 : 0xfff0d0); /* the globes went grey with the rest of the street */ poolM.opacity = n ? 0.5 : 1; for (const [m, c] of HM) m.color.copy(c).multiply(new THREE.Color(n ? 0xb89a78 : 0xffffff)); /* lamplight on the stalls and the floor, not the blue of the street */ for (const q of glare) q.m.material.color.setHex(n ? 0x24335c : 0xffffff); };
   const PN = 110, parts = []; let pi = 0;
-  for (let i = 0; i < PN; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })); sp.visible = false; scene.add(sp); parts.push({ sp, t: 0, vx: 0, vy: 0, vz: 0, gy: 0, w: 0 }); }
-  const burst = (n, deb) => { if (!cells()) return; const q = at(S.s + 1.2, {}); for (let i = 0; i < n; i++) { const p = parts[pi++ % PN], d = deb && i % 4 === 0, m = p.sp.material; m.map = d ? DB[1 + (Math.random() * 3 | 0)] : FR[Math.random() * 16 | 0]; m.opacity = 1; m.rotation = Math.random() * 6; m.needsUpdate = true;
+  for (let i = 0; i < PN; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fruitT, transparent: true, depthWrite: false })); sp.visible = false; scene.add(sp); parts.push({ sp, uv: sheetUV(sp.material), t: 0, vx: 0, vy: 0, vz: 0, gy: 0, w: 0 }); }
+  const burst = (n, deb) => { if (!cells()) return; const q = at(S.s + 1.2, {}); for (let i = 0; i < n; i++) { const p = parts[pi++ % PN], d = deb && i % 4 === 0, m = p.sp.material; m.map = d ? debT : fruitT; if (d) sheetAt(p.uv, 4, 3, 1 + (Math.random() * 3 | 0)); else sheetAt(p.uv, 4, 4, Math.random() * 16 | 0); m.opacity = 1; m.rotation = Math.random() * 6;
       const lat = S.x + (Math.random() - 0.5) * 1.6, f = S.v * (0.55 + Math.random() * 0.75), sw = (Math.random() - 0.5) * 9; p.sp.position.set(q.x + q.tz * lat, q.y + 0.6 + Math.random() * 0.9, q.z - q.tx * lat); p.gy = q.y + 0.18;
       p.vx = q.tx * f + q.tz * sw; p.vz = q.tz * f - q.tx * sw; p.vy = 3.5 + Math.random() * 6.5; p.w = (Math.random() - 0.5) * 14; p.t = 1.5 + Math.random() * 0.6; const sc = d ? 0.75 : 0.34 + Math.random() * 0.26; p.sp.scale.set(sc, sc, 1); p.sp.visible = true; } };
   window.__mkBurst = burst; window.__mkHalls = halls;
@@ -2810,29 +2835,33 @@ if (DI === 4 && !GD) {
   const TL = new THREE.TextureLoader(), at2 = TL.load('textures/nt_arch.jpg'), ag = new THREE.Group(); ag.visible = false; scene.add(ag); window.__arches = ag;
   const am = new THREE.MeshBasicMaterial({ map: at2, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
   for (let s = 60; s < LEN - 20; s += 70) { if (zoneAt(s) || inMk(s, 10)) continue; const p = at(s, {}), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), am); m.scale.set(2 * W + 1.6, W + 1.4, 1); m.position.set(p.x, p.y - 0.1, p.z); m.rotation.y = Math.atan2(p.tx, p.tz); ag.add(m); }
-  const ft = TL.load('textures/nt_fw6.jpg'), cells = []; for (let i = 0; i < 6; i++) { const k = ft.clone(); k.repeat.set(1 / 3, 1 / 2); k.offset.set((i % 3) / 3, 1 - ((i / 3 | 0) + 1) / 2); k.needsUpdate = true; cells.push(k); }
-  const pool = []; for (let i = 0; i < 10; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cells[i % 6], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); pool.push({ sp, t: 0, s: 1 }); }
+  const ft = TL.load('textures/nt_fw6.jpg');
+  const pool = []; for (let i = 0; i < 10; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); sp.visible = false; scene.add(sp); pool.push({ sp, uv: sheetUV(sp.material), t: 0, s: 1 }); }
   let pi = 0;
-  window.__fwPhoto = (x, y, z, pw) => { const p = pool[pi++ % pool.length]; p.sp.material.map = cells[Math.random() * 6 | 0]; p.sp.position.set(x, y, z); p.t = 1.6; p.s = pw * 1.6 + 6; p.sp.visible = true; };
+  window.__fwPhoto = (x, y, z, pw) => { const p = pool[pi++ % pool.length]; sheetAt(p.uv, 3, 2, Math.random() * 6 | 0); p.sp.position.set(x, y, z); p.t = 1.6; p.s = pw * 1.6 + 6; p.sp.visible = true; };
   window.__fwTick = (dt) => { for (const p of pool) if (p.t > 0) { p.t -= dt; const e = 1 - p.t / 1.6, k = p.s * (0.35 + 0.65 * Math.min(1, e * 2.5)); p.sp.scale.set(k, k, 1); p.sp.position.y -= dt * 1.2 * e; p.sp.material.opacity = Math.min(1, p.t / 0.9) * 0.95; if (p.t <= 0) p.sp.visible = false; } };
 }
 
+
+// ---------- one picture sheet shared by many sprites ----------
+// Every sprite reads its own square of the sheet. (Copying the sheet for each sprite, as it was, put up to 500 MB of duplicates on the graphics chip and sent them in the middle of a run.)
+function sheetUV(m) { const u = { value: new THREE.Vector4(1, 1, 0, 0) }; m.onBeforeCompile = (sh) => { sh.uniforms.uCell = u; sh.vertexShader = 'uniform vec4 uCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', 'vUv = uv * uCell.xy + uCell.zw;'); }; m.customProgramCacheKey = () => 'sheetcell'; return u.value; }
+function sheetAt(v, c, r, i) { v.set(1 / c, 1 / r, (i % c) / c, 1 - (Math.floor(i / c) + 1) / r); }
 
 // ---------- w28: photo sprite effects (dust, splinter bursts, sparks, petals) ----------
 (function () {
   const L = new THREE.TextureLoader(), A = {};
   [['dust', 'fx_dust.webp', 3, 2, false], ['spl', 'fx_splint.webp', 3, 2, false], ['spk', 'fx_sparks.jpg', 3, 2, true], ['pet', 'fx_petals.webp', 4, 4, false]].forEach(([k, f, c, r, add]) => { const t = L.load('textures/' + f); t.encoding = THREE.sRGBEncoding; A[k] = { t, c, r, add }; });
   const N = 64, P = [];
-  for (let i = 0; i < N; i++) { const m = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, opacity: 0 }); const sp = new THREE.Sprite(m); sp.visible = false; sp.renderOrder = 5; scene.add(sp); P.push({ sp, m, life: 0 }); }
+  for (let i = 0; i < N; i++) { const m = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, opacity: 0, map: A.dust.t }); const sp = new THREE.Sprite(m); sp.visible = false; sp.renderOrder = 5; scene.add(sp); P.push({ sp, m, life: 0, uv: sheetUV(m) }); }
   let pi = 0;
   function emit(k, x, y, z, o) {
     const a = A[k], q = P[pi++ % N], cell = o.cell != null ? o.cell : Math.floor(Math.random() * a.c * a.r);
-    q.mp = q.mp || {}; if (!q.mp[k] && a.t.image) { q.mp[k] = a.t.clone(); q.mp[k].needsUpdate = true; q.mp[k].repeat.set(1 / a.c, 1 / a.r); } if (!q.mp[k]) return q; if (q.m.map !== q.mp[k]) { q.m.map = q.mp[k]; q.m.needsUpdate = true; }
-    q.m.map.offset.set((cell % a.c) / a.c, 1 - (Math.floor(cell / a.c) + 1) / a.r);
-    const bl = a.add ? THREE.AdditiveBlending : THREE.NormalBlending; if (q.m.blending !== bl) { q.m.blending = bl; q.m.needsUpdate = true; }
+    if (!a.t.image) return q; q.m.map = a.t; sheetAt(q.uv, a.c, a.r, cell);
+    q.m.blending = a.add ? THREE.AdditiveBlending : THREE.NormalBlending;
     q.sp.position.set(x, y, z); q.vx = o.vx || 0; q.vy = o.vy || 0; q.vz = o.vz || 0; q.g = o.g || 0; q.drag = o.drag || 0;
-    q.s0 = o.s0; q.s1 = o.s1; q.life = q.L = o.life; q.op = o.op || 1; q.rot = Math.random() * 6.28; q.vr = o.vr || 0; q.k = k;
-    const dt0 = k !== 'spl'; if (q.m.depthTest !== dt0) { q.m.depthTest = dt0; q.m.needsUpdate = true; } q.sp.renderOrder = dt0 ? 5 : 20; q.m.color.setHex(k === 'dust' ? (window.__todCur === 'night' ? 0x8a8070 : window.__todCur === 'gold' ? (FEEL.sun && FEEL.sun(S.s, S.x) > 0.5 ? 0xe6bf92 : 0x77747a) : 0xb09a7c) : k === 'pet' ? (window.__todCur === 'night' ? 0x8a84a0 : window.__todCur === 'gold' ? 0xf0dcc4 : 0xffffff) : 0xffffff); q.sp.visible = true; q.m.rotation = q.rot; q.sp.scale.set(o.s0, o.s0, 1); return q;
+    q.s0 = o.s0; q.s1 = o.s1; q.life = q.L = o.life; q.op = (o.op || 1) * (k === 'dust' && inMk(S.s, 0) ? 0.3 : 1); /* swept tiles in the market hall: hardly any dust, and it read as soot */ q.rot = Math.random() * 6.28; q.vr = o.vr || 0; q.k = k;
+    const dt0 = k !== 'spl'; q.m.depthTest = dt0; q.sp.renderOrder = dt0 ? 5 : 20; q.m.color.setHex(k === 'dust' ? (inMk(S.s, 0) ? 0xc8b49c : window.__todCur === 'night' ? 0x8a8070 : window.__todCur === 'gold' ? (FEEL.sun && FEEL.sun(S.s, S.x) > 0.5 ? 0xe6bf92 : 0x77747a) : 0xb09a7c) : k === 'pet' ? (window.__todCur === 'night' ? 0x8a84a0 : window.__todCur === 'gold' ? 0xf0dcc4 : 0xffffff) : 0xffffff); q.sp.visible = true; q.m.rotation = q.rot; q.sp.scale.set(o.s0, o.s0, 1); return q;
   }
   window.__pfxLow = (off, sl) => { const b = base(-1.0), q = emit('dust', b.x + b.nx * off, b.y + 0.14, b.z + b.nz * off, { cell: 2 + Math.floor(Math.random() * 4), vx: b.p.tx * S.v * 0.62 + b.nx * off * 1.4, vy: 0.35 + Math.random() * 0.3, vz: b.p.tz * S.v * 0.62 + b.nz * off * 1.4, drag: 0.8, s0: 0.3, s1: 0.9 + 0.5 * sl, life: 0.55 + Math.random() * 0.25, op: (night() ? 0.12 : 0.26) + 0.24 * sl, vr: (Math.random() - 0.5) * 1.2 }); return q; };
   window.__pfxP = P; window.__pfxTick = function (dt) {

@@ -142,3 +142,13 @@ html body #gsm:empty{display:none!important}
 @keyframes pkIn{0%{transform:translate(-50%,26px) scale(.9);opacity:0}14%{transform:translate(-50%,0) scale(1.02);opacity:1}22%{transform:translate(-50%,0)}82%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}
 @keyframes pkIc{0%{transform:scale(.3) rotate(-24deg);opacity:0}100%{transform:none}}
 @keyframes pkG{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+
+/* score words during a run */
+.pop{position:fixed;left:50%;top:calc(18.5% + env(safe-area-inset-top));z-index:6;transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;animation:pop 1.05s cubic-bezier(.2,.9,.25,1) both}
+.pop i{display:block;font:800 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fdf3dc;text-shadow:0 1px 2px rgba(10,12,26,.8),0 2px 14px rgba(10,12,26,.75)}
+.pop b{display:block;margin-top:4px;padding:0 6px;font:900 46px/1 Playfair,Georgia,serif;font-variant-numeric:lining-nums;background:linear-gradient(180deg,#fffaf0 18%,#f7e3b0 60%,#e2b65c 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(94,52,12,.6)) drop-shadow(0 6px 12px rgba(10,8,24,.6))}
+.pop b.w{font-size:31px;letter-spacing:.02em}
+.pop.minor{animation-duration:.72s;font:800 15px/1 Nunito,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fdf3dc;text-shadow:0 1px 2px rgba(10,12,26,.8),0 2px 14px rgba(10,12,26,.75)}
+.pop.bad i{color:#ffd9cf}
+.pop.bad b{background-image:linear-gradient(180deg,#ffe9e2 18%,#ffa893 60%,#e8674c 92%)}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,16px) scale(.8)}18%{opacity:1;transform:translate(-50%,-2px) scale(1.06)}30%{transform:translate(-50%,0) scale(1)}74%{opacity:1;transform:translate(-50%,-3px) scale(1)}100%{opacity:0;transform:translate(-50%,-16px) scale(.98)}}

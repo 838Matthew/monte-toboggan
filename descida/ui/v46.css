@@ -1,6 +1,5 @@
 /* v46 home: Gemini painted kit, laid out by screen size */
-html body #hm #hmArt,html body.n44 #hm #hmArt{background:radial-gradient(120% 80% at 50% 28%,#26396a 0,#1b2a4a 48%,#0f1a33 100%)!important;animation:none!important;transform:none!important}
-#hmShade,#k44,.mote{display:none!important}
+
 #h46{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 78px);bottom:calc(env(safe-area-inset-bottom) + 400px);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:2;transition:opacity .4s,transform .5s var(--k-out)}
 #hm:not([data-sec=home]) #h46{opacity:0;transform:translateY(-30px)}
 #h46 .lg{width:min(66vw,28vh,400px);aspect-ratio:900/474;background:url(l46_logo.webp) center/contain no-repeat;margin-bottom:16px;flex:none;position:relative;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));animation:k46Lg .9s var(--k-sp) .2s both}
@@ -11,8 +10,7 @@ html body.n44 #h46 .fr i{background-image:url(l46_night.webp)}
 @keyframes k46Lg{from{opacity:0;transform:translateY(-30px) scale(1.15)}to{opacity:1;transform:none}}
 @keyframes k46Fr{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 /* level card */
-#hmCrs{border:24px solid transparent!important;border-image:url(l46_card.webp) 90 fill / 24px stretch!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))!important;padding:0 22px 0 4px!important}
-#hmCrs em{font-size:19px!important;letter-spacing:2px;color:#e0a21c!important;text-shadow:0 1px 0 #8a5a00}
+
 /* play */
 #hmPlay{border:30px solid transparent!important;border-image:url(l46_play.webp) 100 fill / 30px stretch!important;min-height:64px!important;color:#fff4dc!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))!important}
 #hmPlay:active{border-image-source:url(l46_playp.webp)!important}
@@ -26,7 +24,7 @@ html body.n44 #h46 .fr i{background-image:url(l46_night.webp)}
 @media (max-height:700px){#h46 .lg{width:min(56vw,24vh,300px)}#h46{bottom:calc(env(safe-area-inset-bottom) + 335px)}#hmMain{gap:16px!important}}
 /* batch 2 kit */
 img.si{height:1.25em;width:auto;vertical-align:-.25em;margin:0 1px;display:inline-block}
-#hmCrs em img.si{height:22px}
+
 .lvB i img.si{height:12px;margin:0}
 #hmNav b img{height:38px!important;width:auto!important;max-width:46px;object-fit:contain}
 #resS i{width:70px!important;height:70px!important;background:url(l46_star0.webp) center/contain no-repeat!important}
@@ -45,9 +43,7 @@ html body #lvPlay:active{border-image-source:url(l46_playp.webp)!important}
 #hmMain{gap:22px!important}
 .chip{width:140px!important;min-width:0!important;height:52px!important;background-size:100% 100%!important;background-position:right center!important;padding:0 16px 0 52px!important;box-sizing:border-box!important;font-size:18px!important}
 /* v48: full-bleed painting backdrop */
-html body #hm #hmArt,html body.n44 #hm #hmArt{background:#0d1530 url(l46_day.webp) 50% 100%/auto 116% no-repeat!important;animation:k48Z 26s ease-in-out infinite alternate!important;transform-origin:50% 40%}
-html body.n44 #hm #hmArt{background-image:url(l46_night.webp)!important}
-@keyframes k48Z{from{transform:scale(1.04) translateX(-1.2%)}to{transform:scale(1.16) translateX(1.2%)}}
+
 #hm:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(8,12,30,.78) 0,rgba(8,12,30,.15) 26%,rgba(8,12,30,0) 40%,rgba(8,12,30,.35) 58%,rgba(8,12,30,.92) 100%)}
 #h46 .fr{display:none!important}
 #h46{bottom:auto!important}
@@ -57,17 +53,15 @@ html body.n44 #hm #hmArt{background-image:url(l46_night.webp)!important}
 #hmMain,#hmTop,#h46,#hm>button{z-index:3}
 /* v48d: phones (tall, narrow) show the whole painting width, nothing important on the edges */
 @media (max-aspect-ratio:3/5){
-html body #hm #hmArt,html body.n44 #hm #hmArt{background-size:100% auto!important;background-position:50% 96px!important;animation:k48Y 24s ease-in-out infinite alternate!important}
-@keyframes k48Y{from{transform:scale(1)}to{transform:scale(1.05)}}
+
 }
 @media (max-aspect-ratio:3/5){
 html body #hm[data-sec=home]{background:#0b1230}
-html body #hm #hmArt,html body.n44 #hm #hmArt{background-color:transparent!important;-webkit-mask-image:linear-gradient(transparent 0,#000 21%,#000 66%,transparent 80%);mask-image:linear-gradient(transparent 0,#000 21%,#000 66%,transparent 80%)}
+
 }
-@media (max-aspect-ratio:3/5) and (max-height:700px){html body #hm #hmArt,html body.n44 #hm #hmArt{background-position:50% 40px!important}}
 @media (max-aspect-ratio:3/5){
 #hm:before{background:linear-gradient(#0b1230 0,#0b1230 96px,rgba(11,18,48,0) calc(96px + 22vw)),linear-gradient(rgba(11,18,48,0) calc(96px + 98vw),#0b1230 calc(96px + 136vw))}
-html body #hm #hmArt,html body.n44 #hm #hmArt{-webkit-mask-image:none!important;mask-image:none!important}
+
 }
 @media (max-aspect-ratio:3/5) and (max-height:700px){#hm:before{background:linear-gradient(#0b1230 0,#0b1230 40px,rgba(11,18,48,0) calc(40px + 22vw)),linear-gradient(rgba(11,18,48,0) calc(40px + 98vw),#0b1230 calc(40px + 136vw))}}
 /* v48e: more negative space at the edges */
@@ -79,27 +73,26 @@ html body #hm #hmArt,html body.n44 #hm #hmArt{-webkit-mask-image:none!important;
 #setBtn{left:calc(22px + env(safe-area-inset-left))!important;top:calc(20px + env(safe-area-inset-top))!important;width:40px!important;height:40px!important;padding:8px!important}
 /* v51: medium-height phones: painting low enough to see the marina, smaller logo, lower buttons */
 @media (max-aspect-ratio:3/5) and (max-height:780px){
-html body #hm #hmArt,html body.n44 #hm #hmArt{background-position:50% 74px!important}
+
 #hm:before{background:linear-gradient(#0b1230 0,#0b1230 74px,rgba(11,18,48,0) calc(74px + 20vw)),linear-gradient(rgba(11,18,48,0) calc(74px + 98vw),#0b1230 calc(74px + 136vw))}
 #h46 .lg{width:min(60vw,22vh,300px)!important}
 #h46{top:calc(env(safe-area-inset-top) + 64px)!important}
 #hmMain{bottom:calc(52px + env(safe-area-inset-bottom))!important;gap:16px!important}
 }
 /* v50: PLAY opens the level selector; no level card on home */
-#hmCrs{display:none!important}
+
 /* v53: images come through blob URLs when available (retried), song toast no longer sits on the logo */
-html body #hm #hmArt,html body.n44 #hm #hmArt{background-image:var(--l46art,url(l46_day.webp))!important}
+
 html body #h46 .lg{background-image:var(--l46logo,url(l46_logo.webp))!important}
 #np{top:auto!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}
 
 /* v54: the wardrobe/garage 3D preview must show through: painting backdrop and overlays only on the home section */
 #hm:not([data-sec=home]):before,#hm:not([data-sec=home]):after{display:none!important}
-html body #hm:not([data-sec=home]) #hmArt{background-image:none!important;background-color:transparent!important;animation:none!important}
+
 /* v54: +12% colour pop in the run */
 #c{filter:saturate(1.14) contrast(1.04)}
 /* v55: the old painted opening scene only serves the loading screen; never shown on the home menu */
-#scn.home,#scn.sec{display:none!important}
-#ov.home,#ov .home{display:none!important}
+
 /* v55: room for the offline bar under the buttons */
 @media (max-aspect-ratio:3/5){#hmMain{bottom:calc(76px + env(safe-area-inset-bottom))!important}}
 @media (max-aspect-ratio:3/5) and (max-height:780px){#hmMain{bottom:calc(74px + env(safe-area-inset-bottom))!important}}
@@ -119,7 +112,7 @@ body.home #mini{display:none}
 #hud>div:last-child{position:fixed!important;left:calc(18px + env(safe-area-inset-left));bottom:calc(58px + env(safe-area-inset-bottom));top:auto!important;right:auto!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;display:flex;align-items:baseline;gap:6px;text-shadow:0 2px 0 rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.45)}
 #kmh{font-size:54px!important;font-weight:900!important;font-style:italic;line-height:.9;letter-spacing:-1px;color:#fff}
 #hud>div:last-child .u{font-size:13px!important;font-weight:800!important;font-style:italic;letter-spacing:1px;opacity:.9}
-#mute{top:calc(112px + env(safe-area-inset-top))!important;right:calc(24px + env(safe-area-inset-right))!important}
+
 #hud>div:last-child{bottom:calc(66px + env(safe-area-inset-bottom))}
 
 /* v59 layout pass */
@@ -128,5 +121,10 @@ body.home #mini{display:none}
 #lvD button{scroll-snap-align:center}
 #np{bottom:auto!important;top:calc(108px + env(safe-area-inset-top))!important}
 body.home #np{top:calc(58px + env(safe-area-inset-top))!important}
-#hint{animation:hintOut 1s 14s forwards}
-@keyframes hintOut{to{opacity:0}}
+
+/* the painting behind the home menu (one rule; it used to be spread over nine) */
+#hmArt{position:absolute;inset:0;background:var(--l46art,url(l46_day.webp)) 50% 96px/100% auto no-repeat;transform-origin:50% 40%;animation:hmDrift 24s ease-in-out infinite alternate}
+body.n44 #hmArt{background-image:var(--l46art,url(l46_night.webp))}
+#hm:not([data-sec=home]) #hmArt{background-image:none;animation:none}
+@media (max-aspect-ratio:3/5) and (max-height:780px){#hmArt{background-position:50% 74px}}
+@keyframes hmDrift{from{transform:scale(1)}to{transform:scale(1.05)}}

@@ -576,44 +576,57 @@ let shipSpot = null;
       const kinds = [['t_cyp.png', 0.21, 0x6a6a6a], ['t2_jacaranda.png', 1.053, 0x8c8c8c], ['t_plane.png', 0.72, 0x6a6a6a], ['t2_canary_palm.png', 0.694, 0x6a6a6a], ['t2_dragon.png', 1.069, 0xa0a0a0]], lists = kinds.map(() => []);
       tA.forEach((t, i) => lists[i % 3 === 0 ? 2 : 0].push([t[0], t[1], t[2], t[4], t[6]])); tB.forEach((t, i) => lists[1 + i % 4].push([t[0], t[1], t[2], t[4] * 0.8, t[6]]));
       kinds.forEach(([f, w, em], k) => { const L = lists[k]; if (!L.length) return; const pt = new THREE.TextureLoader().load('textures/' + f); pt.encoding = THREE.sRGBEncoding; const im = new THREE.InstancedMesh(xg, new THREE.MeshLambertMaterial({ map: pt, alphaTest: 0.5, side: THREE.DoubleSide, emissive: em, emissiveMap: pt }), L.length); L.forEach(([x, y, z, h, a], i) => { d.position.set(x, y, z); d.rotation.set(0, a, 0); d.scale.set(h * w, h, h * w); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.frustumCulled = false; scene.add(im); }); } window.__town = [hsR.length, tA.length + tB.length]; }
+  { /* how deep the water is at every point near the land, for the sea to draw shallows and surf along the real shoreline */ const dd = new Uint8Array(nx * nz); for (let k = 0; k < nx * nz; k++) dd[k] = clamp((seaY - H[k]) / 40 * 255, 0, 255); const t = new THREE.DataTexture(dd, nx, nz, THREE.LuminanceFormat); t.unpackAlignment = 1; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; window.__seaDepth = { t, x0: x0 - CELL / 2, z0: z0 - CELL / 2, iw: 1 / (nx * CELL), ih: 1 / (nz * CELL) }; }
   // ship spot: deep water cell nearest the start of the course
   let bd = 1e9; for (let gz = 0; gz < nz; gz += 2) for (let gx = 0; gx < nx; gx += 2) { const k = gz * nx + gx; if (H[k] < seaY - 12) { const dd = Math.hypot(pos[k * 3] - px[0], pos[k * 3 + 2] - pz[0]); if (dd < bd && dd > 300) { bd = dd; shipSpot = [pos[k * 3], pos[k * 3 + 2]]; } } }
 }
 {
   // v58 real sea: moving water that catches the low sun in a glittering path, fading into the haze at the horizon
-  if (!GD && !TOON && !/noworld/.test(location.hash)) { const U = { uT: { value: 0 }, cam: { value: new THREE.Vector3() }, sunD: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color(1, 0.8, 0.6) }, fogC: { value: new THREE.Color(0xcfe3ee) }, fogN: { value: 80 }, fogF: { value: 1100 }, skyZ: { value: new THREE.Color(0.45, 0.6, 0.85) } };
+  if (!GD && !TOON && !/noworld/.test(location.hash)) { const SD = window.__seaDepth, BT = [0, 1, 2, 3].map(() => new THREE.Vector4(1e6, 1e6, 1, 0)); window.__seaBoats = BT; const U = { uT: { value: 0 }, cam: { value: new THREE.Vector3() }, sunD: { value: new THREE.Vector3(0, 1, 0) }, sunC: { value: new THREE.Color(1, 0.8, 0.6) }, fogC: { value: new THREE.Color(0xcfe3ee) }, fogN: { value: 80 }, fogF: { value: 1100 }, skyZ: { value: new THREE.Color(0.45, 0.6, 0.85) }, dMap: { value: SD ? SD.t : null }, dR: { value: SD ? new THREE.Vector4(SD.x0, SD.z0, SD.iw, SD.ih) : new THREE.Vector4(0, 0, 0, 0) }, bt: { value: BT } };
     const sm = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      /* v60 sea: rolling swell plus wind chop, calm lanes between ruffled patches, the sky mirrored in it (haze low down, deeper colour overhead, warm towards the sun), a sun-glitter path that twinkles, and a slow fade into the haze far out. Before: one flat blue with fine ripples that turned to plain fog colour a kilometre away. */
-      fragmentShader: `uniform float uT, fogN, fogF; uniform vec3 cam, sunD, sunC, fogC, skyZ; varying vec3 vW;
+      /* v60 sea, second build. From high on the hill the sea is read by its large patterns, not its ripples: wide calm lanes and wind-ruffled patches that drift, turquoise shallows and lines of surf along the shore, wakes behind the boats, the sky mirrored in it and a twinkling path of light under the sun. Fine swell lines are kept for close water only, because far off they turned into ruled stripes. */
+      fragmentShader: `uniform float uT, fogN, fogF; uniform vec3 cam, sunD, sunC, fogC, skyZ; uniform sampler2D dMap; uniform vec4 dR; uniform vec4 bt[4]; varying vec3 vW;
         float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        float fbm(vec2 p){ float a = 0.5, r = 0.0; for (int k = 0; k < 4; k++) { r += a * n(p); p = p * 2.03 + 17.1; a *= 0.5; } return r; }
         vec2 wv(vec2 p, vec2 dir, float k, float sp, float amp){ return dir * (cos(dot(p, dir) * k + uT * sp) * amp * k); }
         void main(){ vec2 p = vW.xz; vec3 Vv = cam - vW; float d = length(Vv); vec3 V = Vv / d;
-          float lod = clamp(1.0 - d / 900.0, 0.0, 1.0), lod2 = clamp(1.0 - d / 2600.0, 0.0, 1.0);
-          float wp = n(p * 0.0035 + vec2(uT * 0.004, 0.0)) * 0.6 + n(p * 0.011 - vec2(0.0, uT * 0.006)) * 0.4, ruf = smoothstep(0.34, 0.62, wp);
-          float sw = 0.5 + 0.9 * n(p * 0.006 + 3.7), sw2 = 0.5 + 0.9 * n(p * 0.009 - 9.1); vec2 s = wv(p, vec2(0.8, 0.6), 0.045, 0.9, 0.5) * sw + wv(p, vec2(0.52, 0.854), 0.031, 0.75, 0.5) * sw2 + wv(p, vec2(0.3, 0.954), 0.085, 1.2, 0.3) * sw2 + wv(p, vec2(-0.6, 0.8), 0.17, 1.7, 0.16) * lod2 * sw;
+          float lod = clamp(1.0 - d / 900.0, 0.0, 1.0), nearF = 1.0 - smoothstep(180.0, 900.0, d);
+          vec2 ws = vec2(dot(p, vec2(0.8, 0.6)), dot(p, vec2(-0.6, 0.8)));
+          float wp = fbm(p * 0.0017 + vec2(uT * 0.0035, 0.0)) * 0.62 + fbm(p * 0.0056 - vec2(0.0, uT * 0.006) + 5.0) * 0.38, lane = n(ws * vec2(0.0011, 0.0105) + vec2(uT * 0.002, 2.3)), ruf = smoothstep(0.36, 0.58, wp + (lane - 0.5) * 0.4 + (fbm(p * 0.019 + vec2(uT * 0.01, 0.0)) - 0.5) * 0.16);
+          float sw = 0.5 + 0.9 * n(p * 0.006 + 3.7), sw2 = 0.5 + 0.9 * n(p * 0.009 - 9.1); vec2 s = (wv(p, vec2(0.8, 0.6), 0.045, 0.9, 0.5) * sw + wv(p, vec2(0.52, 0.854), 0.031, 0.75, 0.5) * sw2 + wv(p, vec2(0.3, 0.954), 0.085, 1.2, 0.3) * sw2 + wv(p, vec2(-0.6, 0.8), 0.17, 1.7, 0.16) * sw) * nearF;
           float e = 0.35; vec2 q = p * 0.33 + vec2(uT * 0.6, uT * 0.4); float n0 = n(q); s += vec2(n(q + vec2(e, 0.0)) - n0, n(q + vec2(0.0, e)) - n0) / e * 0.24 * lod * (0.3 + 0.7 * ruf);
           vec2 q2 = p * 1.3 - vec2(uT * 1.1, uT * 0.7); float m0 = n(q2); s += vec2(n(q2 + vec2(e, 0.0)) - m0, n(q2 + vec2(0.0, e)) - m0) / e * 0.11 * lod * lod * ruf;
+          vec2 q3 = p * 0.021 + vec2(uT * 0.05, -uT * 0.03); float g0 = fbm(q3); s += vec2(fbm(q3 + vec2(0.4, 0.0)) - g0, fbm(q3 + vec2(0.0, 0.4)) - g0) * 0.5 * (0.35 + 0.65 * ruf);
           vec3 N = normalize(vec3(-s.x, 1.0, -s.y)), S = normalize(sunD);
-          float fr = 0.02 + 0.98 * pow(1.0 - max(dot(V, N), 0.0), 5.0); vec3 R = reflect(-V, N); R.y = abs(R.y);
+          float fr = 0.02 + 0.98 * pow(1.0 - max(dot(V, N), 0.0), 5.0); fr *= mix(1.12, 0.52, ruf); vec3 R = reflect(-V, N); R.y = abs(R.y);
           float sa = max(dot(normalize(vec2(R.x, R.z) + 1e-4), normalize(vec2(S.x, S.z) + 1e-4)), 0.0);
-          vec3 sky = mix(fogC, skyZ, pow(R.y, 0.45)) + sunC * 0.22 * pow(sa, 6.0) * (1.0 - R.y);
+          vec3 sky = mix(fogC, skyZ, pow(R.y, 0.45)); sky = mix(sky, mix(fogC, skyZ, 0.6), ruf * 0.4) + sunC * 0.22 * pow(sa, 6.0) * (1.0 - R.y);
           float lum = clamp(dot(fogC, vec3(0.4)) * 1.25, 0.1, 1.0);
-          vec3 deep = mix(vec3(0.02, 0.13, 0.22), vec3(0.05, 0.27, 0.35), ruf * 0.5 + 0.25) * lum + vec3(0.02, 0.10, 0.09) * lum * clamp(s.x * S.x + s.y * S.z + 0.2, 0.0, 1.0);
-          vec3 col = mix(deep, sky, fr);
+          vec2 duv = (p - dR.xy) * dR.zw; float dep = 40.0; if (duv.x > 0.0 && duv.x < 1.0 && duv.y > 0.0 && duv.y < 1.0) dep = texture2D(dMap, duv).r * 40.0;
+          float shl = 1.0 - smoothstep(0.0, 30.0, dep);
+          vec3 deep = mix(vec3(0.02, 0.12, 0.22), vec3(0.012, 0.15, 0.27), ruf) * lum + vec3(0.02, 0.10, 0.09) * lum * clamp(s.x * S.x + s.y * S.z + 0.2, 0.0, 1.0);
+          deep = mix(deep, vec3(0.05, 0.4, 0.42) * lum, shl * shl * 0.8);
+          vec3 col = mix(deep, sky, fr * (1.0 - shl * 0.35));
           float rs = max(dot(R, S), 0.0), tw = smoothstep(0.5, 0.9, n(p * 0.9 + uT * vec2(1.7, -1.3)));
           col += sunC * lum * (pow(rs, mix(500.0, 50.0, clamp(d / 1500.0, 0.0, 1.0))) * (2.0 + 5.0 * lod) * (0.35 + 0.65 * tw) + pow(rs, 12.0) * 0.3 * (0.5 + 0.5 * ruf));
+          /* surf: sets of foam lines that roll in and break up, and a ragged white edge where the water meets the land */
+          float brk = n(p * 0.045 + vec2(uT * 0.05, 0.0)), fl = sin(dep * 0.62 - uT * 0.9 + brk * 7.0) * 0.5 + 0.5;
+          float foam = smoothstep(0.62, 0.97, fl) * smoothstep(17.0, 3.0, dep) * smoothstep(0.25, 0.6, n(p * 0.21 + vec2(0.0, uT * 0.12)) * 0.6 + brk * 0.5) + smoothstep(3.4, 0.4, dep) * (0.55 + 0.45 * n(p * 0.4 - uT * 0.25));
+          foam += smoothstep(0.78, 0.92, n(p * 0.16 + uT * vec2(0.12, 0.07)) * 0.6 + n(p * 0.47 - uT * 0.1) * 0.4) * ruf * 0.5 * lod;
+          for (int k = 0; k < 4; k++) { vec2 r = p - bt[k].xy; float ax = -dot(r, bt[k].zw), ay = abs(r.x * bt[k].w - r.y * bt[k].z), sp = ax * 0.3;
+            float wk = step(0.0, ax) * exp(-ax / 340.0) * (smoothstep(2.2 + ax * 0.045, 0.0, ay) * (0.55 + 0.45 * n(r * 0.3 + uT * 0.4)) + smoothstep(sp + 3.5, sp + 0.5, ay) * smoothstep(sp - 5.0 - ax * 0.03, sp - 0.5, ay) * 0.5); foam += wk * step(ax, 900.0); }
+          col = mix(col, (vec3(0.9, 0.93, 0.93) * lum + sunC * 0.12) * 1.08, clamp(foam, 0.0, 1.0) * 0.92);
           float f = smoothstep(fogN, fogF * 3.2, d); gl_FragColor = vec4(mix(col, fogC, f), 1.0); }` });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), sm); m.rotation.x = -Math.PI / 2; m.position.set(px[N >> 1], seaY, pz[N >> 1]); m.frustumCulled = false; scene.add(m); window.__sea2 = m;
-    const prev = window.__seaTick; window.__seaTick = (dt) => { if (prev) prev(dt); U.uT.value += dt; U.cam.value.copy(camera.position); U.sunD.value.copy(SUN_DIR); if (scene.fog) { U.fogC.value.setRGB(0.886, 0.957, 0.98).multiply(skyDome.material.color) /* v60: the far sea fades to exactly what the backdrop photo's hazed sea shows (226,244,250 times the sky tint; at golden hour that is the fog colour) */; U.skyZ.value.setRGB(0.42, 0.58, 0.86).multiply(skyDome.material.color); U.fogN.value = scene.fog.near; U.fogF.value = scene.fog.far; } if (typeof sun !== 'undefined' && sun) U.sunC.value.copy(sun.color); }; }
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000), new THREE.MeshBasicMaterial({ color: 0x2f78a6 }));
-  m.rotation.x = -Math.PI / 2; m.position.set(px[N] * 0.5, seaY, pz[N] * 0.5);
-  if (shipSpot) {
-    const g = new THREE.Group(), hull = new THREE.MeshLambertMaterial({ color: 0xf4f4f1 }), dark = new THREE.MeshLambertMaterial({ color: 0x1d2b3a });
-    const bx = (w, h, dd, mat, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat); o.position.set(x, y, z); g.add(o); };
-    bx(190, 14, 30, dark, 0, 7, 0); bx(180, 26, 28, hull, 0, 27, 0); bx(90, 10, 22, hull, 10, 45, 0); bx(14, 12, 10, new THREE.MeshLambertMaterial({ color: 0xc33 }), -30, 56, 0);
-    g.position.set(shipSpot[0], seaY, shipSpot[1]); g.rotation.y = 0.9;
-  }
+    /* v60: boats working along the coast, two under sail and two under power, each trailing a wake in the water */
+    const boats = (() => { const dx = px[N] - px[0], dz = pz[N] - pz[0], l = Math.hypot(dx, dz) || 1, T = [dx / l, dz / l], O = [-T[1], T[0]], cx = px[N >> 1], cz = pz[N >> 1], white = new THREE.MeshLambertMaterial({ color: 0xf6f3ea }), navy = new THREE.MeshLambertMaterial({ color: 0x1f3550 }), sailM = new THREE.MeshLambertMaterial({ color: 0xfbf6e8, side: THREE.DoubleSide });
+      return [[760, -700, 1, 3.2, 21, 1], [1000, 500, -1, 8.5, 28, 0], [1400, -100, 1, 2.6, 26, 1], [860, 1100, -1, 6.5, 19, 0]].map(([off, a, dir, sp, len, sail]) => { const g = new THREE.Group(), hull = new THREE.Mesh(new THREE.BoxGeometry(len, len * 0.1, len * 0.24), sail ? white : navy); hull.position.y = len * 0.03; g.add(hull);
+        if (sail) { const tri = (pts) => { const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); bg.computeVertexNormals(); return new THREE.Mesh(bg, sailM); }; g.add(tri([0.06 * len, 0.1 * len, 0, -0.42 * len, 0.1 * len, 0.02 * len, 0.06 * len, 1.25 * len, 0])); g.add(tri([0.1 * len, 0.1 * len, 0, 0.47 * len, 0.1 * len, -0.02 * len, 0.1 * len, 1.0 * len, 0])); }
+        else { const cab = new THREE.Mesh(new THREE.BoxGeometry(len * 0.4, len * 0.1, len * 0.19), white); cab.position.set(-len * 0.05, len * 0.13, 0); g.add(cab); }
+        g.rotation.y = Math.atan2(-T[1] * dir, T[0] * dir); scene.add(g); return { g, off, a, dir, sp, len, T, O, cx, cz }; }); })();
+    const boatTick = (dt) => { boats.forEach((b, i) => { b.a += b.dir * b.sp * dt; if (b.a > 1700) b.a = -1700; if (b.a < -1700) b.a = 1700; const x = b.cx + b.O[0] * b.off + b.T[0] * b.a, z = b.cz + b.O[1] * b.off + b.T[1] * b.a; b.g.position.set(x, seaY + Math.sin(U.uT.value * 0.9 + i * 2.1) * 0.12, z); b.g.rotation.z = Math.sin(U.uT.value * 0.7 + i) * 0.03; BT[i].set(x - b.T[0] * b.dir * b.len * 0.4, z - b.T[1] * b.dir * b.len * 0.4, b.T[0] * b.dir, b.T[1] * b.dir); }); }; boatTick(0); window.__boats = boats;
+    const prev = window.__seaTick; window.__seaTick = (dt) => { if (prev) prev(dt); U.uT.value += dt; boatTick(dt); U.cam.value.copy(camera.position); U.sunD.value.copy(SUN_DIR); if (scene.fog) { U.fogC.value.setRGB(0.886, 0.957, 0.98).multiply(skyDome.material.color) /* v60: the far sea fades to exactly what the backdrop photo's hazed sea shows (226,244,250 times the sky tint; at golden hour that is the fog colour) */; U.skyZ.value.setRGB(0.42, 0.58, 0.86).multiply(skyDome.material.color); U.fogN.value = scene.fog.near; U.fogF.value = scene.fog.far; } if (typeof sun !== 'undefined' && sun) U.sunC.value.copy(sun.color); }; }
 }
 
 // ---------- cable cars (Funchal to Monte, overhead) ----------

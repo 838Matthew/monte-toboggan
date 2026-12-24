@@ -875,7 +875,7 @@ function toast(m) { hud.toast.textContent = m; hud.toast.style.opacity = 1; toas
 const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
 
 function reset() {
-  if (window.__gReset) window.__gReset(); Object.assign(S, { fin: false, finT: 0, wipes: 0, introT: 0, s: CA + 12, x: 0, vx: 0, v: 0, time: 0, hits: 0, steer: 0, bumpY: 0, bumpV: 0, roll: 0, shake: 0, scrape: false, nextDrain: 0, ax: 0, energy: 1, recover: 0, pushing: false, hp: 100, cp: 0, drift: false, jy: 0, jv: 0, airT: 0, airX: 0, landT: 0, camJ: 0, jBig: 0, cleanJ: 0, crashT: 0, crashRoll: 0, spin: 0, penalty: 0, ctlT: 0, vxL: 0, noseC: null, touchC: null, touchN: null, wallS: 0, wallN: 0, wallT: -9, stT: -9 });
+  if (window.__gReset) window.__gReset(); { /* v60: a bin knocked over on the last go stands back in its place for the next one (it used to stay gone, so "Again" was a different course) */ const cs = window.__cars, fl = window.__flyers; if (cs && fl) for (const c of cs) if (c.bin && c.dead) { c.dead = 0; const k = fl.findIndex((f) => f.o === c.g); if (k >= 0) fl.splice(k, 1); if (c.home) { c.g.position.copy(c.home[0]); c.g.rotation.copy(c.home[1]); c.g.visible = true; } } } Object.assign(S, { fin: false, finT: 0, wipes: 0, introT: 0, s: CA + 12, x: 0, vx: 0, v: 0, time: 0, hits: 0, steer: 0, bumpY: 0, bumpV: 0, roll: 0, shake: 0, scrape: false, nextDrain: 0, ax: 0, energy: 1, recover: 0, pushing: false, hp: 100, cp: 0, drift: false, jy: 0, jv: 0, airT: 0, airX: 0, landT: 0, camJ: 0, jBig: 0, cleanJ: 0, crashT: 0, crashRoll: 0, spin: 0, penalty: 0, ctlT: 0, vxL: 0, noseC: null, touchC: null, touchN: null, wallS: 0, wallN: 0, wallT: -9, stT: -9 });
   const p = at(CA + 12); S.yaw = Math.atan2(-p.tx, -p.tz); S.pitch = 0;
 }
 function start() {
@@ -1515,7 +1515,7 @@ async function loadProps() {
     g.scale.setScalar(4.2 / g.userData.size.z);
   });
   // bins as small obstacles
-  if (propSrc.bin) { let q = 70; while (q < LEN - 40) { const z = zoneAt(q); if (!z && !inMk(q)) { const side = rnd() < 0.5 ? -1 : 1, p = at(q, {}), g = inst('bin'); place(g, p, (W - 0.4) * side, rnd() * 6.28); cars.push({ s: q, side, w: 0.85, half: 0.6, g, bin: 1 }); } q += R(90, 160); } }
+  if (propSrc.bin) { let q = 70; while (q < LEN - 40) { const z = zoneAt(q); if (!z && !inMk(q)) { const side = rnd() < 0.5 ? -1 : 1, p = at(q, {}), g = inst('bin'); place(g, p, (W - 0.4) * side, rnd() * 6.28); cars.push({ s: q, side, w: 0.85, half: 0.6, g, bin: 1, home: [g.position.clone(), g.rotation.clone()] }); } q += R(90, 160); } }
   // palms + bananas in gardens and on open-view sides
   const green = [];
   for (const z of zones) for (let q = z.a + 3; q < z.b && !z.pier; q += R(7, 12)) {

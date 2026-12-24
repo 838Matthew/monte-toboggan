@@ -2225,7 +2225,7 @@ window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }
 {
   const hemi = scene.children.find((o) => o.isHemisphereLight), TODS = {
     day: { sky: [1, 1, 1], fog: HAZE, fn: 60, ff: 1100, hc: 0xeef0ee, hi: 0.8, sc: 0xffe8c8, si: 1.32, ex: 1.05, b: [1, 1, 1], e: 1 },
-    gold: { sky: [1.0, 0.74, 0.6], fog: 0xe2b596, fn: 80, ff: 1100, hc: 0xf4dcc6, gc: 0xb08458, hi: 0.9, sc: 0xffc694, si: 2.15, ex: 1.04, b: [1.0, 0.9, 0.78], e: 1, low: 1 },
+    gold: { sky: [1.0, 0.74, 0.6], fog: 0xe2b596, fn: 80, ff: 1100, hc: 0xc2cde8, gc: 0xb08458, hi: 0.8, sc: 0xffbc80, si: 2.45, /* v60: shade is lit by the cool sky and sunlight is warmer and stronger, so sunlit walls glow against blue-grey shadow (before, shade was lit warm cream and everything sat at one flat brightness) */ ex: 1.04, b: [1.0, 0.9, 0.78], e: 1, low: 1 },
     night: { sky: [0.1, 0.13, 0.27], fog: 0x0c1430, fn: 35, ff: 520, hc: 0x8fa8ff, hi: 0.52, sc: 0xa9bcff, si: 0.62, ex: 1.0, b: [0.52, 0.56, 0.76], e: 0.5 } };
   let cur = 'day';
   const NL = Math.floor(LEN / 22) * 2, lp = new Float32Array(NL * 3), q = {};
@@ -2251,7 +2251,7 @@ window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }
     scene.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { if (skip.has(m) || m.blending === THREE.AdditiveBlending) continue;
       if (m.isMeshBasicMaterial || m.isSpriteMaterial) { if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.setRGB(m.userData.c0.r * T.b[0], m.userData.c0.g * T.b[1], m.userData.c0.b * T.b[2]); }
       else if (m.emissive && (m.emissiveMap || m.emissive.r + m.emissive.g + m.emissive.b > 0.05 || m.userData.e0)) { if (!m.userData.e0) m.userData.e0 = m.emissive.clone(); m.emissive.setRGB(m.userData.e0.r * T.e * T.b[0], m.userData.e0.g * T.e * T.b[1], m.userData.e0.b * T.e * T.b[2]); } } });
-    if (window.__hfNight) window.__hfNight(k === 'night'); lamps.visible = bulbs.visible = k === 'night'; if (window.__arches) window.__arches.visible = k === 'night'; if (k !== 'night') fw.visible = false; }
+    if (window.__hfNight) window.__hfNight(k === 'night'); lamps.visible = k === 'night' || k === 'gold'; lamps.material.opacity = k === 'night' ? 0.9 : 0.42; /* v60: the street lamps are already lit at golden hour, a soft warm glow in the cool shade */ bulbs.visible = k === 'night'; if (window.__arches) window.__arches.visible = k === 'night'; if (k !== 'night') fw.visible = false; }
   window.__tod = (k) => apply(k || cur); window.__todOf = (i) => { const m = CRS[i][4]; return /tod=night/.test(location.hash) ? 'night' : m.k === 'F' ? 'night' : 'gold'; };
   window.__todStep = (dt) => { if (cur !== 'night' || S.home) { if (fw.visible) fw.visible = false; return; } fT -= dt;
     if (fT <= 0) { const p = at(S.s + (S.fin ? 14 + Math.random() * 22 : 70 + Math.random() * 90), q), lat = (Math.random() - 0.5) * (S.fin ? 16 : 70); burst(p.x + p.tz * lat, p.y + (S.fin ? 9 + Math.random() * 8 : 24 + Math.random() * 18), p.z - p.tx * lat, S.fin ? 7 : 13); fT = S.fin ? 0.32 + Math.random() * 0.3 : 1.6 + Math.random() * 1.8; }

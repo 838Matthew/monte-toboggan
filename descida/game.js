@@ -2065,6 +2065,7 @@ window.__FX = FX;
 function frame(now) {
   requestAnimationFrame(frame);
   if (window.__paused) { last = now; return; }
+  if (window.__cap) { now = last = (window.__capT = (window.__capT || now) + window.__cap * 1000); last -= window.__cap * 1000; } /* test hook: fixed time step, one frame per release, for filming */
   const dtR = Math.min(0.05, (now - last) / 1000); last = now; dtS += (dtR - dtS) * (Math.abs(dtR - dtS) > 0.03 ? 1 : 0.22); let dt = dtS; if (S.fin && S.finT < 0.5) dt *= 0.35;
   // v37 adaptive resolution: keep the frame rate steady on phones by trading a little sharpness
   arT += dtR; arN++; if (arT > 2.5) { const ms = arT / arN * 1000; arT = 0; arN = 0; const pr = renderer.getPixelRatio(), mx = Math.min(window.devicePixelRatio || 1, 2);
@@ -2074,7 +2075,7 @@ function frame(now) {
   else if (S.state === 'intro') introStep(dt);
   else if (S.fin) { S.finT += dt; S.v = Math.max(0, S.v - 3 * dt); S.s = Math.min(S.s + S.v * dt, N - 3); }
   updateSparks(dt); updateSplinters(dt); updateCamera(dt); musicTick(S.state === 'run' ? S.v : 4);
-  if (S.state === 'run' && (S.pushing || S.recover > 0.2 || S.v < 6)) { footT -= dt; if (footT <= 0) { footstep(); footT = clamp(0.5 - S.v * 0.02, 0.22, 0.5); } } updateCabins(now / 1000); for (const m of TSEG) m.visible = Math.abs(m.userData.s - S.s) < 170; AIR.tick(now / 1000); GT.value = window.__gTo != null ? window.__gTo : now / 1000;
+  if (S.state === 'run' && (S.pushing || S.recover > 0.2 || S.v < 6)) { footT -= dt; if (footT <= 0) { footstep(); footT = clamp(0.5 - S.v * 0.02, 0.22, 0.5); } } updateCabins(now / 1000); for (const m of TSEG) m.visible = Math.abs(m.userData.s - S.s) < 170; GT.value = window.__gTo != null ? window.__gTo : now / 1000; AIR.tick(GT.value);
   updateMovers(dt); updateCsh(); updatePick(dt); updateCrit(dt); updateFlyers(dt); if (window.__mkTick) window.__mkTick(dt); if (window.__fwTick) window.__fwTick(dt); if (window.__pfxTick) window.__pfxTick(dt); if (window.__crowdTick) window.__crowdTick(dt); window.__uiTick();
   audioUpdate(S.state === 'run' || S.state === 'crash' ? S.v : 0, S.scrape, S.brake);
   { const tt = fmt(S.time), kk = Math.round(S.v * 3.6); if (hud.time.__t !== tt) { hud.time.__t = tt; hud.time.textContent = tt; } if (hud.kmh.__t !== kk) { hud.kmh.__t = kk; hud.kmh.textContent = kk; } }
@@ -2089,7 +2090,7 @@ function frame(now) {
   if (S.fin) confettiStep(dt); if (window.__coinFx) window.__coinFx(dt); if (window.__starFx) window.__starFx(dt);
   if (window.__todStep) window.__todStep(dt); if (window.__setStep) window.__setStep();
   if (window.__flyT) window.__flyT(dtR);
-  drawFrame();
+  drawFrame(); if (window.__cap) window.__paused = true;
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { window.__fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
 }
 requestAnimationFrame(frame);

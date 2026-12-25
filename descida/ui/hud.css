@@ -97,7 +97,7 @@ html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,htm
 #coach.ok .g i{animation:none;transform:none;background:#4fc37a;border-color:#2e8b52}#coach.ok .g i:after{content:'';position:absolute;left:7.5px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}#coach.ok .g b{opacity:0}
 
 /* while the wipeout card is up, the dials step aside */
-body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
+body.wiped #rgoal,body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 #ovBody q{display:block;margin:0 0 12px;quotes:none;font:italic 700 21px/1.3 Playfair,Georgia,serif;color:#ffe9b8}
 
 /* the song name: low and out of the way of the messages */

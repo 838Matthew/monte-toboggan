@@ -134,4 +134,4 @@
 /* the flowers stand clear of the buttons: smaller in the bottom left corner on a phone, bottom right when the menu is on the left */
 #sc .ly.fl{left:calc(var(--w)*-.09);transform-origin:0 94%;scale:.8}
 @media (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1) and (min-width:600px){#sc .ly.fl{transform-origin:0 78%;left:calc(var(--w)*-.04)}}
-@media (min-aspect-ratio:1/1) and (min-height:600px){#sc .ly.fl{left:calc(var(--w)*.13);transform-origin:50% 72%;scale:-.8 .8}}
+@media (min-aspect-ratio:1/1) and (min-height:600px){#sc .ly.fl{left:calc(var(--w)*.13);translate:calc(var(--w)*.1) 0;transform-origin:50% 72%;scale:-.8 .8}}

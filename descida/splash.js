@@ -40,7 +40,7 @@ window.SPLASH = (THREE) => {
         float fr = pow(1.0 - max(0.0, dot(N, V)), 3.0), dif = 0.5 + 0.5 * dot(N, uSunD), sp = pow(max(0.0, dot(reflect(-uSunD, N), V)), 40.0), thr = pow(max(0.0, dot(-V, uSunD)), 3.0);   /* glints, and the light coming through it */
         float air = clamp((fine - 0.5) * 1.3 + (thr1 - 0.42) * 1.2 + rim * 0.5 + thin * 0.7 + vUp * 0.45 + 0.12, 0.0, 1.0);   /* air beaten into the water: clear and dark low down, white and broken near the lip */
         vec3 c = mix(uDeep * (0.7 + 0.6 * mid) + uFoam * fr * 0.35, uFoam * (0.40 + 0.75 * dif) * (0.72 + 0.5 * fine), air) + uSun * (sp * 1.6 + thr * 0.3 * (1.0 - air));
-        float al = max(body * mix(0.42, 0.92, air), spray * 0.85) * smoothstep(-0.02, 0.14, vY) * (1.0 - smoothstep(0.85, 1.35, vAge)) * smoothstep(0.0, 0.05, vAge) * (1.0 - 0.75 * smoothstep(0.86, 1.0, vUp));
+        float al = max(body * mix(0.42, 0.92, air), spray * 0.85) * smoothstep(-0.02, 0.14 + 1.3 * smoothstep(0.5, 1.15, vAge), vY) * (1.0 - smoothstep(0.8, 1.3, vAge)) * smoothstep(0.0, 0.05, vAge) * (1.0 - 0.75 * smoothstep(0.86, 1.0, vUp));
         if (al < 0.01) discard; gl_FragColor = vec4(c, al);
         #include <tonemapping_fragment>
         #include <encodings_fragment>

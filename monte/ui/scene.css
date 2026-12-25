@@ -1,0 +1,137 @@
+/* the painted street behind the loading screen and the home menu: separate layers with depth, moved only by transform and opacity so it stays smooth while the game loads */
+#sc{position:fixed;inset:0;z-index:7;overflow:hidden;background:#0b1230;pointer-events:none;contain:strict;--w:107vw;--bar:282px;transition:opacity .3s}
+#sc.up{z-index:98}
+#sc.off{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#sc.off *{animation-play-state:paused!important}
+#sc.gone{display:none}
+#sc .st{position:absolute;left:50%;width:var(--w);margin-left:calc(var(--w)*-.5);aspect-ratio:1500/3820;top:calc(min(12vh,100% - var(--bar) - env(safe-area-inset-bottom) - var(--w)*1.176) - var(--w)*var(--y0))}
+#sc .st:before{content:"";position:absolute;inset:0;background:var(--tiny) 0 0/100% 100% no-repeat,var(--skyc);transition:opacity .8s .2s}
+#sc.in .st:before{opacity:0}
+#sc .fl{z-index:2}
+#sc .ly,#sc .dr,#sc .rd,#sc .rk{position:absolute;inset:0;will-change:transform}
+#sc .ly{opacity:0;transition:opacity .7s;transform-origin:52% 46%}
+#sc.in .ly{opacity:1}
+#sc img{position:absolute;display:block;-webkit-user-drag:none}
+#sc img.full{left:0;top:0;width:100%;height:100%}
+#sc img[data-late]{opacity:0;transition:opacity .5s}
+#sc.ex img[data-late]{opacity:1}
+/* slow camera drift: the nearer the layer, the further it moves */
+#sc .dr{animation:scSw 13s ease-in-out infinite alternate}
+@keyframes scSw{from{transform:translate3d(calc(var(--a)*-1vw),calc(var(--a)*-.12vw),0)}to{transform:translate3d(calc(var(--a)*1vw),calc(var(--a)*.12vw),0)}}
+#sc .sky .dr{--a:.35}#sc .land .dr{--a:.55}#sc .street .dr{--a:1}#sc .side .dr{--a:1.2}#sc .dogs .dr{--a:1.05}#sc .tg .dr{--a:1.15}#sc .fl .dr{--a:1.8}
+#sc .fl img{transform-origin:20% 100%;animation:scFl 5.2s ease-in-out infinite alternate}
+@keyframes scFl{from{transform:rotate(-1.1deg)}to{transform:rotate(1.3deg) scale(1.012)}}
+/* lamps, windows, bulbs */
+#sc .gl{position:absolute;width:var(--s);aspect-ratio:1;margin:calc(var(--s)*-.5);border-radius:50%;background:radial-gradient(rgba(255,226,150,.85),rgba(255,190,90,.34) 32%,rgba(255,170,70,0) 70%);animation:scGl var(--t,3.4s) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes scGl{0%{opacity:.45;transform:scale(.92)}35%{opacity:.8}52%{opacity:.6}100%{opacity:1;transform:scale(1.06)}}
+/* light on the sea */
+#sc .gn{position:absolute;width:3.4%;height:.34%;border-radius:50%;background:radial-gradient(rgba(255,248,214,.95),rgba(255,236,180,0) 72%);animation:scGn 2.6s ease-in-out infinite;animation-delay:var(--d);opacity:0}
+@keyframes scGn{0%,100%{opacity:0;transform:scaleX(.4)}50%{opacity:.9;transform:scaleX(1.15)}}
+/* gulls */
+#sc .bd{position:absolute;left:104%;width:4.6%;aspect-ratio:170/113;animation:scBd var(--t) linear infinite;animation-delay:var(--d)}
+#sc .bd img{width:100%;height:100%;animation:scBb 4.3s ease-in-out infinite alternate}
+#sc .bd.rv{left:-8%;animation-name:scBe}#sc .bd.rv img{animation-name:scBc}
+@keyframes scBd{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--w)*-1.2),var(--r),0)}}
+@keyframes scBe{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--w)*1.2),var(--r),0)}}
+@keyframes scBb{0%{transform:translateY(-14%) rotate(-7deg)}38%{transform:translateY(6%) rotate(2deg) scaleY(.9)}52%{transform:translateY(-6%) rotate(1deg) scaleY(1.06)}100%{transform:translateY(34%) rotate(7deg)}}
+@keyframes scBc{0%{transform:translateY(-14%) scaleX(-1) rotate(-7deg)}100%{transform:translateY(34%) scaleX(-1) rotate(7deg)}}
+/* the bay: the cruise ship slips by, the fisherman bobs, the cable car goes up to Monte */
+#sc .shp,#sc .bot,#sc .cb,#sc .nb,#sc .dg,#sc .hd{position:absolute}
+#sc .shp{animation:scSh 110s linear infinite;animation-delay:-38s;opacity:.94}
+@keyframes scSh{0%{transform:translate3d(0,0,0);opacity:.94}92%{opacity:.94}100%{transform:translate3d(calc(var(--w)*.37),0,0);opacity:0}}
+#sc .bot img{animation:scBo 3.7s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes scBo{from{transform:translateY(-4%) rotate(-3.5deg)}to{transform:translateY(7%) rotate(3.5deg)}}
+#sc .wr{position:absolute;inset:0;width:100%;height:100%}
+#sc .wr path{fill:none;stroke:#2b2430;stroke-width:2.6;opacity:.75}
+#sc .cb.up{animation:scCu 46s linear infinite;animation-delay:var(--d)}#sc .cb.dn{animation:scCd 52s linear infinite;animation-delay:var(--d)}
+@keyframes scCu{from{transform:translate3d(calc(var(--w)*-.62),calc(var(--w)*.2585),0)}to{transform:none}}
+@keyframes scCd{from{transform:none}to{transform:translate3d(calc(var(--w)*-.62),calc(var(--w)*.2585),0)}}
+#sc .cb img{transform-origin:52% 11%;animation:scCs 3.3s ease-in-out infinite alternate}
+@keyframes scCs{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+/* the neighbours */
+#sc .nb .ar{animation:scWv 2.6s ease-in-out infinite}
+@keyframes scWv{0%,100%{transform:rotate(-5deg)}25%{transform:rotate(9deg)}50%{transform:rotate(-6deg)}75%{transform:rotate(8deg)}}
+#sc .gran{transform-origin:50% 92%;animation:scNb 2.6s ease-in-out infinite}
+@keyframes scNb{0%,100%{transform:rotate(-.8deg)}50%{transform:translateY(-1%) rotate(1.2deg)}}
+#sc .man{transform-origin:55% 88%;transform:translateY(16%) scale(.8);opacity:0;transition:none}
+#sc .man .ar{animation:scWm 5.6s ease-in-out 3.4s infinite}
+@keyframes scWm{0%,58%,100%{transform:rotate(0)}8%{transform:rotate(-9deg)}16%{transform:rotate(10deg)}24%{transform:rotate(-9deg)}32%{transform:rotate(10deg)}40%{transform:rotate(-8deg)}48%{transform:rotate(6deg)}}
+#sc.here .man{opacity:1;transform:none;transition:transform .5s cubic-bezier(.2,1.7,.4,1) 1.25s,opacity .12s 1.25s}
+#sc .shl{transform-origin:0 50%}#sc .shr{transform-origin:100% 50%}
+#sc.here .shl{animation:scSl .62s cubic-bezier(.3,.1,.35,1.25) .95s both}#sc.here .shr{animation:scSr .62s cubic-bezier(.3,.1,.35,1.25) 1.02s both}
+@keyframes scSl{from{transform:perspective(60vw) rotateY(0)}to{transform:perspective(60vw) rotateY(-148deg)}}
+@keyframes scSr{from{transform:perspective(60vw) rotateY(0)}to{transform:perspective(60vw) rotateY(148deg)}}
+/* the terrier races past behind the toboggan, and comes back */
+#sc .dg{opacity:0}
+#sc .dg>div{position:absolute;inset:0;overflow:hidden}#sc .dg img{left:0;top:0;width:400%;height:100%}
+#sc .dg i{position:absolute;left:14%;right:18%;bottom:-4%;height:17%;border-radius:50%;background:radial-gradient(rgba(30,16,18,.5),rgba(30,16,18,0) 70%)}
+#sc.here.ex .dg img{animation:scDf .4s steps(4) infinite}
+@keyframes scDf{from{transform:none}to{transform:translateX(-100%)}}
+#sc.here.ex .dg.a{animation:scDa 19s linear 2.4s infinite}#sc.here.ex .dg.b{animation:scDb 19s linear 10.5s infinite}
+@keyframes scDa{0%{opacity:1;transform:translate3d(0,0,0)}12.5%{opacity:1;transform:translate3d(calc(var(--w)*-1.16),calc(var(--w)*-.075),0) scale(.9)}12.6%,100%{opacity:0;transform:translate3d(calc(var(--w)*-1.16),0,0)}}
+@keyframes scDb{0%{opacity:1;transform:translate3d(calc(var(--w)*-1.16),calc(var(--w)*-.075),0) scale(-.9,.9)}13%{opacity:1;transform:translate3d(0,0,0) scale(-1,1)}13.1%,100%{opacity:0;transform:translate3d(0,0,0) scale(-1,1)}}
+/* petals */
+#sc .pt{position:absolute;width:1.9%;aspect-ratio:1/.72;border-radius:80% 10% 75% 25%;background:linear-gradient(130deg,#f58ac0,#c93a86);animation:scPt var(--t) linear infinite;animation-delay:var(--d);opacity:0}
+@keyframes scPt{0%{transform:translate3d(0,0,0) rotate3d(1,.4,.2,0deg);opacity:0}7%{opacity:.95}88%{opacity:.95}100%{transform:translate3d(var(--x),calc(var(--w)*1.35),0) rotate3d(1,.4,.6,1080deg);opacity:0}}
+/* fireworks at night */
+#sc .fw{position:absolute;width:var(--s);aspect-ratio:1;margin:calc(var(--s)*-.5);background:url(sc/fw.webp) center/contain no-repeat;opacity:0;animation:scFw var(--t) ease-out infinite;animation-delay:var(--d)}
+@keyframes scFw{0%{opacity:0;transform:scale(.06)}3%{opacity:1}14%{opacity:1;transform:scale(1)}26%,100%{opacity:0;transform:scale(1.1) translateY(4%)}}
+/* the toboggan */
+#sc .rd{opacity:0}
+#sc .rd.on{opacity:1}
+#sc .rk{animation:scRk 1.9s ease-in-out infinite}
+@keyframes scRk{0%,100%{transform:translate3d(0,0,0) rotate(-.28deg)}50%{transform:translate3d(0,-.22%,0) rotate(.3deg)}}
+#sc.run .rk{animation:scRr .95s ease-in-out infinite}
+@keyframes scRr{0%{transform:translate3d(0,0,0) rotate(-.35deg)}22%{transform:translate3d(.06%,-.42%,0) rotate(.2deg)}50%{transform:translate3d(0,.05%,0) rotate(.4deg)}74%{transform:translate3d(-.06%,-.3%,0) rotate(-.1deg)}100%{transform:translate3d(0,0,0) rotate(-.35deg)}}
+/* everyone on it is alive: they laugh, look about and blink */
+#sc .hd{will-change:transform}
+#sc .hwo{animation:scHa 2.3s ease-in-out infinite}#sc .hma{animation:scHb 2.9s ease-in-out -.8s infinite}#sc .hc1{animation:scHc 4.7s ease-in-out infinite}#sc .hc2{animation:scHd 5.3s ease-in-out -2s infinite}
+@keyframes scHa{0%,100%{transform:rotate(-2.6deg)}18%{transform:rotate(1.4deg) translateY(-1.6%)}30%{transform:rotate(-.6deg)}44%{transform:rotate(3.4deg) translateY(-2%)}70%{transform:rotate(.6deg) translateY(.6%)}}
+@keyframes scHb{0%,100%{transform:rotate(3.2deg)}20%{transform:rotate(-1.4deg) translateY(-1.8%)}34%{transform:rotate(1.2deg)}52%{transform:rotate(-3deg) translateY(-1.4%)}74%{transform:rotate(-.4deg) translateY(.5%)}}
+@keyframes scHc{0%,100%{transform:rotate(-2deg)}30%{transform:rotate(3.6deg) translateY(-.8%)}55%{transform:rotate(3deg)}75%{transform:rotate(-2.8deg)}}
+@keyframes scHd{0%,100%{transform:rotate(2.6deg)}24%{transform:rotate(-3.4deg)}50%{transform:rotate(-2.4deg) translateY(-.8%)}72%{transform:rotate(3deg)}}
+#sc.run .hd{animation-duration:1.5s}
+#sc .ey{opacity:0;animation:scEy 4.1s steps(1) infinite}#sc .hc2 .ey{animation-duration:5.2s;animation-delay:-1.7s}
+@keyframes scEy{0%,52%{opacity:0}53%{opacity:1}56%{opacity:0}94%{opacity:1}97%,100%{opacity:0}}
+#sc .arm{animation:scAr 3.4s ease-in-out infinite}
+@keyframes scAr{0%,46%,100%{transform:rotate(0)}6%{transform:rotate(9deg)}14%{transform:rotate(-7deg)}22%{transform:rotate(9deg)}30%{transform:rotate(-7deg)}38%{transform:rotate(6deg)}}
+/* the men ride down standing on the runners, dig a heel in to brake, then stand easy: nobody runs on the spot */
+#sc .l1,#sc .l2,#sc .l4{opacity:0;transition:opacity .16s}
+#sc.run .l1{opacity:1}#sc.run.brk .l1{opacity:0}#sc.run.brk .l2{opacity:1}#sc.here .l4,#sc:not(.run) .l4{opacity:1}
+#sc .ds{position:absolute;left:52%;top:77%;width:15%;aspect-ratio:1.7;border-radius:50%;background:radial-gradient(rgba(255,240,214,.55),rgba(255,232,200,0) 68%);opacity:0}
+#sc.run .ds{animation:scDs .7s ease-out infinite;animation-delay:var(--d)}
+@keyframes scDs{0%{opacity:0;transform:scale(.3)}25%{opacity:.75}100%{opacity:0;transform:translate3d(var(--x),-28%,0) scale(1.7)}}
+/* shade for the buttons, and the name of the game */
+#sc .vg{position:absolute;inset:0;background:linear-gradient(rgba(11,18,48,.34) 0,rgba(11,18,48,0) 21%),linear-gradient(rgba(16,12,34,0) calc(100% - 300px),rgba(16,12,34,.4) calc(100% - 150px),rgba(12,10,30,.86))}
+#sc .lg{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 74px);width:min(76vw,32vh,440px);aspect-ratio:900/474;margin-left:calc(min(76vw,32vh,440px)*-.5);transition:transform .5s cubic-bezier(.5,0,.75,0),opacity .35s}
+#sc .lg img{inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(20,8,4,.5));opacity:0}
+#sc .lg.on img{opacity:1;animation:scLg 1s cubic-bezier(.2,1.25,.35,1) both}
+#sc .lg .gm{position:absolute;inset:0;overflow:hidden;opacity:0;-webkit-mask:url(l46_logo.webp) center/contain no-repeat;mask:url(l46_logo.webp) center/contain no-repeat}
+#sc .lg.on .gm{opacity:1}
+#sc .lg .gm:after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:24%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,250,226,.5) 50%,rgba(255,255,255,0));transform:translateX(-140%) skewX(-16deg);animation:scGm 7.5s ease-in-out 1.6s infinite}
+@keyframes scGm{0%{transform:translateX(-140%) skewX(-16deg)}16%,100%{transform:translateX(600%) skewX(-16deg)}}
+@keyframes scLg{0%{opacity:0;transform:translateY(-46%) scale(1.12)}45%{opacity:1}100%{opacity:1;transform:none}}
+#sc.lv .lg{transform:translateY(-130%);opacity:0}
+/* the buttons come up as the toboggan arrives */
+#sc.up~#hm{display:none}
+#hm[data-sec=home] #hmPlay{animation-delay:.95s,2.4s}
+#hmNav button:nth-child(1){animation-delay:1.15s}#hmNav button:nth-child(2){animation-delay:1.24s}#hmNav button:nth-child(3){animation-delay:1.33s}
+#hmTop{animation-delay:1.2s}
+/* leaving: the camera runs down the street after the toboggan */
+#sc .ly{transition:opacity .7s,transform .62s cubic-bezier(.55,0,.85,.4)}
+#sc.lv .sky{transform:scale(1.03)}#sc.lv .land{transform:scale(1.07)}#sc.lv .street{transform:scale(1.22)}#sc.lv .side{transform:scale(1.5)}#sc.lv .fl{transform:scale(2.1) translate(-12%,10%)}
+#sc.cut *{transition:none!important}
+@media (max-aspect-ratio:3/5) and (max-height:780px){#sc{--bar:264px}#sc .lg{top:calc(env(safe-area-inset-top) + 58px);width:min(58vw,22vh,300px);margin-left:calc(min(58vw,22vh,300px)*-.5)}}
+@media (max-aspect-ratio:3/5) and (max-height:700px){#sc{--w:104vw}}
+@media (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1) and (min-width:600px){#sc{--w:106vw}#sc .st{top:calc(-14vw - var(--w)*var(--y0))}#sc .lg{top:calc(env(safe-area-inset-top) + 44px)}
+#sc .vg{background:linear-gradient(rgba(11,18,48,.34) 0,rgba(11,18,48,0) 21%),linear-gradient(rgba(16,12,34,0) calc(100% - 420px),rgba(12,10,30,.8))}}
+@media (min-aspect-ratio:1/1) and (min-height:600px){#sc{--w:max(72vw,80vh);background:radial-gradient(120% 130% at 78% 45%,#1b2550 0,#0f1738 45%,#090e24 100%)}
+#sc .st{left:auto;right:-1.5vw;margin:0;top:calc((100vh - var(--w)*1.368)*.74 - var(--w)*var(--y0))}
+#sc .vg{background:linear-gradient(90deg,#0c1331 0,#0c1331 29vw,rgba(12,19,49,.72) 40vw,rgba(12,19,49,0) 58vw),linear-gradient(rgba(9,14,36,.4) 0,rgba(9,14,36,0) 18vh),linear-gradient(rgba(9,14,36,0) 82vh,rgba(9,14,36,.5) 100vh)}
+#sc .lg{left:4vw;top:15vh;width:min(34vw,62vh);margin:0}}
+@media (prefers-reduced-motion:reduce){#sc .dr,#sc .rk,#sc .fl img,#sc .bd,#sc .pt,#sc .hd,#sc .dg,#sc .cb,#sc .nb *{animation:none!important}}
+
+/* the flowers stand clear of the buttons: smaller in the bottom left corner on a phone, bottom right when the menu is on the left */
+#sc .ly.fl{left:calc(var(--w)*-.09);transform-origin:0 94%;scale:.8}
+@media (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1) and (min-width:600px){#sc .ly.fl{transform-origin:0 78%;left:calc(var(--w)*-.04)}}
+@media (min-aspect-ratio:1/1) and (min-height:600px){#sc .ly.fl{left:calc(var(--w)*.13);translate:calc(var(--w)*.1) 0;transform-origin:50% 72%;scale:-.8 .8}}

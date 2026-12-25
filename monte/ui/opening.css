@@ -1,0 +1,49 @@
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* loading bar (inside #load) */
+#load.v36{justify-content:flex-end;padding-bottom:calc(9vh + env(safe-area-inset-bottom))}
+#load.v36 .br{position:relative;width:min(80vw,340px);aspect-ratio:1185/245;height:auto;border-radius:0;overflow:visible;background:none;box-shadow:none;animation:upIn .6s ease-out .25s both}
+#load.v36 .br:after{content:'';position:absolute;inset:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45));pointer-events:none}
+#load.v36 #ldb{position:absolute;left:6.5%;top:31%;height:38%;max-width:87%;border-radius:4px;background:#e8b04a left center/auto 100% repeat-x;box-shadow:0 0 12px rgba(255,200,90,.7)}
+#load.v36 .br .bg0{position:absolute;left:6.5%;right:6.3%;top:31%;height:38%;background:rgba(40,22,6,.75);border-radius:4px}
+#load.v36 .tip{position:relative;z-index:1;margin-bottom:20px;max-width:78vw;font:italic 600 19px/1.3 Playfair,Georgia,serif;color:#fff3d8;text-align:center;text-shadow:0 1px 2px rgba(20,8,4,.95),0 0 14px rgba(20,8,4,.85),0 0 26px rgba(20,8,4,.6);animation:upIn .6s ease-out .45s both;transition:opacity .35s}
+/* painted menu buttons (v36) */
+@keyframes shine{0%,70%{left:-80px}100%{left:110%}}
+#hmNav span{color:#fff2d6!important;text-shadow:0 1px 0 #4a2a0c,0 2px 4px rgba(0,0,0,.6)}
+
+/* district cards on the route map (v36) */
+#lvD{gap:10px!important;padding:4px 16px 12px!important}
+#lvD button{width:86px;height:122px;padding:0 0 7px!important;border:2px solid rgba(255,255,255,.25)!important;border-radius:14px!important;background:center/cover no-repeat!important;color:#fff!important;font:800 12px Nunito,system-ui!important;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;overflow:hidden;text-shadow:0 1px 3px #000;box-shadow:0 6px 12px rgba(0,0,0,.45)}
+#lvD button:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 40%,rgba(10,14,24,.85));z-index:-1}
+#lvD button{isolation:isolate}
+#lvD button small{position:relative;margin:2px 0 0!important;color:#ffd35a;opacity:1!important}
+#lvD button.on{border-color:#ffd35a!important;transform:translateY(-3px) scale(1.05)!important;box-shadow:0 0 0 2px #ffd35a55,0 10px 18px rgba(0,0,0,.5)}
+#lvD button.lock{opacity:1!important;filter:grayscale(.85) brightness(.7)}
+#lvD button.lock:after{content:'🔒';position:absolute;top:8px;right:8px;font-size:16px}
+#lvD button[data-d="0"]{background-image:url(cd_0.webp)!important}#lvD button[data-d="1"]{background-image:url(cd_1.webp)!important}#lvD button[data-d="2"]{background-image:url(cd_2.webp)!important}
+#lvD button[data-d="3"]{background-image:url(cd_3.webp)!important}#lvD button[data-d="4"]{background-image:url(cd_4.webp)!important}#lvD button[data-d="5"]{background-image:url(cd_5.webp)!important}
+
+/* v37: Rover parked above the level card; lighter bottom shade */
+#hmRover{position:absolute;left:auto;right:2%;top:-92px;width:min(29vw,124px);aspect-ratio:640/300;background:url(op_rover.webp) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(20,10,0,.5));animation:rvIn .9s cubic-bezier(.2,1.3,.4,1) .2s both;pointer-events:auto;cursor:pointer;transform-origin:50% 100%}
+#hmRover.hk{animation:rvHk .5s ease-out}
+@keyframes rvIn{from{transform:translateX(70vw)}70%{transform:translateX(-6px)}to{transform:none}}
+@keyframes rvHk{0%,100%{transform:none}25%{transform:translateY(-3px) scaleY(1.04)}55%{transform:translateY(1px) scaleY(.97)}}
+
+#hmMain{bottom:calc(18px + env(safe-area-inset-bottom))!important}
+
+#load.v36 .pc{position:relative;z-index:1;margin-top:10px;font:800 13px Nunito,system-ui;letter-spacing:.12em;text-transform:uppercase;font-variant-numeric:tabular-nums;color:#ffe9bf;text-shadow:0 1px 2px rgba(20,8,4,.95),0 0 12px rgba(20,8,4,.8);animation:upIn .6s ease-out .45s both}
+
+/* v40: Rover parked on the right above the card, clear of the level card, with a ground shadow */
+#hmRover::after{content:'';position:absolute;left:8%;right:6%;bottom:-3px;height:16%;border-radius:50%;background:radial-gradient(rgba(10,8,4,.55),rgba(10,8,4,0) 70%);z-index:-1}
+
+/* v41: Rover drives along the bottom under the buttons and pauses at Garage */
+#hmMain{bottom:calc(58px + env(safe-area-inset-bottom))!important}
+#hmRover{position:absolute!important;left:0!important;right:auto!important;top:auto!important;bottom:calc(5px + env(safe-area-inset-bottom))!important;width:min(25vw,100px)!important;background:none!important;filter:none!important;animation:none!important;z-index:4;transition:opacity .3s}
+#hmRover .bd{position:absolute;inset:0;background:url(op_rover.webp) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(20,10,0,.5));transform-origin:50% 100%;animation:rvIdle 1.1s ease-in-out infinite alternate}
+#hmRover.drv .bd{animation:rvDrv .16s linear infinite alternate}
+#hmRover.hk .bd{animation:rvHk .5s ease-out}
+@keyframes rvIdle{from{transform:translateY(0)}to{transform:translateY(-.8px) rotate(-.3deg)}}
+@keyframes rvDrv{from{transform:translateY(0) rotate(0)}to{transform:translateY(-1.4px) rotate(.4deg)}}
+#hm:not([data-sec=home]) #hmRover{opacity:0;pointer-events:none}
+/* v41: toboggan arrives, settles low-centre above the level card, and rocks gently */
+

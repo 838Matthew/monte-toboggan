@@ -21,7 +21,9 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 .ph .bk{font-size:0!important;padding:0!important;position:relative}
 .ph .bk:before{content:"";position:absolute;left:54%;top:50%;width:10px;height:10px;border-left:3px solid #fff4dc;border-bottom:3px solid #fff4dc;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
 .lvB b,#lvC h3,.ph h2,#resC h2,#resN b{font-variant-numeric:lining-nums}
-#shWho button.on small{color:#80590f!important}
+#shWho small{opacity:1!important;color:#dcc18b!important}
+#shWho button.on small{color:#74500c!important}
+#shWho button.lock{opacity:.82!important}
 /* results: the card rises over the live street, with the riders in view above it */
 #resP{background:radial-gradient(ellipse at 50% 50%,rgba(13,21,36,.3),rgba(13,21,36,.72))}
 #resC{padding-top:10px!important}

@@ -35,7 +35,7 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 #lvC h3,.ph h2,#resC h2,#resN b,.lvB b{font-variant-numeric:lining-nums!important}
 /* the souvenir photo: a flash on the way past, a print tucked behind the corner of the results card, and a full view to keep */
 #sflash{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#fff,rgba(255,250,235,.72) 55%,rgba(255,244,214,.5))}
-#sflash.go{animation:sfl .42s ease-out}@keyframes sfl{0%{opacity:0}12%{opacity:.9}100%{opacity:0}}
+#sflash.go{animation:sfl .34s ease-out}@keyframes sfl{0%{opacity:0}14%{opacity:var(--fl,.5)}100%{opacity:0}}
 #resC #resF{position:absolute;left:-10px;top:-112px;width:92px;padding:0;border:0;background:none;z-index:4;opacity:0;pointer-events:none;transform:translateY(-34px) rotate(4deg) scale(1.12)}
 #resC #resF img{display:block;width:100%;border-radius:2px;box-shadow:0 1px 1px rgba(20,16,30,.35),0 10px 22px rgba(20,16,30,.45)}
 #resC #resF.go{opacity:1;pointer-events:auto;transform:rotate(-8deg);transition:transform .6s cubic-bezier(.2,1.35,.4,1),opacity .25s}
@@ -82,3 +82,12 @@ html body #hm #shRow .sw{width:76px;height:76px}
 html body #hm #shHint{bottom:26px}
 html body #resP{justify-content:flex-end;box-sizing:border-box;padding-right:9vw;background:linear-gradient(90deg,rgba(13,21,36,0) 34%,rgba(13,21,36,.55) 66%,rgba(13,21,36,.8))}
 }
+
+/* the title card between screens */
+#curt{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(110% 70% at 50% 42%,#22375c 0%,#0e1728 62%,#080d18 100%);opacity:0;pointer-events:none;transition:opacity .32s ease;padding-bottom:6vh;box-sizing:border-box}
+#curt.on{opacity:1;pointer-events:auto;transition-duration:.2s}
+#curt i{font:800 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:#e9c77a}
+#curt b{margin:12px 24px 16px;font:italic 700 clamp(34px,10vw,54px)/1.08 Playfair,Georgia,serif;color:#fff6e2;text-align:center;text-wrap:balance;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+#curt u{width:min(46vw,210px);height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(246,196,83,0),#f6c453 22%,#f6c453 78%,rgba(246,196,83,0))}
+#curt.on i,#curt.on b{animation:cuT .5s cubic-bezier(.2,.9,.25,1) .06s both}#curt.on b{animation-delay:.12s}#curt.on u{animation:cuL .7s cubic-bezier(.3,.8,.3,1) .16s both}
+@keyframes cuT{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes cuL{from{transform:scaleX(0)}to{transform:none}}

@@ -55,7 +55,7 @@ body.home #mini{display:none}
 #hud>div:last-child{bottom:calc(66px + env(safe-area-inset-bottom))}
 
 /* v59 layout pass */
-#lvG .ez::after{content:'';left:auto;right:-3px;top:-3px;transform:none;width:8px;height:8px;padding:0;border-radius:50%;border:2px solid #0f1828;background:#e0457b;box-shadow:none}
+#lvG .ez::after{right:-2px;top:-2px}
 #lvD{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);scroll-snap-type:x proximity;scroll-padding:0 26px}
 #lvD button{scroll-snap-align:center}
 body.home #np{top:calc(58px + env(safe-area-inset-top))!important}

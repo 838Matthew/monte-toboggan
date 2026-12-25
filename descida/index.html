@@ -19,7 +19,7 @@
 <meta name="description" content="Ride a wicker toboggan from the church at Monte down to the sea at Funchal. 100 levels through the streets of Madeira.">
 <meta property="og:type" content="website"><meta property="og:title" content="Monte Toboggan Run"><meta property="og:description" content="Ride a wicker toboggan from the church at Monte down to the sea at Funchal. 100 levels through the streets of Madeira."><meta property="og:url" content="https://838matthew.github.io/monte-toboggan/monte/"><meta property="og:image" content="https://838matthew.github.io/monte-toboggan/monte/icons/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
-  html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#fff}
+  html,body{margin:0;height:100%;background:#0c1424;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#fff}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block}
   .pad{position:fixed;top:0;bottom:0;width:50%;touch-action:none;-webkit-tap-highlight-color:transparent}
   #padL{left:0}#padR{right:0}
@@ -87,10 +87,10 @@
   .sw{position:relative;flex:none;width:62px;height:62px;border-radius:50%;border:3px solid rgba(255,255,255,.22);background:transparent;padding:4px;transition:transform .22s var(--e),border-color .2s}
   .sw u{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 -7px 12px rgba(0,0,0,.32),inset 0 6px 9px rgba(255,255,255,.38)}
   .sw.on{transform:scale(1.2) translateY(-3px);border-color:#ffd35a;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 16px rgba(255,211,90,.45)}
-  .sw em{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:800 11px Nunito,system-ui;font-style:normal;padding:2px 7px;border-radius:9px;background:#0d1524;color:#ffd35a;border:1px solid rgba(255,213,90,.5);white-space:nowrap}.sw em.eq{background:#39c26a;color:#fff;border-color:#fff8}
+  .sw em{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:800 11px Nunito,system-ui;font-style:normal;padding:2px 7px;border-radius:9px;background:#0d1524;color:#ffd35a;border:1px solid rgba(255,213,90,.5);white-space:nowrap}.sw em.eq{background:#1f3357;color:#ffd86b;border-color:#e3b757}
   #shFoot{display:flex;align-items:center;gap:12px;padding:8px 20px 0}#shName{flex:1;display:flex;flex-direction:column;text-align:left}#shName b{font:700 20px Playfair,Georgia,serif;color:#f6e7c4}#shName span{font:500 12px Nunito,system-ui;opacity:.6}
   #shAct{min-width:156px;padding:15px 18px;border:0;border-radius:20px;font:800 16px Nunito,system-ui;color:#2a1a00;background:linear-gradient(180deg,#ffd77a,#ffb52e);box-shadow:0 5px 0 #a86508}
-  #shAct.wear{background:linear-gradient(180deg,#8ff0b0,#39c26a);box-shadow:0 5px 0 #1c7a3c;color:#062a12}#shAct.is{background:rgba(255,255,255,.12);box-shadow:none;color:#fff}#shAct.no{background:rgba(255,255,255,.14);box-shadow:none;color:#ffb9a8}
+  #shAct.wear{background:linear-gradient(180deg,#d9673c,#b0431f);box-shadow:0 0 0 2px #e3b757 inset,0 5px 0 #6d2611;color:#fff4dc;text-shadow:0 1px 2px rgba(60,16,4,.5)}#shAct.is{background:rgba(255,255,255,.12);box-shadow:none;color:#fff}#shAct.no{background:rgba(255,255,255,.14);box-shadow:none;color:#ffb9a8}
   #shAct.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
   .cfly{position:absolute;top:8%;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc23a 55%,#b9770a);z-index:9;pointer-events:none;animation:cfl 1.1s cubic-bezier(.3,.1,.6,1) both}@keyframes cfl{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),70vh) scale(1.1) rotate(540deg);opacity:0}}
 
@@ -98,32 +98,42 @@
 </head>
 <body>
 <style>
+#trav{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:radial-gradient(120% 80% at 50% 36%,#22375c 0%,#0e1728 62%,#070b15 100%);opacity:0;transition:opacity .35s;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
+#trav.on{opacity:1}
+#trav .k{font:700 12px TvN,Nunito,system-ui,sans-serif;letter-spacing:.32em;color:#e9c77a;text-transform:uppercase;margin-bottom:8px}
+#trav .n{font:italic 700 clamp(30px,9vw,46px)/1.05 TvP,Playfair,Georgia,serif;color:#fff6e2;text-shadow:0 3px 14px rgba(0,0,0,.6);margin-bottom:20px;text-align:center}
+#trav .cd{height:min(48vh,440px);aspect-ratio:336/597;border-radius:14px;background:#1b2b49 center/cover no-repeat;border:5px solid #f6ecd2;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px #b78a3c;transform:rotate(-2.5deg);animation:travC 5s ease-in-out infinite alternate}
+@keyframes travC{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(1.5deg) translateY(-8px)}}
+#trav .rt{position:relative;width:min(70vw,300px);height:4px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:34px}
+#trav .rt i{position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,#d9962a,#f6c453);transform-origin:0 50%;transform:scaleX(.03)}
+#trav .rt em{position:absolute;inset:0;transform:translateX(3%)}
+#trav .rt i,#trav .rt em{transition:transform .9s linear}
+#trav .rt b{position:absolute;top:50%;left:0;width:38px;height:38px;margin:-27px 0 0 -19px;background:url(ui/ld_tob.webp) center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+#trav .rt:before,#trav .rt:after{content:'';position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:#f6c453;box-shadow:0 0 0 3px rgba(246,196,83,.25)}
+#trav .rt:before{left:-5px}#trav .rt:after{right:-5px}
+#trav .fr{display:flex;justify-content:space-between;width:min(70vw,300px);margin-top:12px;font:700 11px TvN,Nunito,system-ui,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.62);text-transform:uppercase}
+</style>
+<script>
+/* One loading figure for every bar. t is how far the work has really got, v is what is shown: it runs after t and keeps creeping a little past it, so it never stands still and never jumps */
+window.__ld={t:4,v:4,to:function(x){if(x>this.t)this.t=x}};
+(function(){ var iv=setInterval(function(){ var L=document.getElementById('load'), b=document.getElementById('ldb'), D=window.__ld; if(!L&&document.readyState!=='loading'){ clearInterval(iv); return; } if(L&&L.dataset.done) D.t=D.v=100; else D.v=Math.min(99,D.v+Math.max((D.t-D.v)*0.1,(Math.min(98,D.t+10)-D.v)*0.012)); if(b) b.style.width=D.v+'%'; },80); })();
+/* "Travelling to": shown while another part of Funchal is built. The next page carries on from the same picture, letters and place on the line, all handed over in sessionStorage, so nothing blinks in between */
+window.__trav=function(t){ if(document.getElementById('trav')) return null; var o=document.createElement('div'); o.id='trav'; o.innerHTML='<div class="k">Travelling to</div><div class="n"></div><div class="cd"></div><div class="rt"><i></i><em><b></b></em></div><div class="fr"><span></span><span></span></div>'; o.querySelector('.n').textContent=t.n; o.querySelector('.cd').style.backgroundImage='url('+(t.img||'ui/cd_'+t.d+'.webp')+')'; if(t.tob) o.querySelector('.rt b').style.backgroundImage='url('+t.tob+')';
+  var f=o.querySelectorAll('.fr span'); f[0].textContent=t.f||''; f[1].textContent=t.n; var a=o.querySelector('.rt i'), b=o.querySelector('.rt em'); o.go=function(p){ a.style.transform='scaleX('+p/100+')'; b.style.transform='translateX('+p+'%)'; }; document.body.appendChild(o); return o; };
+window.__travGo=function(t){ var o=window.__trav(t); if(!o) return; document.documentElement.style.background='#0c1424'; requestAnimationFrame(function(){requestAnimationFrame(function(){ o.classList.add('on'); o.go(9); })}); t.p=9;
+  var get=function(k,u){ return fetch(u).then(function(r){return r.blob()}).then(function(b){return new Promise(function(y){var f=new FileReader();f.onload=function(){t[k]=f.result;y()};f.onerror=y;f.readAsDataURL(b)})}).catch(function(){}) }, z=function(ms){return new Promise(function(y){setTimeout(y,ms)})};
+  Promise.all([z(700),Promise.race([z(1500),Promise.all([get('img','ui/cd_'+t.d+'.webp'),get('tob','ui/ld_tob.webp'),get('fp','ui/fonts/playfair-700i.woff2'),get('fn','ui/fonts/nunito.woff2')])])]).then(function(){ try{sessionStorage.setItem('mtTrav',JSON.stringify(t))}catch(_){ try{sessionStorage.setItem('mtTrav',JSON.stringify({n:t.n,d:t.d,f:t.f,p:t.p}))}catch(e){} } try{location.hash=''}catch(_){} location.reload(); }); };
+(function(){ var t=null; try{ t=JSON.parse(sessionStorage.getItem('mtTrav')||'null'); sessionStorage.removeItem('mtTrav'); }catch(_){} if(!t) return; var p0=t.p||4, st=document.createElement('style'), t0=Date.now(); document.documentElement.style.background='#0c1424';
+  if(t.fp&&t.fn){ st.textContent='@font-face{font-family:TvP;font-style:italic;font-weight:400 900;src:url('+t.fp+')}@font-face{font-family:TvN;font-weight:400 900;src:url('+t.fn+')}'; document.head.appendChild(st); }
+  var o=window.__trav(t); o.style.transition='none'; o.classList.add('on'); o.querySelectorAll('.rt i,.rt em').forEach(function(e){e.style.transition='none'}); o.go(p0); void o.offsetWidth; o.querySelectorAll('.rt i,.rt em').forEach(function(e){e.style.transition=''});
+  var iv=setInterval(function(){ var L=document.getElementById('load'), on=L?!L.dataset.done:document.readyState==='loading'; o.go(on?p0+(98-p0)*(window.__ld.v-4)/95:100); if(!on&&Date.now()-t0>1600){ clearInterval(iv); setTimeout(function(){ o.style.transition='opacity .5s'; o.classList.remove('on'); setTimeout(function(){o.remove();st.remove()},520); },700); } },400); })();
+</script>
+<style>
 #load{position:fixed;inset:0;z-index:101;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:opacity .45s;overflow:hidden}
-#ldb{width:4%;transition:width .3s}
+#ldb{width:4%}
 @keyframes upIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 </style>
 <link rel="stylesheet" href="ui/opening.css?v=mo-v61"><script src="ui/opening.js?v=mo-v61"></script><link rel="stylesheet" href="ui/v44.css?v=mo-v61"><link rel="stylesheet" href="ui/v46.css?v=mo-v61"><link rel="stylesheet" href="ui/scene.css?v=mo-v61"><link rel="stylesheet" href="ui/hud.css?v=mo-v61"><link rel="stylesheet" href="ui/menu.css?v=mo-v61"><script src="ui/v44.js?v=mo-v61"></script><script src="ui/scene.js?v=mo-v61"></script>
-<style>
-#trav{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:radial-gradient(120% 80% at 50% 36%,#22375c 0%,#0e1728 62%,#070b15 100%);opacity:0;transition:opacity .4s;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
-#trav.on{opacity:1}
-#trav .k{font:700 12px Nunito,system-ui,sans-serif;letter-spacing:.32em;color:#e9c77a;text-transform:uppercase;margin-bottom:8px}
-#trav .n{font:italic 700 clamp(30px,9vw,46px)/1.05 Playfair,Georgia,serif;color:#fff6e2;text-shadow:0 3px 14px rgba(0,0,0,.6);margin-bottom:20px;text-align:center}
-#trav .cd{height:min(48vh,440px);aspect-ratio:336/597;border-radius:14px;background:#f3e6c8 center/cover no-repeat;border:5px solid #f6ecd2;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px #b78a3c;transform:rotate(-2.5deg);animation:travC 5s ease-in-out infinite alternate}
-@keyframes travC{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(1.5deg) translateY(-8px)}}
-#trav .rt{position:relative;width:min(70vw,300px);height:4px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:34px}
-#trav .rt i{position:absolute;left:0;top:0;bottom:0;width:4%;border-radius:3px;background:linear-gradient(90deg,#d9962a,#f6c453);transition:width .5s}
-#trav .rt b{position:absolute;top:50%;left:4%;width:38px;height:38px;margin:-27px 0 0 -19px;background:url(ui/ld_tob.webp) center/contain no-repeat;transition:left .5s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
-#trav .rt:before,#trav .rt:after{content:'';position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:#f6c453;box-shadow:0 0 0 3px rgba(246,196,83,.25)}
-#trav .rt:before{left:-5px}#trav .rt:after{right:-5px}
-#trav .fr{display:flex;justify-content:space-between;width:min(70vw,300px);margin-top:12px;font:700 11px Nunito,system-ui,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.62);text-transform:uppercase}
-</style>
-<script>
-// "Travelling to..." scene shown while a different area of Funchal loads
-window.__trav=function(name,d,from){ if(document.getElementById('trav')) return; var o=document.createElement('div'); o.id='trav'; o.innerHTML='<div class="k">Travelling to</div><div class="n"></div><div class="cd"></div><div class="rt"><i></i><b></b></div><div class="fr"><span></span><span></span></div>'; o.querySelector('.n').textContent=name; if(d>=0&&d<6) o.querySelector('.cd').style.backgroundImage='url(ui/cd_'+d+'.webp)'; var f=o.querySelectorAll('.fr span'); f[0].textContent=from||''; f[1].textContent=name; (document.body||document.documentElement).appendChild(o); requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add('on')})}); return o; };
-(function(){ var t=null; try{ t=JSON.parse(sessionStorage.getItem('mtTrav')||'null'); sessionStorage.removeItem('mtTrav'); }catch(_){} if(!t) return;
-  document.addEventListener('DOMContentLoaded',function(){ var o=window.__trav(t.n,t.d,t.f); if(!o) return; o.style.transition='none'; o.classList.add('on'); var i=o.querySelector('.rt i'), b=o.querySelector('.rt b'), t0=Date.now();
-    var iv=setInterval(function(){ var L=document.getElementById('load'), w=L?parseFloat((document.getElementById('ldb')||{style:{}}).style.width)||4:100; i.style.width=w+'%'; b.style.left=w+'%'; if(!L&&Date.now()-t0>1600){ clearInterval(iv); o.style.transition='opacity .5s'; o.classList.remove('on'); setTimeout(function(){o.remove()},520); } },150); }); })();
-</script>
 <div id="load" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">
 <div class="br"><div id="ldb"></div></div>
 </div>

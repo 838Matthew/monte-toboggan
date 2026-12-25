@@ -1831,7 +1831,7 @@ const EN = (() => {
   /* a level of the area stands in for its name, music and houses; only its length, speed and rules change */
   E.level = (d) => { let k = -1; CRS.forEach((c, i) => { if (c[4].d === d && c[4].k !== 'F' && i < CRS.length - 1) k = i; }); return k; };
   E.speed = () => 15 + 9 * (E.lap - 1) + 9 * clamp((S.s - CA) / (CB - CA), 0, 1);
-  E.open = () => CHT() || LS('mtT' + (CRS.length - 1)) > 0 || LS('mtS' + (CRS.length - 1)) > 0;
+  E.open = () => CHT() || (LS('mtUnl') >= CRS.length - 1 && (LS('mtT' + (CRS.length - 1)) > 0 || LS('mtS' + (CRS.length - 1)) > 0));
   const pace = () => { if (window.__archWord) window.__archWord('VOLTA ' + (E.lap + 1)); S.diff = Math.min(1.55, 0.80 + 0.05 * DI + 0.12 * (E.lap - 1)); }, light = () => { window.__tod(TOD[(E.lap - 1) % 2]); WETU.gWet.value = WET[(E.lap - 1) % 4]; };
   E.begin = () => { E.lap = 1; E.base = 0; E.w = -1; E.km = 1; E.rec = false; E.top = E.best(DI); pet.visible = false; pace(); light(); };
   /* the petals: bougainvillea, strelitzia, hydrangea and lily, blown over the lens. Behind them the toboggan goes back to the top of the street */
@@ -1859,7 +1859,7 @@ const EN = (() => {
     if (E.w >= 0) { E.w += Math.min(dt, 0.034); U.uW.value = E.w; U.uA.value = innerWidth / innerHeight; U.uN.value = window.__todCur === 'night' ? 1 : 0; pet.visible = E.w > 0.01; if (E.w >= 0.41 && !E.done) { E.done = 1; if (S.state === 'run') { lap(); setTimeout(() => { if (S.state === 'run' && S.en) popText('Volta ' + E.lap + '!', '#ffd23a', { dur: 1.7, cap: 'Faster now · +25 health' }); }, 620); } } if (E.w > 1.2) { E.w = -1; pet.visible = false; } } };
   E.over = () => { const d = Math.floor(E.dist()), k = E.key(DI), was = LS(k), bonus = Math.floor(d / 100); if (d > was) LS(k, d); LS('mtRuns', LS('mtRuns') + 1); LS('mtCoins', LS('mtCoins') + G.coins + bonus); applyCust(); if (window.__gFinish) window.__gFinish(); setMusic(false); document.body.classList.add('wiped');
     E.ct = 0; window.__lvResult({ en: true, nb: d > was, d, n: E.stars(d), bonus, mask: E.STAR.reduce((m, q, i) => m | (d >= q ? 1 << i : 0), 0), extra: d > was ? (was ? 'New best! It was ' + E.m(was) : 'Your first distance here') : 'Your best here is ' + E.m(was) }); };
-  E.play = (d) => { if (!E.open()) return; const i = E.level(d); if (d !== DI || GD) { LS('mtCrs', i); LS('mtGo', 2); window.__travGo({ n: window.__DIST[d], d, f: GD ? 'Funchal' : window.__DIST[DI] }); return; } curtain(() => { setCourse(i, true); if (window.__go) window.__go('home'); start(); }, ['Endless run', window.__DIST[d]]); };
+  E.play = (d) => { if (!E.open()) { leaveTo('crs'); return; } const i = E.level(d); if (d !== DI || GD) { LS('mtCrs', i); LS('mtGo', 2); window.__travGo({ n: window.__DIST[d], d, f: GD ? 'Funchal' : window.__DIST[DI] }); return; } curtain(() => { setCourse(i, true); if (window.__go) window.__go('home'); start(); }, ['Endless run', window.__DIST[d]]); };
   return E; })(); window.__en = EN;
 function SI(n) { n = n | 0; let h = ''; for (let k = 0; k < 3; k++) h += '<img class="si" src="ui/l46_star' + (k < n ? 1 : 0) + '.webp">'; return h; }
 function renderCrs() { if (window.__lvRender) window.__lvRender(); }

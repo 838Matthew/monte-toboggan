@@ -106,6 +106,9 @@ function at(s, o = _o) {
   o.k = ka[i]; o.slope = py[i] - py[i + 1];
   return o;
 }
+/* the same place along the course, on a true curve instead of straight one-metre pieces: used for the toboggan and the camera, which at speed felt the corner between two pieces eighteen times a second */
+function atS(s, o) { at(s, o); s = Math.max(0, Math.min(s, N - 1.001)); const i = s | 0, f = s - i, a = Math.max(0, i - 1), b = i + 1, c = Math.min(N, i + 2), f2 = f * f, f3 = f2 * f, w0 = -0.5 * f3 + f2 - 0.5 * f, w1 = 1.5 * f3 - 2.5 * f2 + 1, w2 = -1.5 * f3 + 2 * f2 + 0.5 * f, w3 = 0.5 * f3 - 0.5 * f2;
+  if (px[c] === undefined) return o; o.x = px[a] * w0 + px[i] * w1 + px[b] * w2 + px[c] * w3; o.y = py[a] * w0 + py[i] * w1 + py[b] * w2 + py[c] * w3; o.z = pz[a] * w0 + pz[i] * w1 + pz[b] * w2 + pz[c] * w3; o.slope = ((py[a] - py[b]) * (1 - f) + (py[i] - py[c]) * f) * 0.5; return o; }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const LD = { n: 0, tot: 57, tex: 1 }; const ldTick = () => { LD.n++; const b = document.getElementById('ldb'); if (b) b.style.width = Math.min(96, 6 + LD.n / LD.tot * 90) + '%'; };
@@ -1165,7 +1168,7 @@ let toastT = 0;
 function toast(m) { hud.toast.textContent = m; hud.toast.style.opacity = 1; toastT = 1.1; }
 const fmt = (t) => { t = Math.floor(t * 10 + 1e-6) / 10; /* cut to tenths first: just before ten seconds the clock used to flash 0:010.0 */ const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
 
-function reset() { coachStop(); document.body.classList.remove('wiped');
+function reset() { coachStop(); GLIDE.off(); document.body.classList.remove('wiped');
   if (window.__gReset) window.__gReset(); { /* v60: a bin knocked over on the last go stands back in its place for the next one (it used to stay gone, so "Again" was a different course) */ const cs = window.__cars, fl = window.__flyers; if (cs && fl) for (const c of cs) if (c.bin && c.dead) { c.dead = 0; const k = fl.findIndex((f) => f.o === c.g); if (k >= 0) fl.splice(k, 1); if (c.home) { c.g.position.copy(c.home[0]); c.g.rotation.copy(c.home[1]); c.g.visible = true; } } } Object.assign(S, { fin: false, finT: 0, resT: 0, wipes: 0, introT: 0, s: CA + 12, x: 0, vx: 0, v: 0, time: 0, hits: 0, steer: 0, bumpY: 0, bumpV: 0, roll: 0, shake: 0, scrape: false, nextDrain: 0, ax: 0, energy: 1, recover: 0, pushing: false, hp: 100, cp: 0, jy: 0, jv: 0, airT: 0, airX: 0, landT: 0, camJ: 0, jBig: 0, cleanJ: 0, crashT: 0, crashRoll: 0, spin: 0, penalty: 0, ctlT: 0, vxL: 0, noseC: null, touchC: null, touchN: null, wallS: 0, wallN: 0, wallT: -9, stT: -9 });
   const p = at(CA + 12); S.yaw = Math.atan2(-p.tx, -p.tz); S.pitch = 0;
 }
@@ -1174,7 +1177,7 @@ function start() {
 }
 hud.go.addEventListener('click', () => { if (S.state === 'crashed') resume(); else start(); });
 function finish() {
-  LS('mtRuns', LS('mtRuns') + 1); LS('mtCoins', LS('mtCoins') + G.coins); applyCust(); S.state = 'done'; S.fin = true; S.finT = 0; S.pier = null; S.pcam = false; coachStop(); RACE.done(); hud.toast.style.opacity = 0; toastT = 0; if (popText.cur) popText.cur.remove(); /* a landing score showed through the finish banner */ S.v = Math.min(S.v, 10); S.finSd = GD ? 1 : camSide(S.s + 3, 12, 13); confettiStart(); [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => blip(f, 0.45, 0.2, 'triangle'), i * 140));
+  LS('mtRuns', LS('mtRuns') + 1); LS('mtCoins', LS('mtCoins') + G.coins); applyCust(); S.state = 'done'; S.fin = true; S.finT = 0; S.pier = null; S.pcam = false; coachStop(); RACE.done(); hud.toast.style.opacity = 0; toastT = 0; if (popText.cur) popText.cur.remove(); /* a landing score showed through the finish banner */ S.finSd = GD ? 1 : camSide(S.s + 3, 12, 13); confettiStart(); [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => blip(f, 0.45, 0.2, 'triangle'), i * 140));
   const R = window.__lvStars(), stars = R.best; const bk = 'mtT' + CI, pb = LS(bk); let extra = '';
   if (!pb || S.time < pb) { LS(bk, S.time.toFixed(2)); extra = pb ? 'New best time! (was ' + fmt(pb) + ')' : ''; }
   if (stars > LS('mtS' + CI)) LS('mtS' + CI, stars); if (CI + 1 < CRS.length && LS('mtUnl') < CI + 1) { LS('mtUnl', CI + 1); extra = 'Level ' + (CI + 2) + ' unlocked' + (CRS[CI + 1][4].d !== CRS[CI][4].d ? ' · new district: ' + window.__DIST[CRS[CI + 1][4].d] : ''); }
@@ -1260,7 +1263,7 @@ function step(dt) {
     /* v60: sparks fly from the side that is really touching (they came off the wall side even when it was a car on the other side), each at its own speed, so they spray instead of trailing like a string of beads */
     const cp = at(S.s, tmp2); const side = S.scrSd || (S.x > 0 ? 1 : -1), nx = cp.tz, nz = -cp.tx;
     for (let k = 0; k < 2; k++) { const al = 0.9 * Math.random() - 0.3, fw = S.v * (0.05 + 0.75 * Math.random()), inw = -side * (0.2 + 2.4 * Math.random() * Math.random()); spark(cp.x + nx * (S.x + side * 0.55) + cp.tx * al, cp.y + (S.jy || 0) + 0.08 + 0.2 * Math.random(), cp.z + nz * (S.x + side * 0.55) + cp.tz * al, cp.tx * fw + nx * inw, 0.4 + 3 * Math.random() * Math.random(), cp.tz * fw + nz * inw); }
-    S.shake = Math.max(S.shake, 0.25);
+    S.shake = Math.max(S.shake, 0.12);
   }
   // checkpoints
   if (S.s - CA >= (S.cp + 1) * 300 && S.cp < 5) { S.cp++; S.hp = Math.min(100, S.hp + 30); if (inMk(S.s + 16, 0) && !inMk(S.s, 0)) setTimeout(() => { if (S.state === 'run') toast('Checkpoint · +30 health'); }, 1500); /* not over the market's name as you ride in */ else toast('Checkpoint · +30 health'); }
@@ -1667,10 +1670,10 @@ const FLOCK = { tick() {} };
 }
 const tmpF = {};
 /* past the line: roll to a stop. A toboggan that crosses it in mid-air still has to come down (it used to hang there for the whole celebration) */
-function finStep(dt) { S.finT += dt; if (S.pier) { /* last level: one more sprint along the pier, past the crowd, and off the end of it */ S.v += (17 - S.v) * Math.min(1, dt * 0.9); S.x *= 1 - Math.min(1, dt * 1.2); if (S.s + S.v * dt >= N - 3.4) { const f = S.pier; S.pier = null; f(); } } else S.v = Math.max(0, S.v - 3 * dt); S.s = Math.min(S.s + S.v * dt, N - 3); if (S.jy > 0) { S.jv -= 9.6 * dt; S.jy = Math.max(0, S.jy + S.jv * dt); if (S.jy === 0) { S.jv = 0; S.sqT = 0; thump(0.5, true); if (window.__pfx) window.__pfx.puff(sled.position.x, at(S.s, tmpF).y + 0.1, sled.position.z, 8, 0.8); } } }
+function finStep(dt) { S.finT += dt; if (S.pier) { /* last level: one more sprint along the pier, past the crowd, and off the end of it */ S.v += (14.5 - S.v) * Math.min(1, dt * 1.2); S.x *= 1 - Math.min(1, dt * 1.2); if (S.s + S.v * dt >= N - 3.4) { const f = S.pier; S.pier = null; f(); } } else S.v = Math.max(0, S.v - (3 + Math.max(0, S.v - 8.5) * 2.4) * dt); S.s = Math.min(S.s + S.v * dt, N - 3); if (S.jy > 0) { S.jv -= 9.6 * dt; S.jy = Math.max(0, S.jy + S.jv * dt); if (S.jy === 0) { S.jv = 0; S.sqT = 0; thump(0.5, true); if (window.__pfx) window.__pfx.puff(sled.position.x, at(S.s, tmpF).y + 0.1, sled.position.z, 8, 0.8); } } }
 /* which side of the toboggan a camera can swing past without going through a parked car: 1 or -1, and a small swing when there are cars on both */
 function camSide(s, a, b) { let l = 0, r = 0; for (const c of cars) if (c.s > s - a && c.s < s + b) { if (c.side > 0) l = 1; else r = 1; } return l && r ? (S.x > 0 ? -0.35 : 0.35) : l ? -1 : r ? 1 : S.x > 0 ? -1 : 1; }
-function finCam(p) { const pr = !!S.pier, k = S.resT > 0 && innerWidth < innerHeight * 0.75 ? smooth((S.finT - S.resT) / 1.1) : 0, e = smooth(S.finT / (pr ? 2.3 : 3.2)), f = -4.7 + e * (pr ? 9.4 : 11.2) - k * 1.9, h = 3.3 + Math.sin(e * Math.PI) * 0.5 - e * 1.5 - k * 0.25 + Math.sin(S.finT * 0.8) * 0.06, lat = clamp(S.x + (S.finSd || 1) * Math.sin(e * Math.PI) * 1.9 + (pr ? Math.sign(S.finSd || 1) * e * 2.35 : Math.sin(Math.max(0, S.finT - 3.2) * 0.32) * 1.2), pr ? -2.35 : -2.1, pr ? 2.35 : 2.1), c = at(clamp(S.s + f, 0, N - 3), tmpF);
+function finCam(p) { const pr = !!S.pier, k = S.resT > 0 && innerWidth < innerHeight * 0.75 ? smooth((S.finT - S.resT) / 1.1) : 0, e = smooth(S.finT / (pr ? 2.3 : 3.2)), f = -4.7 + e * (pr ? 9.4 : 11.2) - k * 1.9, h = 3.3 + Math.sin(e * Math.PI) * 0.5 - e * 1.5 - k * 0.25 + Math.sin(S.finT * 0.8) * 0.06, lat = 1.72 * Math.tanh((S.x + (S.finSd || 1) * Math.sin(e * Math.PI) * 1.9 + (pr ? Math.sign(S.finSd || 1) * e * 2.35 : Math.sin(Math.max(0, S.finT - 3.2) * 0.32) * 1.2)) / 1.72), c = at(clamp(S.s + f, 0, N - 3), tmpF);
   { const ov = pr ? S.s + f - (N - 3) : 0; if (ov > 0) { c.x += c.tx * ov; c.z += c.tz * ov; } } /* on the pier the camera may be out over the water ahead of them */
   const ad = Math.abs(clamp(S.s + f, 0, N - 3) - CB), hh = ad < 3.5 ? Math.min(h, 2.45 + ad * 0.25) : h; // pass under the CHEGADA banner, never through it
   camera.position.set(c.x + c.tz * lat, p.y + hh, c.z - c.tx * lat); if (pr) { /* the last seconds before the jump: from in front of them it swings wide round the side, out over the wall, to where the jump is watched from (it used to cut straight back through the riders) */ const u = smooth(clamp(1 - (N - 3.4 - S.s) / Math.max(6, S.v) / 2.1, 0, 1)); S.pcam = u > 0; /* only a low wall here, so nothing to keep the camera inside of */ if (u > 0) { const cx = p.x + p.tz * S.x, cz = p.z - p.tx * S.x, dx = camera.position.x - cx, dz = camera.position.z - cz, a = dx * p.tx + dz * p.tz, b = dx * p.tz - dz * p.tx, r = Math.hypot(a, b), th = Math.atan2(b, a), t2 = th + (2.42 - th) * u, r2 = r + (6.66 - r) * u + Math.sin(u * Math.PI) * 0.5, A = Math.cos(t2) * r2, B = Math.sin(t2) * r2; camera.position.set(cx + p.tx * A + p.tz * B, p.y + hh + (2.4 - hh) * u + Math.sin(u * Math.PI) * 0.7, cz + p.tz * A - p.tx * B); } } const e2 = smooth(S.finT / 0.9); pv.set(p.x + p.tz * S.x + p.tx * 7.4 * (1 - e2), p.y + 0.95 * e2 + (pr ? e * 0.5 : 0) - p.slope * 7.4 * (1 - e2), p.z - p.tx * S.x + p.tz * 7.4 * (1 - e2)); camera.lookAt(pv);
@@ -1873,6 +1876,7 @@ function updateRag(dt) {
     if (r.full && S.state === 'run' && r.t > 0.2) { undizzy(r); reattach(r.q); ragList.splice(i, 1); }
   }
 }
+let sNose = 0;
 function updateSled(dt, p) {
   const nx = p.tz, nz = -p.tx; const fx = p.tx, fz = p.tz;
   const gy = p.y;
@@ -1880,26 +1884,27 @@ function updateSled(dt, p) {
   sPitch += (Math.atan(p.slope) * 0.9 - (S.jy > 0 ? clamp(S.jv * 0.04, -0.3, 0.34) : 0) - sPitch) * Math.min(1, dt * (S.jy > 0 ? 9 : 6)); sRoll += (clamp(-S.ax * 0.008, -0.1, 0.1) - sRoll) * Math.min(1, dt * 4);
   sSlip += (clamp(-p.k * S.v * 0.55, -0.42, 0.42) - sSlip) * Math.min(1, dt * 3.5);
   if (Math.abs(sSlip) > 0.16 && S.state === 'run' && Math.random() < 0.5) { const sd = sSlip > 0 ? -0.5 : 0.5; spark(p.x + nx * (S.x + sd) - fx * 1.0, p.y + 0.05, p.z + nz * (S.x + sd) - fz * 1.0, (Math.random() - 0.5) * 2, 0.6 + Math.random(), (Math.random() - 0.5) * 2); }
-  S.wob = (S.wob || 0) * Math.exp(-5 * dt); sled.rotation.set(sPitch, sSlip + Math.sin(S.time * 22) * (S.wob || 0) * 0.5 + Math.atan2(fx, fz) + clamp(Math.atan2(S.vx, Math.max(S.v, 3)), -0.3, 0.3) * -0.9, sRoll, 'YXZ');
+  if (Math.abs(S.wob || 0) > Math.abs(S.wobL || 0) + 0.05) S.wobT = 0; S.wobT = (S.wobT || 0) + dt; S.wob = S.wobL = (S.wob || 0) * Math.exp(-5 * dt); /* the shimmy starts from rest, and the nose swings round after a knock instead of being there in the next picture */ sNose += (clamp(Math.atan2(S.vx, Math.max(S.v, 3)), -0.3, 0.3) * -0.9 - sNose) * (1 - Math.exp(-dt * 13)); sled.rotation.set(sPitch, sSlip + Math.sin(S.wobT * 22) * S.wob * 0.5 + Math.atan2(fx, fz) + sNose, sRoll, 'YXZ');
   const cdt = S.state === 'crash' && S.crashT < 1.3 ? dt * 0.45 : dt; // same slow-motion as the crash itself
   if (S.state === 'crash' || S.state === 'crashed') { // up, one clean flip, thud, bounce, then a spinning skid on its runners
     { const dt = cdt; S.cvh = (S.cvh || 0) - 22 * dt; S.ch = (S.ch || 0) + S.cvh * dt; if (!S.cbn) S.cft = (S.cft || 0) + dt; }
     if (S.ch < 0) { S.ch = 0; if (S.cvh < -2.5 && (S.cbn || 0) < 2) { const imp = Math.min(1, -S.cvh / 9); S.cvh = -S.cvh * (S.cbn ? 0.28 : 0.4); S.cbn = (S.cbn || 0) + 1; S.cft = S.cT; thump(0.4 + imp * 0.5, true); S.shake = Math.max(S.shake, 0.5 * imp); if (S.cbn === 1) { S.spin = (5 + Math.random() * 3) * S.cdir; crunch(0.6); splinters(12, 0.8); } if (window.__pfx) window.__pfx.puff(sled.position.x, gy, sled.position.z, 6, 0.9); } else S.cvh = 0; }
     S.spin *= Math.exp(-0.9 * cdt); S.crashRoll += S.spin * cdt * 0.5; const fa = (S.cdir || 1) * Math.PI * 2 * Math.min(1, (S.cft || 0) / (S.cT || 1)), ce = S.cbn ? Math.exp(-S.crashT * 1.2) : 0;
     sled.rotation.y += S.crashRoll; if (S.cax) sled.rotation.z += fa; else sled.rotation.x += fa; sled.position.y += 0.55 * (1 - Math.cos(fa)) + (S.cax ? 0 : 0.6 * Math.abs(Math.sin(fa))); sled.rotation.z += Math.sin(S.crashT * 7) * 0.09 * ce; sled.position.y += S.ch; }
-  if (S.hopT !== undefined && S.hopT < 0.45 && S.state === 'run') { S.hopT += dt; sled.position.y += Math.sin(Math.min(1, S.hopT / 0.42) * Math.PI) * 0.32; }
+  if (S.hopT !== undefined && S.hopT < 0.45 && S.state !== 'crash' && S.state !== 'crashed') { S.hopT += dt; sled.position.y += Math.sin(Math.min(1, S.hopT / 0.42) * Math.PI) * 0.32; }
   if (S.sqT !== undefined && S.sqT < 0.7) { S.sqT += dt; const k = 1 - 0.16 * Math.cos(S.sqT * 30) * Math.exp(-S.sqT * 7); sled.scale.set(1.1 / Math.sqrt(k), 1.1 * k, 1.1 / Math.sqrt(k)); } else if (sled.scale.y !== 1.1) sled.scale.setScalar(1.1);
   updateRag(cdt);
   pushHold = (S.pushing || S.v < 4) ? 0.6 : pushHold - dt; const tgt = (S.pushing || S.v < 4 || pushHold > 0) ? 1 : 0; pushAmt += (tgt - pushAmt) * Math.min(1, dt * (tgt > pushAmt ? 3 : 1.6));
   animT += dt * (4 + Math.min(S.v, 20) * 0.25);
   /* v60: off a ramp the two men are carried up holding on, legs still running in mid-air (they hung there as straight as posts) */ airK += ((S.jy > 0.12 && S.state === 'run' ? 1 : 0) - airK) * Math.min(1, dt * (S.jy > 0.12 ? 10 : 7));
   const run = Math.max(pushAmt, airK), amp = clamp(S.v / 4, 0.12, 1), L = (a, b) => a + (b - a) * run;
-  { const [a, b] = limits(S.s - 1.3), [c, d] = limits(S.s - 0.4); window.__plim = [Math.max(a, c) - 0.2, Math.min(b, d) + 0.2]; }
+  /* how far out the two men may run: they see a parked car or a stall coming and drift in behind the toboggan, then out again once they are past it (they used to jump there from one picture to the next) */
+  { let lo = -9, hi = 9; for (const o of [-2.1, -1.3, -0.4, 0.5, 0.5 + S.v * 0.12, 0.5 + S.v * 0.24]) { const [a, b] = limits(S.s + o); if (a > lo) lo = a; if (b < hi) hi = b; } lo -= 0.2; hi += 0.2; const Q = window.__plim, cut = !Q || S.home || S.state === 'intro' || S.time < 0.1; if (cut) window.__plim = [lo, hi]; else { Q[0] += (lo - Q[0]) * (1 - Math.exp(-dt * (lo > Q[0] ? 13 : 3.2))); Q[1] += (hi - Q[1]) * (1 - Math.exp(-dt * (hi < Q[1] ? 13 : 3.2))); } }
   pushers.forEach((q, i) => {
     if (q.mx) { const rg = q.rd ? 1 : run; q.aRun.setEffectiveWeight(Math.max(rg, 0.001)); q.aIdle.setEffectiveWeight(1 - rg); q.aRun.timeScale = q.rd ? 2.4 : clamp(0.75 + S.v * 0.045, 0.75, 1.7) + airK * 0.9; q.mx.update(dt);
       if (!q.rd) { qT.setFromAxisAngle(zAx, 1.1 + rg * PP[0]); q.sh.forEach((b) => b && b.quaternion.copy(qT)); qT.setFromAxisAngle(zAx, 0.38 - rg * 0.3); q.el.forEach((b) => b && b.quaternion.copy(qT)); } }
     if (q.rd) return; const sd = i ? 1 : -1, br = S.brake && S.v > 2 && run < 0.3 ? 1 : 0, ph = animT * 1.4 + i * Math.PI;
-    { const want = sd * L(q.mx ? 0.58 : 0.52, q.mx ? 0.5 : 0.8), lm = window.__plim || (window.__plim = [0, 0]); const ry = sled.rotation.y - Math.atan2(fx, fz), ca = Math.max(0.5, Math.cos(ry)), sa = Math.sin(ry), z0 = L(q.mx ? -1.2 : -1.08, q.mx ? PP[2] : -1.95) - (q.tk || 0) * 1.5, px = clamp(want, (lm[0] - S.x - z0 * sa) / ca, (lm[1] - S.x - z0 * sa) / ca), sq = Math.min(0.6, Math.abs(want - px)); q.tk = (q.tk || 0) + (sq - (q.tk || 0)) * Math.min(1, dt * 8);
+    { const want = sd * L(q.mx ? 0.58 : 0.52, q.mx ? 0.5 : 0.8), lm = window.__plim; const ry = sled.rotation.y - Math.atan2(fx, fz), ca = Math.max(0.5, Math.cos(ry)), sa = Math.sin(ry), z0 = L(q.mx ? -1.2 : -1.08, q.mx ? PP[2] : -1.95) - (q.tk || 0) * 1.5, px = clamp(want, (lm[0] - S.x - z0 * sa) / ca, (lm[1] - S.x - z0 * sa) / ca), sq = Math.min(0.6, Math.abs(want - px)); q.tk = (q.tk || 0) + (sq - (q.tk || 0)) * Math.min(1, dt * 8);
     q.g.position.set(px, L(0.12, 0) + (q.mx ? 0 : Math.abs(Math.sin(ph)) * 0.06 * run * amp), L(q.mx ? -1.2 : -1.08, q.mx ? PP[2] : -1.95) - q.tk * 1.5); }
     q.g.rotation.set((q.mx ? L(0.1, PP[1]) : L(0.16, 0.5)) - br * 0.3 + airK * (0.2 + 0.07 * Math.sin(ph)), 0, sd * -0.05 * run); q.g.position.y += airK * 0.1;
     if (q.fx) { const f = q.fx; f.t += dt; const u = f.t / f.d; if (u >= 1) q.fx = null; else if (f.k === 'head') { q.g.position.y += Math.sin(u * Math.PI) * 0.34; q.g.rotation.x -= Math.sin(u * Math.PI) * 0.22; } else { q.g.position.y += Math.sin(u * Math.PI) * 1.25; q.g.position.z -= Math.sin(u * Math.PI) * 0.25; q.g.rotation.x -= smooth(u) * Math.PI * 2; } } // v58: header nod and the overhead kick
@@ -1920,20 +1925,20 @@ const YAX = new THREE.Vector3(0, 1, 0);
 function updateCamera(dt) {
   skyDome.position.copy(camera.position); if (window.__pDome) window.__pDome.position.copy(camera.position);
   if (S.vo && (!S.fin || S.home || !S.resT)) { camera.clearViewOffset(); S.vo = 0; }
-  const p = at(S.s, tmp), p2 = at(S.s + 7, (window.__tmpC = window.__tmpC || {}));
+  const p = atS(S.s, tmp), p2 = atS(S.s + 7, (window.__tmpC = window.__tmpC || {}));
   let fx = p.tx * 0.5 + p2.tx * 0.5, fz = p.tz * 0.5 + p2.tz * 0.5;
   let want = Math.atan2(-fx, -fz) + clamp(Math.atan2(S.vx, Math.max(S.v, 2)), -0.5, 0.5) * 0.8;
   let d = want - S.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); S.yaw += d * Math.min(1, dt * 5);
   S.pitch += (-Math.atan(p.slope) * 1.0 - S.pitch) * Math.min(1, dt * 4);
   const nx = p.tz, nz = -p.tx;
-  const rough = (Math.sin(S.s * 37) * 0.006 + Math.sin(S.s * 91) * 0.004) * Math.min(S.v / 16, 1.5);
-  const sh = S.shake * 0.05, nT = performance.now() / 1000, n1 = Math.sin(nT * 31) * 0.5 + Math.sin(nT * 47.3) * 0.3, n2 = Math.sin(nT * 37.7 + 1) * 0.5 + Math.sin(nT * 53.1) * 0.3, n3 = Math.sin(nT * 29.3 + 2) * 0.6;
+  const sh = S.shake * 0.05, nT = GT.value, n1 = Math.sin(nT * 31) * 0.5 + Math.sin(nT * 47.3) * 0.3, n2 = Math.sin(nT * 37.7 + 1) * 0.5 + Math.sin(nT * 53.1) * 0.3, n3 = Math.sin(nT * 29.3 + 2) * 0.6;
   const rollT = clamp(-S.ax * 0.011, -0.12, 0.12);
   S.roll += (rollT - S.roll) * Math.min(1, dt * 6);
   {
     updateSled(dt, p);
-    const fxx = -Math.sin(S.yaw), fzz = -Math.cos(S.yaw), back = 4.7 * CAMK + Math.min(S.v, 25) * 0.04 + (S.camJ = (S.camJ || 0) + ((S.jy || 0) - (S.camJ || 0)) * Math.min(1, dt * 5)) * 0.55;
-    camera.position.set(p.x + nx * S.x - fxx * back, p.y + 3.75 * (0.45 + 0.55 * CAMK) + (S.camJ || 0) * 0.42 - (S.landT > 0 ? Math.sin((0.38 - S.landT) / 0.38 * Math.PI) * 0.16 : 0) + S.bumpY * 0.04 + Math.sin(S.s * 0.9) * 0.02 * Math.min(S.v / 15, 1.5), p.z + nz * S.x - fzz * back);
+    /* the camera has some weight: when the toboggan is stopped short it rides up on it a little and drops back, instead of losing the speed in the same instant */ if (S.camV == null || S.home || S.state === 'intro') { S.camV = S.v; S.camL = 0; S.camS = S.s; } { const j = S.s - (S.camS + S.v * dt); if (j < -0.05 && j > -2.5) S.camL += j; /* set back against what it hit: the camera stays where it was */ const dv = S.v - S.camV; S.camV += dv * Math.min(1, dt * 9); S.camL = clamp(S.camL + dv * dt * 0.6 - S.camL * Math.min(1, dt * 3), -0.9, 0.6); S.camS = S.s; }
+    const fxx = -Math.sin(S.yaw), fzz = -Math.cos(S.yaw), back = 4.7 * CAMK + Math.min(S.camV, 25) * 0.04 + S.camL + (S.camJ = (S.camJ || 0) + ((S.jy || 0) - (S.camJ || 0)) * Math.min(1, dt * 5)) * 0.55;
+    camera.position.set(p.x + nx * S.x - fxx * back, p.y + 3.75 * (0.45 + 0.55 * CAMK) + (S.camJ || 0) * 0.42 - (S.landT > 0 ? Math.sin((0.38 - S.landT) / 0.38 * Math.PI) * 0.16 : 0) + S.bumpY * 0.04 + Math.sin(S.s * 0.9) * 0.007 * Math.min(S.v / 15, 1.5), p.z + nz * S.x - fzz * back);
     { const ty = camera.position.y; if (S.camY == null || Math.abs(ty - S.camY) > 3 || S.home || S.state === 'intro') S.camY = ty; else S.camY += (ty - S.camY) * Math.min(1, dt * 9); camera.position.y = S.camY + n2 * sh * 0.6; }
     camera.rotation.set(S.pitch - 0.34, S.yaw, S.roll * 0.5 + n1 * S.shake * 0.008);
     if (S.home) { if (!(window.__shopCam && window.__shopCam(p, dt))) homeCam(performance.now() / 1000); } else { if (S.state === 'intro') introCam(p); else if (S.fin) finCam(p); else if (S.state === 'crash' || S.state === 'crashed') wipeCam(p, dt); else S.wc = null; if (!(S.fin && S.pier && S.pcam)) camClamp(S.state === 'crash' || S.state === 'crashed'); }
@@ -1948,6 +1953,21 @@ function updateCamera(dt) {
   sunSnap(); sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 70); sunGlare.position.copy(camera.position).addScaledVector(SUN_DIR, 1750);
 }
 
+/* no jolts: when the camera is handed from one shot to the next (over the finish line, off the pier, into the water, the start of a fall) the picture carries on with the speed and turn it had, and eases onto the new shot in about a second. Each shot stays as it was written; this only bridges the joins */
+const GLIDE = (() => { const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), op = V(), ov = V(), dp = V(), dv = V(), oq = Q(), oa = V(), dq = Q(), da = V(), eo = V(), ev = V(), ro = V(), rv = V(), v1 = V(), a1 = V(), q1 = Q(), q2 = Q(), t1 = V(); let n = 0, pend = false, live = false;
+  const log = (q, o) => { const s = q.w < 0 ? -1 : 1, w = Math.min(1, q.w * s), a = 2 * Math.acos(w), k = Math.sqrt(Math.max(0, 1 - w * w)); return k < 1e-6 ? o.set(2 * q.x * s, 2 * q.y * s, 2 * q.z * s) : o.set(q.x, q.y, q.z).multiplyScalar(s * a / k); };
+  const exp = (v, q) => { const a = v.length(); if (a < 1e-9) return q.set(0, 0, 0, 1); const k = Math.sin(a / 2) / a; return q.set(v.x * k, v.y * k, v.z * k, Math.cos(a / 2)); };
+  const turn = (a, b, dt, o) => log(q2.copy(b).multiply(q1.copy(a).conjugate()), o).divideScalar(dt); /* how fast it turned from a to b */
+  const settle = (x, v, w, dt) => { const e = Math.exp(-w * dt); t1.copy(v).addScaledVector(x, w); x.addScaledVector(t1, dt).multiplyScalar(e); v.addScaledVector(t1, -w * dt).multiplyScalar(e); };
+  return { off() { n = 0; live = pend = false; }, step(dt) { const on = !S.home && S.state !== 'intro' && !window.__yaw; if (!on || dt < 1e-5) { if (!on) { n = 0; live = pend = false; } return; }
+    const c = camera, watch = S.fin || S.state === 'crash' || S.state === 'crashed', w = S.fin ? 3.6 : 6; if (n > 0) { v1.copy(c.position).sub(dp).divideScalar(dt); turn(dq, c.quaternion, dt, a1); }
+    if (pend) { /* second picture of the new shot: its own speed is known now, so the join can be made */ pend = false; live = true; eo.copy(op).addScaledVector(ov, dt).sub(c.position); ev.copy(ov).sub(v1); exp(t1.copy(oa).multiplyScalar(dt), q1).multiply(oq); log(q1.multiply(q2.copy(c.quaternion).conjugate()), ro); rv.copy(oa).sub(a1); }
+    else if (watch && n > 1 && (v1.distanceTo(dv) > 0.9 * Math.max(1, dt * 60) || a1.distanceTo(da) > 0.45 * Math.max(1, dt * 60))) { if (v1.length() * dt > 25) { live = false; } /* a real cut to somewhere else */ else { pend = true; if (!live) { ov.copy(dv); oa.copy(da); } } }
+    else if (live) { settle(eo, ev, w, dt); settle(ro, rv, w, dt); if (eo.lengthSq() < 1e-6 && ro.lengthSq() < 1e-8 && ev.lengthSq() < 1e-4) live = false; }
+    dp.copy(c.position); dq.copy(c.quaternion); if (n > 0) { dv.copy(v1); da.copy(a1); } n++;
+    if (pend) { c.position.copy(op).addScaledVector(ov, dt); c.quaternion.copy(oq).premultiply(exp(t1.copy(oa).multiplyScalar(dt), q1)); }
+    else if (live) { c.position.add(eo); c.quaternion.premultiply(exp(ro, q1)); }
+    if (n > 1) { ov.copy(c.position).sub(op).divideScalar(dt); turn(oq, c.quaternion, dt, oa); } op.copy(c.position); oq.copy(c.quaternion); } }; })(); window.__glide = GLIDE;
 function wipeCam(p, dt) { // close, slow swing round the tumble so the comic falls read on a phone
   const t = S.crashT || 0, sp = sled.position; let cx = sp.x, cz = sp.z, n = 1; for (const r of ragList) if ((r.q.seat || !HD) && (!r.over || r.h > -5)) { cx += r.o.position.x; cz += r.o.position.z; n++; } cx /= n; cz /= n;
   const sd = (S.wcs || (S.wcs = Math.random() < 0.5 ? 1 : -1)), d = 5.2 + Math.min(t, 2.5) * 0.5, q = at(Math.max(0, S.s - d), {}), lat = clamp(S.x * 0.5 + sd * (0.8 + Math.sin(t * 0.6) * 0.3), -(W - 0.7), W - 0.7);
@@ -1980,7 +2000,7 @@ function resume() {
   if (window.__reattachAll) window.__reattachAll(); if (window.__gResume) window.__gResume(); hud.ov.classList.add('hide'); document.body.classList.remove('wiped'); S.yaw = Math.atan2(-at(S.s).tx, -at(S.s).tz); toast('Go!'); setTimeout(() => { if (S.state === 'run') coachStart(); }, 1200);
 }
 // ---------- generated 3D props (Higgsfield Rodin), loaded async; procedural stand-ins stay until they arrive ----------
-const propSrc = {};
+const propSrc = {}; window.__propSrc = propSrc;
 /* v60: every road prop is lit by the same sun and sky as the street. Until now only the parked cars were: the lorry, pick-ups, tuk-tuks, scooters, ramps, bins, fountains and passers-by showed their flat picture colours, which is what made them look like plastic toys. Each kind also gets the wear it would really have. */
 const PROPK = { tow: 'tow', scooter: 'veh', bin: 'bin', ramp: 'wood', fountain: 'stone', church: 'stone', dog: 'soft', tman: 'soft', twoman: 'soft' };
 const propMat = (tx, kind, b) => { tx.encoding = THREE.sRGBEncoding; tx.needsUpdate = true; const m = new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide, emissive: kind === 'soft' ? 0x1c1c1c : 0x141414 }); if (kind === 'soft') return m;
@@ -2073,25 +2093,27 @@ const inst = (n) => propSrc[n].clone(true);
 const FOLK = { twoman: [[[0.88, 0.69, 0.14], [1, 1, 1], 0], [[0.86, 0.3, 0.23], [1, 1, 1], 0], [[0.93, 0.91, 0.86], [0.16, 0.3, 0.55], 1], [[0.72, 0.09, 0.1], [0.95, 0.77, 0.2], 3], [[0.1, 0.4, 0.42], [0.95, 0.93, 0.86], 2], [[0.95, 0.93, 0.88], [0.2, 0.42, 0.24], 4], [[0.74, 0.12, 0.13], [0.96, 0.93, 0.87], 2], [[0.13, 0.18, 0.36], [0.93, 0.82, 0.5], 2]],
   tman: [[[0.62, 0.75, 0.92], [0.8, 0.68, 0.5], 0], [[0.93, 0.92, 0.88], [0.15, 0.2, 0.33], 0], [[0.85, 0.42, 0.33], [0.82, 0.74, 0.6], 0], [[0.93, 0.92, 0.88], [0.14, 0.22, 0.42], 1], [[0.06, 0.34, 0.17], [0.7, 0.1, 0.12], 5], [[0.42, 0.45, 0.25], [0.8, 0.7, 0.53], 0], [[0.85, 0.62, 0.2], [0.16, 0.21, 0.34], 0], [[0.45, 0.13, 0.17], [0.78, 0.7, 0.56], 0]] }, folkM = {};
 const folkT = {}, folkMask = (n) => { if (!folkT[n]) { const t = folkT[n] = new THREE.TextureLoader().load('textures/' + n + '_mask.webp'); t.flipY = false; } return folkT[n]; };
-const folk = (g, nm, k) => { const id = nm + k, st = FOLK[nm][k % 8], w = nm === 'twoman'; let bare = null; g.traverse((o) => { if (!o.isMesh) return; if (!folkM[id]) { const m = folkM[id] = new THREE.MeshLambertMaterial({ map: o.material.map, color: 0xd6d2cc, side: THREE.DoubleSide, skinning: true }), h = tuH(k * 3.7 + (w ? 1 : 2)), v = (a) => ({ value: new THREE.Vector3(a[0], a[1], a[2]) }), sk = h < 0.35 ? [0.88, 0.81, 0.75] : h < 0.6 ? [0.95, 0.92, 0.88] : [1, 1, 1], hr = k % 3 === 1 ? [0.34, 0.27, 0.22] : k % 3 === 2 ? [0.62, 0.5, 0.4] : [1, 1, 1], ht = k % 3 === 1 ? [1.12, 1.24, 1.62] : k % 3 === 2 ? [0.62, 0.5, 0.42] : [1, 1, 1];
-      m.customProgramCacheKey = () => 'folk' + (w ? 'W' : 'M'); m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { cA: v(st[0]), cB: v(st[1]), pat: { value: st[2] }, bd: { value: w ? 0 : [0, 1, 0, 2, 1, 0, 1, 0][k % 8] }, cS: v(sk), cH: v(hr), cT: v(ht), gSun: GSUN, fm: { value: folkMask(nm) } });
+const folk = (g, nm, k) => { const id = nm + k, st = FOLK[nm][k % 8], w = nm === 'twoman'; let bare = null; g.traverse((o) => { if (!o.isMesh) return; if (!folkM[id]) { const m = folkM[id] = new THREE.MeshLambertMaterial({ map: o.material.map, color: 0xd6d2cc, side: THREE.DoubleSide, skinning: true }), h = tuH(k * 3.7 + (w ? 1 : 2)), v = (a) => ({ value: new THREE.Vector3(a[0], a[1], a[2]) }), LK = w && window.FOLKRIG && FOLKRIG.LADY[k % 8], sk = LK ? LK.skin : h < 0.35 ? [0.88, 0.81, 0.75] : h < 0.6 ? [0.95, 0.92, 0.88] : [1, 1, 1], hr = k % 3 === 1 ? [0.34, 0.27, 0.22] : k % 3 === 2 ? [0.62, 0.5, 0.4] : [1, 1, 1], ht = k % 3 === 1 ? [1.12, 1.24, 1.62] : k % 3 === 2 ? [0.62, 0.5, 0.42] : [1, 1, 1];
+      m.customProgramCacheKey = () => 'folk' + (w ? 'W' : 'M'); m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { cA: v(st[0]), cB: v(st[1]), pat: { value: st[2] }, bd: { value: w ? 0 : [0, 1, 0, 2, 1, 0, 1, 0][k % 8] }, cS: v(sk), cH: v(LK ? LK.hair : hr), cT: v(LK ? LK.hat || [1, 1, 1] : ht), cR: v(LK && LK.band || [0, 0, 0]), ho: { value: LK && LK.hat ? 0 : 1 }, dye: { value: LK && LK.dye || 0 }, cG: v(LK && LK.bag || [1, 1, 1]), gSun: GSUN, fm: { value: folkMask(nm) } });
         sh.vertexShader = 'varying vec3 vO;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     vO = position;`);
-        sh.fragmentShader = 'uniform vec3 cA, cB, cS, cH, cT; uniform float pat, gSun, bd; uniform sampler2D fm; varying vec3 vO;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        sh.fragmentShader = 'uniform vec3 cA, cB, cS, cH, cT, cR, cG; uniform float pat, gSun, bd, ho, dye; uniform sampler2D fm; varying vec3 vO;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
   { vec3 q = texelColor.rgb, c = q, fk = texture2D(fm, vUv).rgb; float mx = max(max(q.r, q.g), max(q.b, 0.04)), l = dot(q, vec3(0.3, 0.59, 0.11)), yl = (q.g - q.b) / mx, rd = (q.r - q.g) / mx, sat = (mx - min(q.r, min(q.g, q.b))) / mx, ang = atan(vO.x, vO.z);
     float skin = smoothstep(0.2, 0.3, rd) * smoothstep(0.24, 0.34, sat) * (1.0 - smoothstep(0.3, 0.42, yl)) * (1.0 - max(fk.r, fk.g)); c *= mix(vec3(1.0), cS * vec3(1.13, 1.3, 1.4), skin);
-    ${w ? `float cl = fk.r, t = 0.0; vec3 a = cA;
+    ${w ? `float hx = dot(vO - vec3(0.0, 0.495, -0.03), vec3(0.0, 0.829, -0.559)); /* height along the hat, which sits tilted back */ if (ho > 0.5 && vO.y > 0.33 && (fk.g > 0.12 || hx > 0.062 && abs(vO.x) < 0.1 || abs(hx) < 0.035 && length(vO.xz + vec2(0.0, 0.03)) > 0.112 && fk.r < 0.3 && vO.z < 0.0 && abs(vO.x) < 0.13 && (vO.y > 0.42 || vO.z < -0.09) || yl > 0.36 && fk.r < 0.3 && vO.y > 0.43 && length(vO.xz + vec2(0.0, 0.03)) > 0.092 && abs(vO.x) < 0.125 && vO.z < 0.03)) discard; /* no hat: the hair or scarf made in folk.js takes its place */
+    float body = step(vO.y, 0.35) * step(abs(vO.x), vO.z < 0.0 ? 0.2 : 0.135), cl = max(fk.r, mix(smoothstep(0.36, 0.5, yl), smoothstep(0.14, 0.42, yl), body) * (1.0 - fk.g) * step(vO.y, 0.42)) /* the first yellow dress showed along every hem and strap */, t = 0.0; vec3 a = cA;
     if (pat > 0.5 && pat < 1.5) t = smoothstep(0.1, 0.35, sin(vO.y * 88.0)); else if (pat > 1.5 && pat < 2.5) { vec2 g = vec2(ang * 5.0, vO.y * 21.0); g.x += 0.5 * mod(floor(g.y), 2.0); t = 1.0 - smoothstep(0.2, 0.28, length(fract(g) - 0.5)); }
     else if (pat > 2.5 && pat < 3.5) { float f = fract(ang * 2.9); t = step(0.62, f) * step(f, 0.78); if (f > 0.86) a = vec3(0.1, 0.32, 0.18); else if (f > 0.5 && f < 0.56) a = vec3(0.12, 0.16, 0.34); float top = smoothstep(0.1, 0.115, vO.y); a = mix(a, vec3(0.95, 0.93, 0.88), top); t *= 1.0 - top; float vest = top * (1.0 - smoothstep(0.36, 0.37, vO.y)) * (1.0 - smoothstep(0.13, 0.14, abs(vO.x))); a = mix(a, vec3(0.62, 0.08, 0.1), vest); }
     else if (pat > 3.5) t = 1.0 - smoothstep(0.09, 0.1, vO.y);
-    c = mix(c, mix(a, cB, t) * (l / 0.7), cl); c *= mix(vec3(1.0), cT, fk.g); float hair = (1.0 - fk.g) * smoothstep(0.55, 0.62, vO.y) * (1.0 - smoothstep(0.3, 0.4, l)) * smoothstep(0.02, 0.1, rd); c *= mix(vec3(1.0), 0.45 + cH, hair * 0.7);`
+    c = mix(c, mix(a, cB, t) * (l / 0.7), cl); c = mix(c, cG * (l * 1.2), body * (1.0 - cl) * (1.0 - smoothstep(0.3, 0.32, vO.y)) * smoothstep(0.16, 0.26, l)); /* the strap of her bag */ float ht = fk.g * smoothstep(0.14, 0.3, l); c = mix(c, mix(c * cT, cT * (l * 1.25), dye), ht); c = mix(c, cR * (0.5 + l), ht * dot(cR, vec3(1.0)) / (dot(cR, vec3(1.0)) + 0.001) * smoothstep(0.006, 0.011, hx) * (1.0 - smoothstep(0.04, 0.045, hx)) * (1.0 - smoothstep(0.094, 0.1, length(vO - vec3(0.0, 0.495, -0.03) - hx * vec3(0.0, 0.829, -0.559))))); /* a ribbon round the crown */
+    float hair = (1.0 - ht) * (1.0 - fk.r) * smoothstep(0.2, 0.25, vO.y) * step(abs(vO.x), mix(0.15, 0.112, smoothstep(0.34, 0.4, vO.y))) * (1.0 - smoothstep(0.2, 0.34, l)) * (1.0 - smoothstep(0.0, 0.014, vO.z) * smoothstep(0.385, 0.4, vO.y) * (1.0 - smoothstep(0.56, 0.572, vO.y)) * (1.0 - smoothstep(0.062, 0.074, abs(vO.x)))); c = mix(c, cH * (0.55 + 3.0 * l), hair);`
     : `float cl = fk.r, so = fk.g, t = 0.0; vec3 a = cA;
     if (pat > 0.5 && pat < 1.5) t = smoothstep(0.1, 0.35, sin(vO.y * 105.0)); else if (pat > 4.5) t = 1.0 - smoothstep(0.18, 0.186, abs(vO.x + 0.07)); /* the national colours: a red shirt with green sleeves */ vec3 sc = pat > 0.5 ? vec3(0.8, 0.76, 0.68) : cB; c = mix(c, mix(a, cB, t) * (l / 0.74), cl); c = mix(c, sc * (l / 0.68), so);
     float hair = smoothstep(-0.012, 0.016, vO.y - 0.79 - 1.1 * vO.z) * step(0.64, vO.y) * (1.0 - smoothstep(0.34, 0.46, sat)); /* where hair grows, by place and not by colour: the scan's small colour squares showed as a chequered back of the head */ c = mix(c, vec3(l * 0.9) * vec3(1.0, 0.96, 0.9) * cH, hair);
     if (bd > 0.0) { float ax = abs(vO.x + 0.07), jaw = 1.0 - smoothstep(-0.006, 0.006, vO.y - 0.669 - 0.62 * (0.09 - vO.z)), mus = (1.0 - smoothstep(0.036, 0.046, ax)) * smoothstep(0.684, 0.689, vO.y) * (1.0 - smoothstep(0.699, 0.706, vO.y)), cor = smoothstep(0.024, 0.031, ax) * (1.0 - smoothstep(0.046, 0.054, ax)) * smoothstep(0.65, 0.66, vO.y) * (1.0 - smoothstep(0.694, 0.704, vO.y)); float bm = max(bd > 1.5 ? 0.0 : jaw * smoothstep(-0.045, -0.02, vO.z) * smoothstep(0.606, 0.624, vO.y), step(0.05, vO.z) * max(mus, bd > 1.5 ? 0.0 : cor)); float hs = fract(sin(dot(floor(vO.xy * vec2(900.0, 420.0)), vec2(12.98, 78.23))) * 43758.5); c = mix(c, vec3(0.3 + 0.16 * hs) * vec3(1.0, 0.95, 0.88) * cH * (0.55 + 0.75 * l), bm * 0.86); } /* a beard or a moustache, so the men do not all share one face */`}
     diffuseColor.rgb = diffuse * c; }`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.34, 0.22, 0.11), vec3(0.31, 0.255, 0.215), smoothstep(0.25, 0.6, gSun)); /* lamplight from the windows behind them at night, a little bounce off the walls by day */`); }; }
-    o.receiveShadow = true; bare = o; }); if (bare && window.FOLKRIG) { const P = FOLKRIG.make(nm, bare.geometry, folkM[id]), o = P.m, q = (folk.n = (folk.n || 0) + 1); o.position.copy(bare.position); o.quaternion.copy(bare.quaternion); o.scale.copy(bare.scale); o.castShadow = o.receiveShadow = true; bare.parent.add(o); bare.parent.remove(bare); FOLKRIG.cast(P, tuH(q * 3.1), tuH(q * 5.7 + 1), tuH(q * 7.9 + 2), tuH(q * 9.3 + 3)); P.mir = k % 5 > 2 ? -1 : 1; g.userData.folk = P; } else if (bare) bare.material = folkM[id]; if (k % 5 > 2) { const c = g.children[0]; c.scale.x *= -1; c.position.x *= -1; } };
+    o.receiveShadow = true; bare = o; }); if (bare && window.FOLKRIG) { const P = FOLKRIG.make(nm, bare.geometry, folkM[id]), o = P.m, q = (folk.n = (folk.n || 0) + 1); o.position.copy(bare.position); o.quaternion.copy(bare.quaternion); o.scale.copy(bare.scale); o.castShadow = o.receiveShadow = true; bare.parent.add(o); bare.parent.remove(bare); FOLKRIG.cast(P, tuH(q * 3.1), tuH(q * 5.7 + 1), tuH(q * 7.9 + 2), tuH(q * 9.3 + 3), k % 8); P.mir = k % 5 > 2 ? -1 : 1; g.userData.folk = P; } else if (bare) bare.material = folkM[id]; if (k % 5 > 2) { const c = g.children[0]; c.scale.x *= -1; c.position.x *= -1; } };
 async function loadProps() {
   await Promise.all([loadProp('car1', 1.5), loadProp('car2', 1.5), loadProp('bin', 1.1)]);
   // w36: the lamp model came with overhead wires baked in (they looked like cables ending in mid-air): cut everything left of the pole
@@ -2630,11 +2652,12 @@ function sharpStep(ms, pr, fxOn) { /* returns what to do: a new ratio, 'fxoff', 
 const PRFIX = +(location.hash.match(/[#,]pr=([\d.]+)/) || [0, 0])[1]; if (PRFIX) renderer.setPixelRatio(PRFIX); /* test hook: hold the sharpness still for pictures */
 function sharpTick(dt) { const Q = SHARP; if (PRFIX) return; if (S.home || document.hidden) { Q.t = Q.n = 0; Q.skip = 1; return; } Q.t += dt; Q.n++; if (Q.t < 2.5) return; const ms = Q.t / Q.n * 1000; Q.t = Q.n = 0; if (Q.skip) { Q.skip = 0; return; }
   const r = sharpStep(ms, renderer.getPixelRatio(), !!(FX.on && FX.ok)); if (r === 'fxoff') FX.on = false; else if (r === 'fxon') { FX.on = true; Q.fx = false; renderer.setPixelRatio(Math.min(Q.hi, 1.75)); resize(); } else if (r) { renderer.setPixelRatio(r); resize(); LS('mtSharp', r.toFixed(2)); } window.__pr = renderer.getPixelRatio(); }
+let finK = 1;
 function frame(now) {
   requestAnimationFrame(frame);
   if (window.__paused) { last = now; return; }
   if (window.__cap) { now = last = (window.__capT = (window.__capT || now) + window.__cap * 1000); last -= window.__cap * 1000; } /* test hook: fixed time step, one frame per release, for filming */
-  const dtR = Math.min(0.05, (now - last) / 1000); last = now; dtS += (dtR - dtS) * (Math.abs(dtR - dtS) > 0.03 ? 1 : 0.22); let dt = dtS; if (S.fin && S.finT < 0.5) dt *= 0.35; dt *= FEEL.slow(dtS);
+  const dtR = Math.min(0.05, (now - last) / 1000); last = now; dtS += (dtR - dtS) * (Math.abs(dtR - dtS) > 0.03 ? 1 : 0.22); let dt = dtS; { const w = S.fin && !S.home && S.finT < 0.5 ? 0.35 : 1; finK += (w - finK) * Math.min(1, dtS * (w < 1 ? 14 : 4.5)); if (finK > 0.995) finK = 1; dt *= finK; } /* slow motion over the line, eased in and out */ dt *= FEEL.slow(dtS);
   sharpTick(dtR);
   if (S.state === 'run') { const n = 2; for (let i = 0; i < n; i++) step(dt / n); }
   else if (S.state === 'crash' || S.state === 'crashed') { if (S.state === 'crash') crashStep(S.crashT < 1.3 ? dt * 0.45 : dt); }
@@ -2654,13 +2677,13 @@ function frame(now) {
   { const hm = !!S.home, hh = hm || S.state === 'intro' || S.fin; if (document.body.classList.contains('home') !== hh) { document.body.classList.toggle('home', hh); gs.style.display = hh ? 'none' : ''; } }
   if (S.fin) confettiStep(dt); if (window.__coinFx) window.__coinFx(dt); if (window.__starFx) window.__starFx(dt);
   if (window.__todStep) window.__todStep(dt); if (window.__setStep) window.__setStep();
-  if (window.__flyT) window.__flyT(dtR);
+  if (window.__flyT) window.__flyT(dtS);
   if (window.__souv) window.__souv();
-  drawFrame(); if (window.__cap) window.__paused = true;
+  GLIDE.step(dt); drawFrame(); if (window.__cap) window.__paused = true;
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { window.__fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
 }
 requestAnimationFrame(frame);
-window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }; window.__CAM = camera; window.__PS = propSrc; window.__dbg = { S, damage, G, lv: () => [CI, CA, CB], at, limits, inp };
+window.__psh = pushers.map((q) => q.g); window.__g = { S, start, at, scene, zones, WT, coinList, CRS, movers, renderer }; window.__CAM = camera; window.__PS = propSrc; window.__dbg = { S, damage, G, lv: () => [CI, CA, CB], at, limits, inp };
 
 // ================= v31: 100 levels, route map, goals, results card =================
 {

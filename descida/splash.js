@@ -56,7 +56,7 @@ window.SPLASH = (THREE) => {
         vec4 m = viewMatrix * modelMatrix * vec4(P, 1.0), q = viewMatrix * vec4(Q, 0.0);
         float r = mix(0.0045, 0.021, pow(fract(sd.x * 91.0 + sd.w * 7.0), 5.0)) * (0.7 + 0.3 * uK), sl = length(q.xy); vec2 dr = sl > 0.01 ? q.xy / sl : vec2(0.0, 1.0), nr = vec2(-dr.y, dr.x);
         float len = r + min(0.075, sl * 0.0085); m.xy += dr * position.y * len + nr * position.x * r;
-        vC = position.xy; vG = fract(sd.x * 57.0 + sd.y * 13.0); vA = step(0.0, t) * smoothstep(-0.05, 0.02, P.y) * (1.0 - smoothstep(1.3, 1.8, uT)) * (0.55 + 0.45 * sd.y); if (vA < 0.01) m.z = 9.0; gl_Position = projectionMatrix * m; }`,
+        vC = position.xy; vG = fract(sd.x * 57.0 + sd.y * 13.0); vA = step(0.0, t) * smoothstep(-0.05, 0.02, P.y) * (1.0 - smoothstep(0.85, 1.6, uT)) * (0.55 + 0.45 * sd.y); if (vA < 0.01) m.z = 9.0; gl_Position = projectionMatrix * m; }`,
     fragmentShader: `uniform vec3 uFoam, uSun, uDeep; varying vec2 vC; varying float vA, vG;
       void main(){ float d = dot(vC, vC); if (d > 1.0) discard; float e = 1.0 - d; vec3 c = mix(mix(uDeep, uFoam, 0.72), uFoam, e) + uSun * smoothstep(0.86, 1.0, vG) * e; gl_FragColor = vec4(c, vA * 0.86 * smoothstep(0.0, 0.8, e));
         #include <tonemapping_fragment>

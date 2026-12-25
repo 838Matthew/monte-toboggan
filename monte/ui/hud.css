@@ -1,7 +1,7 @@
 /* Run display (v60): one kit for everything on screen during a run.
    Navy glass, gold hairline, cream Nunito numerals. Same colours as the menus (v44 kit). */
 html body{--h-glass:rgba(20,30,54,.62);--h-line:rgba(212,175,55,.7);--h-cream:#f8efd9;--h-gold:#f0c95a;--h-terra:#c9542c;--h-sh:0 4px 14px rgba(6,10,24,.38);--h-t:calc(10px + env(safe-area-inset-top));--h-l:calc(14px + env(safe-area-inset-left));--h-r:calc(14px + env(safe-area-inset-right))}
-html body #hud,html body #gs,html body #toast,html body #gcn,html body #gsm{font-family:Nunito,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+html body #hud,html body #gs,html body #gcn,html body #gsm{font-family:Nunito,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
 
 /* progress along the route: thin gold line on navy */
 html body #prog{height:4px!important;background:rgba(20,30,54,.55)!important}
@@ -52,15 +52,15 @@ html body #enw{bottom:calc(14px + env(safe-area-inset-bottom))!important;width:1
 html body #en{background:linear-gradient(90deg,#d4af37,#f6dd8c)!important;border-radius:3px}
 
 /* short messages */
-html body #toast{top:calc(112px + env(safe-area-inset-top))!important;font:900 13px/1 Nunito,system-ui,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--h-cream)!important;background:var(--h-glass)!important;border:1.5px solid var(--h-line)!important;border-radius:16px!important;padding:8px 14px!important;box-shadow:var(--h-sh)!important;text-shadow:none!important;white-space:nowrap;max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
 html body 
 
 /* small phones */
 @media (max-width:379px){html body #hpw{width:112px!important}html body #gsv{font-size:30px!important}html body #kmh{font-size:44px!important}}
 /* tablets: a little larger, further from the edges */
-@media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + env(safe-area-inset-top));--h-l:calc(22px + env(safe-area-inset-left));--h-r:calc(22px + env(safe-area-inset-right))}html body #toast{top:calc(132px + env(safe-area-inset-top))!important;font-size:16px!important;padding:10px 18px!important}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + env(safe-area-inset-left))!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}html body #hud>div:last-child .u{font-size:15px!important}
+@media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + env(safe-area-inset-top));--h-l:calc(22px + env(safe-area-inset-left));--h-r:calc(22px + env(safe-area-inset-right))}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + env(safe-area-inset-left))!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}html body #hud>div:last-child .u{font-size:15px!important}
 /* v60: on an iPad the whole top display is 1.4 times larger (it was phone-sized on a big screen) */
-html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,html body #gs,html body #enw,html body #mini,html body #pbtn,html body #toast,#pkT{zoom:1.4}}
+html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,html body #gs,html body #enw,html body #mini,html body #pbtn,#say{zoom:1.4}}
 
 /* Speed streaks. Soft, uneven shafts at the screen edges only, and only when really moving (above about 60 km/h, or on a boost).
    Before: hair-thin white lines every 9 degrees over the whole screen from walking pace, which read as scratches on the picture. */
@@ -125,7 +125,6 @@ html body #hud>div:first-child.tg #time{transform:translateY(-1px)}
 html body #gcn s{text-decoration:none;opacity:.62;font-weight:700;margin-left:1px}
 html body #gcn.hit{animation:hitG .7s cubic-bezier(.2,1.5,.4,1)}
 @keyframes hitG{30%{transform:scale(1.28);background:linear-gradient(180deg,#f6cf62,#d99a1e);color:#3a2404}}
-html body #toast img.si{height:16px;margin:-3px 5px -3px 0;vertical-align:middle}
 /* the combo and coin pills sit on one line; a light evening shade at the very top keeps the score readable against the sun */
 html body #gsm:not(:empty),html body #gcn{vertical-align:top}
 #hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(150px + env(safe-area-inset-top));background:linear-gradient(rgba(14,16,34,.42),rgba(14,16,34,.2) 45%,rgba(14,16,34,0));pointer-events:none;z-index:-1}
@@ -134,24 +133,34 @@ html body #gsm:empty{display:none!important}
 #cnt{position:fixed;left:50%;top:calc(17% + env(safe-area-inset-top));width:220px;margin-left:-110px;text-align:center;z-index:6;pointer-events:none;font:900 168px/1 Playfair,Georgia,serif;font-variant-numeric:lining-nums;color:#fbf1d8;background:linear-gradient(180deg,#fffaf0 18%,#f7e3b0 62%,#e2b65c 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(94,52,12,.55)) drop-shadow(0 14px 26px rgba(10,8,24,.55));animation:cnt .88s cubic-bezier(.2,.9,.25,1) both}
 @keyframes cnt{0%{opacity:0;transform:scale(1.7)}22%{opacity:1;transform:scale(.97)}32%{transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-26px) scale(.94)}}
 /* food card: the same navy glass as the rest of the run, with the food standing proud of its left edge, and a warm glow round the screen (was a cream pill with a pink ring and a pink flash that looked like an injury) */
-#pkT{position:fixed;left:var(--h-l);top:calc(var(--h-t) + 108px);z-index:6;pointer-events:none;display:flex;align-items:center;gap:8px;height:46px;box-sizing:border-box;padding:0 14px 0 54px;border-radius:23px;border:1.5px solid var(--h-line);background:linear-gradient(180deg,rgba(26,38,68,.88),rgba(15,23,42,.9));color:var(--h-cream);box-shadow:0 12px 30px rgba(6,10,24,.45),inset 0 1px 0 rgba(255,240,200,.14);white-space:nowrap;animation:pkIn 1.7s cubic-bezier(.2,1.15,.4,1) both}
-#pkT img{position:absolute;left:-4px;top:50%;width:56px;height:56px;margin-top:-31px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(4,6,16,.5));animation:pkIc .55s cubic-bezier(.2,1.6,.4,1) both}
-#pkT b{display:block;font:900 15.5px/1.1 Playfair,Georgia,serif;letter-spacing:.005em;color:#f9ecca}
-#pkT i{display:none;margin-top:3px;font:700 12.5px/1.1 Nunito,system-ui,sans-serif;color:rgba(248,239,217,.78)}
-#pkT u{text-decoration:none;font:900 15.5px/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#ffd86b;margin-left:2px;padding-left:10px;border-left:1px solid rgba(212,175,55,.4)}
 #pkG{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 55%,rgba(255,206,120,0) 55%,rgba(255,190,88,.34) 100%);animation:pkG .9s ease-out both}
-@keyframes pkIn{0%{transform:translateX(-40px) scale(.9);opacity:0}14%{transform:translateX(3px) scale(1.02);opacity:1}22%{transform:none}84%{transform:none;opacity:1}100%{transform:translateX(-24px);opacity:0}}
-@keyframes pkIc{0%{transform:scale(.3) rotate(-24deg);opacity:0}100%{transform:none}}
 @keyframes pkG{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 
 /* score words during a run */
 .word{position:fixed;left:50%;top:calc(15.5% + env(safe-area-inset-top));width:400px;height:124px;margin-left:-200px;z-index:6;pointer-events:none;will-change:transform,opacity;animation:wdW 1.05s cubic-bezier(.2,.9,.25,1) both}
 .word svg{display:block;overflow:visible}
 #coach~.word{top:calc(var(--h-t) + 236px)}
-.word.hit{animation-name:wdH}
+/* a knock is a small sticker beside the toboggan, on the side of the nearer wall */
+.word.hit{top:58%;margin:-62px 0 0 -200px;animation-name:wdH}
+.word.hit svg{transform:scale(var(--k,.6));transform-origin:50% 50%}
+.word.hit.lf{left:max(19%,calc(50% - 300px))}.word.hit.rt{left:min(81%,calc(50% + 300px))}
 .word.big{animation-name:wdB}
-.word.small{zoom:.62;top:calc(27% + env(safe-area-inset-top))}
 @keyframes wdW{0%{opacity:0;transform:translateY(16px) scale(.8)}18%{opacity:1;transform:translateY(-2px) scale(1.06)}30%{transform:none}76%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(-16px) scale(.98)}}
 @keyframes wdH{0%{opacity:0;transform:scale(.35) rotate(calc(var(--r)*-2))}14%{opacity:1;transform:scale(1.14) rotate(var(--r))}26%{transform:scale(.97) rotate(var(--r))}36%{transform:scale(1) rotate(var(--r))}78%{opacity:1;transform:scale(1) rotate(var(--r))}100%{opacity:0;transform:translateY(-14px) scale(1.04) rotate(var(--r))}}
 @keyframes wdB{0%{opacity:0;transform:scale(.5)}10%{opacity:1;transform:scale(1.3)}18%{transform:scale(1.18)}88%{opacity:1;transform:scale(1.22)}100%{opacity:0;transform:translateY(-18px) scale(1.15)}}
 #rgap.en{padding:0 10px;color:#ffe2a0}#rgap.en:before{display:none}#rgap.en.up{color:#8ff0ae}
+/* THE LINE: everything said during a run, one message at a time, slim and high up, so the road ahead is never covered */
+#say{position:fixed;left:0;right:0;top:calc(var(--h-t) + 98px);display:flex;justify-content:center;z-index:6;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .22s,transform .22s}
+#say.on{opacity:1;transform:none}
+#say>div{display:flex;align-items:center;gap:8px;height:30px;box-sizing:border-box;max-width:min(62vw,340px);padding:0 14px;border-radius:15px;border:1.5px solid var(--h-line);background:linear-gradient(180deg,rgba(26,38,68,.80),rgba(15,23,42,.84));box-shadow:0 6px 16px rgba(6,10,24,.35);white-space:nowrap;animation:syIn .34s cubic-bezier(.2,1.3,.4,1) both}
+#say.pic>div{padding-left:5px}
+#say img{width:30px;height:30px;margin:-4px 0;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(4,6,16,.5))}
+#say b{overflow:hidden;text-overflow:ellipsis;font:800 13.5px/1 Nunito,system-ui,sans-serif;letter-spacing:.02em;color:#f9ecca}
+#say u{text-decoration:none;font:900 13.5px/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#ffd86b;padding-left:9px;border-left:1px solid rgba(212,175,55,.4)}
+#say.win b{color:#ffe3a0}#say.star b{color:#ffe3a0}#say.star img{width:22px;height:22px;margin:0 0 0 4px}
+#say.warn>div{border-color:rgba(255,190,96,.9);background:linear-gradient(180deg,rgba(148,72,24,.88),rgba(112,48,18,.9))}#say.warn b{color:#fff3dc}
+@keyframes syIn{0%{transform:scale(.86);opacity:0}100%{transform:none;opacity:1}}
+/* a combo grows inside its own badge */
+html body #gsm.up{animation:gsUp .62s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gsUp{0%{transform:none}28%{transform:scale(1.28);filter:brightness(1.35)}100%{transform:none}}
+body.home #say{opacity:0}

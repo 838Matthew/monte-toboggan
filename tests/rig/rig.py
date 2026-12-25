@@ -33,6 +33,7 @@ def seg(P, a, b): # distance to a line piece and how far along it
 def seg_v(P, a, b): # from the line to the point, one long
     a, b = np.asarray(a, 'f8'), np.asarray(b, 'f8'); d = b - a; t = np.clip(((P - a) @ d) / (d @ d), 0, 1); v = P - (a + t[:, None] * d); return v / np.linalg.norm(v, axis=1, keepdims=True).clip(1e-9)
 FING = {'tomas': [((.31, -.12, .16), (.35, -.20, .275), .02), ((.29, -.12, .18), (.325, -.20, .30), .016)]}
+CUFF = {'ricardo': .15, 'tomas': .19}  # where the shorts end
 HEM = {'ricardo': .24, 'tomas': .19}  # in front of this the knee is bare: skin against skin, only the creases can tell
 nm_ = str; FOLD = {'amelia': True}; VV = {}; LAB = {}
 def smooth(a, b, x): x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
@@ -218,16 +219,18 @@ def build(name, P, N, T, I, pic):
     mp_ = f'{MAPS}/rm_{name}.webp'
     if name != 'sofia' and os.path.exists(mp_): R = np.round(np.asarray(Image.open(mp_).convert('L').resize((1024, 1024), Image.NEAREST)) / 60).astype(int); k = R[(uv[:,1] % 1 * 1023).astype(int), (uv[:,0] % 1 * 1023).astype(int)]; cls = np.where(k == 1, 1, np.where(k == 2, 2, 0)); cls[(cls > 0) & arm & (c[:,2] > l['wr'][2] + .02)] = 0
     else: cls = np.where(skin > .5, 0, np.where(c[:,1] < l['wr'][1] + .06, 2, 1))
-    bare = (c[:,2] > HEM.get(name, 9)) | (name == 'sofia') & (c[:,1] > .2); cls[(cls == 0) & ~arm & ~bare] = 2; cls = np.where((cls == 2) & arm, np.where(skin > .5, 0, 1), cls)
+    bare = (c[:,2] > HEM.get(name, 9)) | (name == 'sofia') & (c[:,1] > .2); wst = l['pe'][1] + (.12 if name != 'amelia' else 9); odd = (cls == 0) & ~arm & ~bare & (c[:,1] > wst) & (dseam < .16); cls[(cls == 0) & ~arm & ~bare] = np.where(c[(cls == 0) & ~arm & ~bare][:,1] > wst, 1, 2); # skin colour on the side of a shirt is only the arm that lay there
+    cls = np.where((cls == 2) & arm, np.where(skin > .5, 0, 1), cls)
     med = [None] * 3; ref = [None] * 3
     for k in range(3):
         q = nf_[(cls[nf_] == k) & (dseam[nf_] > .03) & (dseam[nf_] < .2)]; q = q[arm[q] | (skin[q] < .45) | (k == 0)]
         if len(q) < 40: continue
         q = q[Yc[q] > np.median(Yc[q]) * .7]; med[k] = np.median(col[q], 0); near = q[np.linalg.norm(ch[q] - np.median(ch[q], 0), axis=1) < .03]; near = near if len(near) else q; ref[k] = near[np.argsort(Yc[near])[int(len(near) * .93)]]
     med = [m if m is not None else med[1] if med[1] is not None else med[2] for m in med]; ref = [q if q is not None else ref[1] if ref[1] is not None else ref[2] for q in ref]; mY = np.array([m.mean() for m in med])
+    px_ = (uv % 1 * 1023).astype(int).clip(1, 1022); flat = np.stack([np.abs(img[px_[:,1] + dy, px_[:,0] + dx] - col).max(1) for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0))]).max(0); hd_ = np.nonzero(ok & (c[:,1] > l['nk'][1]) & (flat < .03))[0]; ref[0] = hd_[np.argmax(col[hd_].min(1))]; print(name, 'lightest place on the face', col[ref[0]].round(2))  # the painted colours are made by darkening one spot of the picture, so for skin that spot has to be lighter than any skin
     d2 = np.minimum(seg(c, np.array(l['wr']), np.array(l['tip']))[0], seg(c, np.array(l['wr']) * [-1, 1, 1], np.array(l['tip']) * [-1, 1, 1])[0]); top_ = arm & (n[:,1] > .12) & (d2 < l['ra'][2] * 2.4) & (c[:,2] > l['wr'][2])
-    off = (Yc < mY[cls] * .84) | (Yc > mY[cls] * 1.25) | (np.linalg.norm(ch - np.stack([[(m[0] - m[2]) / (m.sum() + .06), (m[1] - m[2]) / (m.sum() + .06)] for m in med])[cls], axis=1) > .035); sel = ok & ~top_ & ((dseam < .02) | (dseam < .075) & off | arm & (dseam < .4) & (Yc < mY[cls] * .8) & (n[:,1] < .35)); sel &= ~((c[:,1] > l['sh'][1] - .06))
-    qs = np.nonzero(sel)[0]; clean = ok & ~sel & (Yc > mY[cls] * .72) & ~(top_ & (dseam < .012))
+    off = (Yc < mY[cls] * .84) | (Yc > mY[cls] * 1.25) | (np.linalg.norm(ch - np.stack([[(m[0] - m[2]) / (m.sum() + .06), (m[1] - m[2]) / (m.sum() + .06)] for m in med])[cls], axis=1) > .035); sel = ok & ~top_ & ((dseam < .02) | (dseam < .075) & off | arm & (dseam < .4) & (Yc < mY[cls] * .8) & (n[:,1] < .35)); sel |= ok & odd; sel |= ok & (name in HEM) & ~arm & bare & (cls == 0) & (dseam < .055); sel &= ~((c[:,1] > l['sh'][1] - .06))
+    qs = np.nonzero(sel)[0]; clean = ok & ~sel & (Yc > mY[cls] * np.where(~arm & (cls == 1) & (name in HEM), .42, np.where(arm & (cls == 0), .45, .72))) & ~(top_ & (dseam < .012)); clean |= ok & ~sel & ~arm & bare & (cls == 0) & (Yc > mY[0] * .3)
     Fp = np.concatenate([F2[qs]] + [w.reshape(-1, 3) for w in fillW]); pa = np.concatenate([arm[qs]] + side_).astype(bool); pc = np.concatenate([c[qs]] + [p.reshape(-1, 3, 3).mean(1) for p in fillP]); nx = len(X); sm = [np.zeros((nx, 3)) for _ in range(3)]; ct = np.zeros((nx, 3))
     qc = np.nonzero(clean)[0]
     for k in range(3):
@@ -236,20 +239,56 @@ def build(name, P, N, T, I, pic):
     ed = np.concatenate([Fp[:, [0,1]], Fp[:, [1,2]], Fp[:, [2,0]]]); ed = np.unique(np.sort(ed, 1), axis=0); i_, j_ = ed[:,0], ed[:,1]; g_ = 1 / np.linalg.norm(X[i_] - X[j_], axis=1).clip(1e-3)
     def spread(v, fixed, base, eps, it=500): # v (points x 3): fixed points keep their value, the rest take the mean of their neighbours
         D = np.bincount(i_, g_, nx) + np.bincount(j_, g_, nx); e0 = eps * D + 1e-9; x = np.where(fixed[:, None], v, base); fr = np.nonzero(~fixed & (D > 0))[0]
-        for _ in range(it): y = np.stack([np.bincount(i_, g_ * x[j_, q], nx) + np.bincount(j_, g_ * x[i_, q], nx) for q in range(3)], 1); x[fr] = (y[fr] + e0[fr, None] * base) / (D[fr] + e0[fr])[:, None]
+        for _ in range(it): y = np.stack([np.bincount(i_, g_ * x[j_, q], nx) + np.bincount(j_, g_ * x[i_, q], nx) for q in range(3)], 1); x[fr] = (y[fr] + e0[fr, None] * (base[fr] if np.ndim(base) > 1 else base)) / (D[fr] + e0[fr])[:, None]
         return x
-    tot = ct.sum(1); kind = spread(ct / tot.clip(1)[:, None], tot > 0, np.zeros(3), 1e-5); shade = [spread(sm[k] / ct[:, k].clip(1)[:, None], ct[:, k] > 0, med[k], .002) for k in range(3)]
-    kf = kind[Fp].mean(1); pb = (pc[:,2] > HEM.get(name, 9)) | (name == 'sofia') & (pc[:,1] > .2) & (np.abs(pc[:,0]) > .1); kf[~pa & ~pb, 0] = -1; kf[~pa & pb & (pc[:,2] > .1)] = [1, 0, 0]; kf[pa, 2] = -1; kf[pa & (pc[:,2] > l['wr'][2] + .015)] = [1, 0, 0]; kf = kf.argmax(1)
-    v3 = np.concatenate([I2[qs].reshape(-1)]) if len(qs) else np.zeros(0, int); PP, NN, WW = np.concatenate(P2), np.concatenate(N2), np.concatenate(W2); nb0 = len(PP); PQ = np.concatenate([PP[v3]] + fillP); NQ = np.concatenate([NN[v3]] + fillN); WQ = Fp.reshape(-1); kv = np.repeat(kf, 3); rc = col[ref]; CQ = np.stack([shade[k][WQ] / rc[k].clip(.02) for k in range(3)])[kv, np.arange(len(WQ))].clip(0, 1); TQ = uv[np.array(ref)][kv]
+    tot = ct.sum(1); kind = spread(ct / tot.clip(1)[:, None], tot > 0, np.zeros(3), 1e-5); lg_ = ok & ~arm & (cls == 0) & (c[:,2] > .1) & (c[:,1] < l['kn'][1] - .04) & (c[:,1] > l['an'][1] + .15); b0 = np.tile(med[0], (nx, 1)); bdy = np.ones(nx, bool); bdy[Fp[pa]] = False
+    if name in HEM: b0[bdy] = np.median(col[lg_], 0) * 1.12; print(name, 'leg colour', b0[bdy][0].round(2), 'hand', med[0].round(2))
+    shade = [spread(sm[k] / ct[:, k].clip(1)[:, None], ct[:, k] > 0, b0 if k == 0 else med[k], .05 if k == 0 and name in HEM else .002) for k in range(3)]
+    pb = (pc[:,2] > CUFF.get(name, 9)) | (name == 'sofia') & (pc[:,1] > .2) & (np.abs(pc[:,0]) > .1); only0 = np.where(pa, pc[:,2] > l['wr'][2] + .015, pb & (pc[:,2] > .1)); two = np.where(pa | pb, 0, 1); oth = two + 1; knee = (name in HEM) & ~pa & (pc[:,1] < l['pe'][1] + .10) & (pc[:,2] > l['hip'][2] + .1); two[knee] = 0; oth[knee] = 2; only0 = only0 & ~knee  # each face is one of two things: skin or top, or top and trousers
+    v3 = I2[qs].reshape(-1) if len(qs) else np.zeros(0, int); PP, NN, WW = np.concatenate(P2), np.concatenate(N2), np.concatenate(W2); nb0 = len(PP); PQ = np.concatenate([PP[v3]] + fillP).reshape(-1, 3, 3); NQ = np.concatenate([NN[v3]] + fillN).reshape(-1, 3, 3)
+    # where one colour ends and the next begins the triangles are divided along a smooth line, so a cuff has a clean edge
+    fv = kind[Fp][np.arange(len(Fp))[:, None], np.arange(3)[None], two[:, None]] - kind[Fp][np.arange(len(Fp))[:, None], np.arange(3)[None], oth[:, None]]; fv[only0] = 1; fv[knee] = (X[Fp[knee]][:, :, 2] - CUFF.get(name, 9)) * 10; fv = np.where(np.abs(fv) < 1e-6, 1e-6, fv)
+    oF, oP, oN, oK, oA = [], [], [], [], []; newX, newS, seen, xe = [], [[], [], []], {}, []
+    for q in range(len(Fp)):
+        g3 = fv[q] > 0; k0 = int(two[q]); k1 = int(oth[q])
+        if g3.all() or not g3.any(): oF.append(Fp[q].tolist()); oP.append(PQ[q]); oN.append(NQ[q]); oK.append(k0 if g3[0] else k1); oA.append(pa[q]); continue
+        i = int(np.argmax(g3)) if g3.sum() == 1 else int(np.argmin(g3)); j, m_ = (i + 1) % 3, (i + 2) % 3; W3 = Fp[q].tolist(); pt = []
+        for h_ in (j, m_):
+            t_ = fv[q][i] / (fv[q][i] - fv[q][h_]); ek = (min(W3[i], W3[h_]), max(W3[i], W3[h_]), k0, k1)
+            if ek not in seen:
+                seen[ek] = nx + len(newX); newX.append(X[W3[i]] * (1 - t_) + X[W3[h_]] * t_); xe.append((W3[i], W3[h_]))
+                for z_ in range(3): newS[z_].append(shade[z_][W3[i]] * (1 - t_) + shade[z_][W3[h_]] * t_)
+            pt.append((seen[ek], PQ[q][i] * (1 - t_) + PQ[q][h_] * t_, NQ[q][i] * (1 - t_) + NQ[q][h_] * t_))
+        co = {0: (W3[i], PQ[q][i], NQ[q][i]), 1: (W3[j], PQ[q][j], NQ[q][j]), 2: (W3[m_], PQ[q][m_], NQ[q][m_])}; ki = k0 if g3[i] else k1; ko = k0 + k1 - ki
+        for tri, kk in (((co[0], pt[0], pt[1]), ki), ((pt[0], co[1], co[2]), ko), ((pt[0], co[2], pt[1]), ko)): oF.append([v[0] for v in tri]); oP.append(np.array([v[1] for v in tri])); oN.append(np.array([v[2] for v in tri])); oK.append(kk); oA.append(pa[q])
+    if newX: X = np.concatenate([X, np.array(newX)]); Nw = np.concatenate([Nw, np.array([Nw[a_] + Nw[b_] for a_, b_ in xe])]); shade = [np.concatenate([shade[z_], np.array(newS[z_])]) for z_ in range(3)]
+    Fp = np.array(oF); kf = np.array(oK); PQ = np.array(oP).reshape(-1, 3); NQ = np.array(oN).reshape(-1, 3); WQ = Fp.reshape(-1); Fw = Fw + [Fp]
+    kv = np.repeat(kf, 3); rc = col[ref]; CQ = np.stack([shade[k][WQ] / rc[k].clip(.02) for k in range(3)])[kv, np.arange(len(WQ))].clip(0, 1); TQ = uv[np.array(ref)][kv]
     # points that are the same in every way are kept once
     key = np.round(np.concatenate([PQ * 1e4, NQ * 60, TQ * 1e4, CQ * 255], 1)).astype(np.int64); _, f1, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1); I2 = np.delete(I2, qs, 0)
     P = np.concatenate([PP, PQ[f1]]); N = np.concatenate([NN, NQ[f1]]); T = np.concatenate(T2 + [TQ[f1]]); Wn = np.concatenate([WW, WQ[f1]]); C = np.concatenate([np.ones((nb0, 3)), CQ[f1]]); I = np.concatenate([I2, nb0 + inv.reshape(-1, 3)]); Fw = np.concatenate(Fw)
     used = np.unique(I); rm = np.full(len(P), -1); rm[used] = np.arange(len(used)); I = rm[I]; P, N, T, Wn, C = P[used], N[used], T[used], Wn[used], C[used]; print(name, 'cleaned', len(qs), 'colour classes', np.bincount(kf, minlength=3).tolist())
+    # light runs over the closed openings without an edge: near them the surface directions are worked out afresh and evened out
+    G_ = Wn[I]; tch = np.zeros(len(X), bool); tch[np.unique(np.concatenate([w for w in fillW]))] = True; tch[WQ] = True; eg = np.concatenate([G_[:, [0,1]], G_[:, [1,2]], G_[:, [2,0]]]); r_ = tch.copy()
+    for _ in range(2): r2_ = r_.copy(); r2_[eg[r_[eg[:,0]], 1]] = True; r2_[eg[r_[eg[:,1]], 0]] = True; r_ = r2_
+    isA = np.zeros(len(X), bool); isA[F2[arm].ravel()] = True
+    for a_, b_, q in owner: isA[a_:b_] = q != 0
+    r_ &= ~(isA & (X[:,2] > l['wr'][2])) # the hands stay as they were photographed
+    fn = np.cross(P[I[:,1]] - P[I[:,0]], P[I[:,2]] - P[I[:,0]]); Ng = np.zeros_like(X); [np.add.at(Ng, G_[:, q], fn) for q in range(3)]; Ng /= np.linalg.norm(Ng, axis=1, keepdims=True).clip(1e-12); Nf = np.zeros_like(X); np.add.at(Nf, Wn, N); Nf /= np.linalg.norm(Nf, axis=1, keepdims=True).clip(1e-12); Nx = np.where(tch[:, None], Ng, Nf); i_, j_ = eg[:,0], eg[:,1]
+    for _ in range(14 if name != 'amelia' else 5):
+        s_ = np.stack([np.bincount(i_, Nx[j_, q], len(X)) + np.bincount(j_, Nx[i_, q], len(X)) for q in range(3)], 1); s_ /= (np.bincount(i_, minlength=len(X)) + np.bincount(j_, minlength=len(X))).clip(1)[:, None]; Nx = np.where(r_[:, None], Nx * .4 + .6 * s_, Nx); Nx /= np.linalg.norm(Nx, axis=1, keepdims=True).clip(1e-12)
+    # thin spikes left where cloth was cut are drawn in
+    far = tch & (X[:,2] < l['wr'][2] - .02) & (X[:,1] > l['wr'][1] + .05); Xs = X.copy(); dg = (np.bincount(i_, minlength=len(X)) + np.bincount(j_, minlength=len(X))).clip(1)[:, None]
+    for _ in range(12):
+        mn = np.stack([np.bincount(i_, Xs[j_, q], len(X)) + np.bincount(j_, Xs[i_, q], len(X)) for q in range(3)], 1) / dg; dv = np.linalg.norm(Xs - mn, axis=1); mv = far & (dv > .011) & (dv < .07); Xs[mv] = Xs[mv] * .4 + mn[mv] * .6
+    P = P + (Xs - X)[Wn]; print(name, 'spikes drawn in', int((np.linalg.norm(Xs - X, axis=1) > .004).sum()), 'most', round(float(np.linalg.norm(Xs - X, axis=1).max()), 3)); X = Xs
+    N = np.where(r_[Wn][:, None], Nx[Wn], N)
     print(name, 'openings closed:', info, 'points', len(P), 'triangles', len(I), flush=True)
     # which arm each welded point belongs to
     al = np.zeros(len(X), int); al[F2[arm].ravel()] = np.repeat(lab[arm], 3)
     e = np.concatenate([Fw[:, [0,1]], Fw[:, [1,2]], Fw[:, [2,0]]])
     for lo, hi, q in owner: al[lo:hi] = q
+    for k_, (a_, b_) in enumerate(xe): al[nx + k_] = al[a_]
     vc = np.zeros((len(X), 3)); cnt = np.zeros(len(X)); q = np.nonzero(ok)[0]
     for k in range(3): np.add.at(vc, F2[q, k], col[q]); np.add.at(cnt, F2[q, k], 1)
     vc /= cnt.clip(1)[:, None]

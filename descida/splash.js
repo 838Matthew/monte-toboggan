@@ -33,14 +33,14 @@ window.SPLASH = (THREE) => {
         float st = v * 3.0 - vAge * 1.6, grow = 1.0 + vAge * 0.8;                            /* threads of water run up the sheet and pull apart as it widens */
         float big = vn(vec2(a * 26.0, st * 0.9 + uSeed), 26.0), mid = vn(vec2(a * 96.0, st * 1.5 + 9.0), 96.0), thr1 = vn(vec2(a * 260.0, st * 3.2 + 17.0), 260.0), fine = vn(vec2(a * 720.0, st * 26.0 + 31.0), 720.0), bead = vn(vec2(a * 420.0, v * 46.0 - vAge * 9.0 + 5.0), 420.0);
         float n = big * 0.30 + mid * 0.30 + thr1 * 0.26 + fine * 0.14;
-        float thin = clamp(vAge * 0.62 + v * 0.30 - 0.10, 0.0, 1.2), th = mix(0.12, 0.70, thin);   /* the sheet thins as it spreads: holes open from the lip down, then only threads and beads are left */
+        float thin = clamp(vAge * 0.62 + v * 0.30 - 0.10, 0.0, 1.2), th = mix(0.12, 0.70, thin) + 0.62 * v * v * v * v;   /* the sheet thins as it spreads: holes open from the lip down, then only threads and beads are left */
         float body = smoothstep(th, th + 0.09, n), rim = body * (1.0 - smoothstep(th + 0.05, th + 0.22, n)), spray = smoothstep(0.70, 0.86, bead) * smoothstep(th - 0.20, th - 0.02, n) * smoothstep(0.12, 0.4, thin);
         vec3 V = normalize(cameraPosition - vW), N = normalize(vN); if (dot(N, V) < 0.0) N = -N;
         N = normalize(N + 1.3 * vec3(mid - 0.5, 0.35 * (thr1 - 0.5), thr1 - 0.5));
         float fr = pow(1.0 - max(0.0, dot(N, V)), 3.0), dif = 0.5 + 0.5 * dot(N, uSunD), sp = pow(max(0.0, dot(reflect(-uSunD, N), V)), 40.0), thr = pow(max(0.0, dot(-V, uSunD)), 3.0);   /* glints, and the light coming through it */
         float air = clamp((fine - 0.5) * 1.3 + (thr1 - 0.42) * 1.2 + rim * 0.5 + thin * 0.7 + vUp * 0.45 + 0.12, 0.0, 1.0);   /* air beaten into the water: clear and dark low down, white and broken near the lip */
         vec3 c = mix(uDeep * (0.7 + 0.6 * mid) + uFoam * fr * 0.35, uFoam * (0.40 + 0.75 * dif) * (0.72 + 0.5 * fine), air) + uSun * (sp * 1.6 + thr * 0.3 * (1.0 - air));
-        float al = max(body * mix(0.42, 0.92, air), spray * 0.85) * smoothstep(-0.02, 0.14 + 1.3 * smoothstep(0.5, 1.15, vAge), vY) * (1.0 - smoothstep(0.8, 1.3, vAge)) * smoothstep(0.0, 0.05, vAge) * (1.0 - 0.75 * smoothstep(0.86, 1.0, vUp));
+        float al = max(body * mix(0.42, 0.92, air), spray * 0.85) * smoothstep(-0.02, 0.14 + 1.3 * smoothstep(0.5, 1.15, vAge), vY) * (1.0 - smoothstep(0.8, 1.3, vAge)) * smoothstep(0.0, 0.05, vAge) * (1.0 - smoothstep(0.80, 0.98, vUp)); /* the lip is never a clean edge: it breaks up into threads before it ends */
         if (al < 0.01) discard; gl_FragColor = vec4(c, al);
         #include <tonemapping_fragment>
         #include <encodings_fragment>

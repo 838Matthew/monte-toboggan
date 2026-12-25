@@ -1,0 +1,1 @@
+bash /tmp/down.sh $1; sleep 1; bash /tmp/up63.sh $1 "crs=99"; curl -s -X POST localhost:$1/eval --data-binary "(async()=>{window.__paused=false;__play(99);await new Promise(r=>setTimeout(r,2500));return __g.S.state})()"; rm -rf $2; mkdir -p $2; setsid nohup bash /tmp/ef2.sh $1 $2 $3 $4 $5 $6 > $2.log 2>&1 &

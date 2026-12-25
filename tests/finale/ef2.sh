@@ -1,0 +1,2 @@
+# ef2.sh PORT out frames ev from s : the ending from a later place on the pier
+EVERY=${4:-4} FROM=${5:-0} PORT=$1 python3 /tmp/film8.py $2 $3 "window.__paused=true;S.state='run';S.fin=0;S.hp=100;S.s=$6-1;S.x=0;S.vx=0;S.v=14;S.auto=true;for(let k=0;k<20;k++){S.hp=100;S.v=.01;S.s=$6-1;__sim(1/60);__ucam(1/60)}window.__paused=false;await new Promise(r=>setTimeout(r,700));window.__paused=true;document.querySelectorAll('.pop').forEach(e=>e.remove());S.s=$6;S.v=14;S.time=8" "S.hp=100;S.auto=true"

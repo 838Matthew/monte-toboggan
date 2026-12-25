@@ -84,21 +84,11 @@
 </head>
 <body>
 <style>
-#load{position:fixed;inset:0;z-index:99;background:radial-gradient(120% 80% at 50% 38%,#1d3152 0%,#0d1524 60%,#080d18 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .45s;overflow:hidden}
-#load .ic{width:136px;height:136px;border-radius:31px;background:url(icons/icon-512.png) center/cover,url(icons/icon-192.png) center/cover;box-shadow:0 18px 40px #000a,0 0 0 1px #ffffff22 inset;animation:icIn 1.15s cubic-bezier(.2,.9,.25,1) both,icRock 2.6s ease-in-out 1.15s infinite;transform-origin:50% 85%}
-#load .sh{width:120px;height:16px;margin-top:14px;border-radius:50%;background:#000;filter:blur(9px);opacity:.55;animation:shIn 1.15s ease-out both}
-#load .tt{margin-top:22px;font:700 25px Playfair,Georgia,serif;color:#f6e7c4;letter-spacing:.02em;text-shadow:0 2px 10px #000;animation:upIn .7s ease-out .75s both}
-#load .sb{margin-top:6px;font:500 13px Nunito,system-ui;color:#ffffffa8;letter-spacing:.14em;text-transform:uppercase;animation:upIn .7s ease-out .95s both}
-#load .br{margin-top:34px;width:min(62vw,260px);height:6px;border-radius:6px;background:#ffffff22;overflow:hidden;animation:upIn .6s ease-out 1.15s both}
-#ldb{width:4%;height:100%;border-radius:6px;background:linear-gradient(90deg,#ffb13a,#ffd98a);transition:width .3s}
-#load .ln{position:absolute;left:-30%;width:40%;height:2px;background:linear-gradient(90deg,#fff0,#ffffff55,#fff0);transform:rotate(-14deg);animation:ln 1.6s linear infinite}
-@keyframes icIn{0%{transform:translate(-120vw,-34vh) rotate(-24deg) scale(.7);opacity:0}55%{transform:translate(10px,6px) rotate(7deg) scale(1.06,.94);opacity:1}72%{transform:translate(-4px,-10px) rotate(-4deg) scale(.97,1.04)}86%{transform:translate(1px,2px) rotate(2deg) scale(1.02,.98)}100%{transform:none}}
-@keyframes icRock{0%,100%{transform:rotate(-2.2deg) translateY(0)}50%{transform:rotate(2.2deg) translateY(-5px)}}
-@keyframes shIn{0%,45%{opacity:0;transform:scale(.3)}100%{opacity:.55;transform:none}}
+#load{position:fixed;inset:0;z-index:101;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:opacity .45s;overflow:hidden}
+#ldb{width:4%;transition:width .3s}
 @keyframes upIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes ln{from{transform:translate(0,0) rotate(-14deg)}to{transform:translate(380%,90vw) rotate(-14deg)}}
 </style>
-<link rel="stylesheet" href="ui/opening.css"><script src="ui/opening.js"></script><link rel="stylesheet" href="ui/v44.css"><link rel="stylesheet" href="ui/v46.css"><link rel="stylesheet" href="ui/hud.css"><link rel="stylesheet" href="ui/menu.css"><script src="ui/v44.js"></script><script src="ui/v46.js"></script>
+<link rel="stylesheet" href="ui/opening.css"><script src="ui/opening.js"></script><link rel="stylesheet" href="ui/v44.css"><link rel="stylesheet" href="ui/v46.css"><link rel="stylesheet" href="ui/scene.css"><link rel="stylesheet" href="ui/hud.css"><link rel="stylesheet" href="ui/menu.css"><script src="ui/v44.js"></script><script src="ui/scene.js"></script>
 <style>
 #trav{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:radial-gradient(120% 80% at 50% 36%,#22375c 0%,#0e1728 62%,#070b15 100%);opacity:0;transition:opacity .4s;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
 #trav.on{opacity:1}
@@ -121,9 +111,6 @@ window.__trav=function(name,d,from){ if(document.getElementById('trav')) return;
     var iv=setInterval(function(){ var L=document.getElementById('load'), w=L?parseFloat((document.getElementById('ldb')||{style:{}}).style.width)||4:100; i.style.width=w+'%'; b.style.left=w+'%'; if(!L&&Date.now()-t0>1600){ clearInterval(iv); o.style.transition='opacity .5s'; o.classList.remove('on'); setTimeout(function(){o.remove()},520); } },150); }); })();
 </script>
 <div id="load" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">
-<div class="ln" style="top:8%"></div><div class="ln" style="top:34%;animation-delay:.5s;opacity:.6"></div><div class="ln" style="top:58%;animation-delay:1s;opacity:.4"></div>
-<div class="ic"></div><div class="sh"></div>
-<div class="tt">Monte Toboggan Run</div><div class="sb">Funchal · Madeira</div>
 <div class="br"><div id="ldb"></div></div>
 </div>
 <canvas id="c"></canvas>
@@ -138,6 +125,7 @@ window.__trav=function(name,d,from){ if(document.getElementById('trav')) return;
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="food.js"></script>
+<script src="futebol.js"></script>
 <script src="folk.js"></script>
 <script src="dog.js"></script>
 <script src="splash.js"></script>

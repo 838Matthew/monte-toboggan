@@ -1,6 +1,6 @@
 /* menus: play buttons, coin counter, headers. One place for each; the older layers of rules are gone */
 #hmPlay,html body #lvPlay{border:0!important;border-image:none!important;background:url(l46_playw.webp) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;color:#fff4dc!important;font:900 30px/1 Playfair,Georgia,serif!important;text-shadow:0 2px 0 #6e2a12,0 4px 12px rgba(0,0,0,.4)!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));transition:transform .18s var(--k-sp),filter .18s;position:relative;cursor:pointer}
-#hmPlay{width:min(82vw,330px);height:88px;padding:0 0 0 .2em;letter-spacing:.2em;animation:k44U .7s var(--k-out) 1.55s both,k44P 2.4s ease-in-out 2.6s infinite}
+#hmPlay{width:min(82vw,330px);height:88px;padding:0 0 0 .2em;letter-spacing:.2em;animation:k44U .7s var(--k-out) both,k44P 2.4s ease-in-out infinite}
 html body #lvPlay{width:142px;height:82px;flex:none;margin:0;padding:0 0 0 .12em!important;font-size:22px!important;letter-spacing:.12em;background-image:url(l46_plays.webp)!important;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
 #hmPlay:active,html body #lvPlay:active{transform:translateY(3px) scale(.96);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4)) brightness(.9)}
 html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!important;letter-spacing:.05em}
@@ -55,22 +55,13 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 #gfxlost button{margin-top:14px;padding:14px 34px;border:0;border-radius:999px;background:linear-gradient(#e0693f,#c24a26);color:#fff6e4;font:800 17px/1 Nunito,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
 /* tablets held upright: the painting fills the top edge, and the riders sit clear of the buttons */
 @media (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1) and (min-width:600px){
-html body #hm[data-sec=home]{background:#0b1230}
-html body #hmArt{background-position:50% -14vw}
-html body #hm:before{background:linear-gradient(rgba(11,18,48,.6) 0,rgba(11,18,48,0) 24vw),linear-gradient(rgba(11,18,48,0) 88vw,#0b1230 116vw)}
 html body #hm #hmMain{bottom:calc(52px + env(safe-area-inset-bottom))!important}
-html body #hm #h46{top:calc(env(safe-area-inset-top) + 44px)!important}
 html body #hm #lvD{justify-content:center}
 html body #hm #shTabs{-webkit-mask-image:none;mask-image:none}
 }
 /* wide screens (MacBook, iPad on its side): the picture on one side, everything you press on the other */
 @media (min-aspect-ratio:1/1) and (min-height:600px){
 html body #hm{--side:clamp(380px,32vw,500px)}
-html body #hm[data-sec=home]{background:radial-gradient(120% 130% at 78% 45%,#1b2550 0,#0f1738 45%,#090e24 100%)}
-html body #hmArt{inset:0 0 0 auto;width:68vw;background-position:50% 74%;background-size:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.18) 10%,rgba(0,0,0,.7) 22%,#000 32%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.18) 10%,rgba(0,0,0,.7) 22%,#000 32%);transform-origin:60% 60%}
-html body #hm:before{background:linear-gradient(rgba(9,14,36,.5) 0,rgba(9,14,36,0) 18vh),linear-gradient(rgba(9,14,36,0) 82vh,rgba(9,14,36,.55) 100vh)}
-html body #hm #h46{left:4vw;right:auto;width:36vw;top:15vh!important}
-html body #hm #h46 .lg{width:min(34vw,62vh)!important}
 html body #hm #hmMain{left:4vw;right:auto;width:36vw;bottom:15vh!important}
 html body #hm .ph{position:absolute;left:0;right:0;top:0;z-index:5}
 html body #hm .pan{display:block}

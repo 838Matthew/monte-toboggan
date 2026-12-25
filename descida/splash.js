@@ -67,6 +67,6 @@ window.SPLASH = (THREE) => {
   return { make,
     /* o: x y z where it lands, fx fz the way it was going, k its size, wait seconds before it starts, night, sun = direction to the light */
     start(g, o) { const U = g.userData.U; g.position.set(o.x, o.y, o.z); U.uF.value.set(o.fx, o.fz); U.uK.value = o.k; U.uSeed.value = o.seed || 0; U.uT.value = 0; U.uSunD.value.copy(o.sun).normalize(); g.userData.t = -(o.wait || 0);
-      if (o.night) { U.uDeep.value.setRGB(0.030, 0.052, 0.085); U.uFoam.value.setRGB(0.56, 0.60, 0.64); U.uSun.value.setRGB(0.8, 0.9, 1.0); } else { U.uDeep.value.setRGB(0.10, 0.20, 0.21); U.uFoam.value.setRGB(0.90, 0.80, 0.68); U.uSun.value.setRGB(1.0, 0.62, 0.30); } },
+      if (o.night) { U.uDeep.value.setRGB(0.030, 0.052, 0.085); U.uFoam.value.setRGB(0.56, 0.60, 0.64); U.uSun.value.setRGB(0.8, 0.9, 1.0); } else { U.uDeep.value.setRGB(0.05, 0.25, 0.42); U.uFoam.value.setRGB(0.84, 0.91, 0.98); U.uSun.value.setRGB(1.0, 0.70, 0.42); /* lit by the blue overhead, warm only where the sun strikes: in all-warm colours it looked like straw */ } },
     tick(g, dt) { if (g.userData.t < -8) return; const t = (g.userData.t += dt); g.visible = t >= 0 && t < 1.9; g.userData.U.uT.value = Math.max(0, t); if (t > 1.9) { g.visible = false; g.userData.t = -9; } } };
 };

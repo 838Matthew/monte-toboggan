@@ -1,6 +1,8 @@
 /* the small wicker bar while the game saves itself */
 #ofb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));width:min(44vw,170px);aspect-ratio:1185/245;z-index:98;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));transition:opacity .6s}
 #ofb.off{opacity:0}
+/* on the map, in the wardrobe and in the garage the foot of the screen belongs to the cards and buttons: the bar sits under the heading there */
+body.hm:has(#hm:not([data-sec=home])) #ofb{bottom:auto;top:calc(77px + env(safe-area-inset-top));width:min(38vw,150px)}
 .wkb:after{content:'';position:absolute;inset:0;background:var(--wick0) center/100% 100% no-repeat}
 .wkb .bg{position:absolute;left:6.5%;right:6.3%;top:31%;height:38%;background:rgba(40,22,6,.75);border-radius:4px}
 .wkb .fl{position:absolute;left:6.5%;top:31%;height:38%;width:0;max-width:87%;border-radius:4px;background:var(--wick1) left center/auto 100% repeat-x,#e8b04a;transition:width .4s}

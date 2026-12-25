@@ -112,3 +112,5 @@ html body #hm .lvE.sel:not(.lock) b{box-shadow:0 0 0 1px #6b430a,0 0 0 3px #fff6
 .lvE svg{width:29px;height:15px;overflow:visible}.lvE svg path{fill:none;stroke:#4a2606;stroke-width:4.4;stroke-linejoin:round}
 #resP.en #resN b{white-space:nowrap}
 html body #resC #resS{margin-top:13px!important}
+/* the hint sat straight on the patterned rug and could not be read */
+#hm #shHint{left:50%;right:auto;width:max-content;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:rgba(9,16,34,.62);color:#f6ead0}

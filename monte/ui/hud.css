@@ -63,7 +63,7 @@ html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,htm
 
 /* Speed streaks. Soft, uneven shafts at the screen edges only, and only when really moving (above about 60 km/h, or on a boost).
    Before: hair-thin white lines every 9 degrees over the whole screen from walking pace, which read as scratches on the picture. */
-#streaks{position:fixed;inset:-6%;pointer-events:none;opacity:0;z-index:3;
+#streaks{position:fixed;inset:-6%;pointer-events:none;opacity:0;visibility:hidden;z-index:3;
   background:
     repeating-conic-gradient(from 7deg at 50% 56%,rgba(255,244,224,0) 0deg,rgba(255,244,224,0) 9deg,rgba(255,244,224,.2) 10.2deg,rgba(255,244,224,.08) 11deg,rgba(255,244,224,0) 12.5deg,rgba(255,244,224,0) 23deg),
     repeating-conic-gradient(from 0deg at 50% 56%,rgba(255,236,206,0) 0deg,rgba(255,236,206,0) 15deg,rgba(255,236,206,.13) 16.5deg,rgba(255,236,206,0) 18.5deg,rgba(255,236,206,0) 37deg);

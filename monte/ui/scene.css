@@ -9,6 +9,8 @@
 #sc.in .st:before{opacity:0}
 #sc .fl{z-index:2}
 #sc .ly,#sc .dr,#sc .rd,#sc .rk{position:absolute;inset:0;will-change:transform}
+/* every picture is a sheet of its own, no bigger than it is. Drawn into its layer, each layer became a sheet the size of the whole painting (20 MB each on an iPhone, mostly empty) */
+#sc .dr>img,#sc .rd>img,#sc .rk>img{will-change:transform}
 #sc .ly{opacity:0;transition:opacity .7s;transform-origin:52% 46%}
 #sc.in .ly{opacity:1}
 #sc img{position:absolute;display:block;-webkit-user-drag:none}
@@ -25,8 +27,8 @@
 #sc .gl{position:absolute;width:var(--s);aspect-ratio:1;margin:calc(var(--s)*-.5);border-radius:50%;background:radial-gradient(rgba(255,226,150,.85),rgba(255,190,90,.34) 32%,rgba(255,170,70,0) 70%);animation:scGl var(--t,3.4s) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
 @keyframes scGl{0%{opacity:.45;transform:scale(.92)}35%{opacity:.8}52%{opacity:.6}100%{opacity:1;transform:scale(1.06)}}
 /* light on the sea */
-#sc .gn{position:absolute;width:3.4%;height:.34%;border-radius:50%;background:radial-gradient(rgba(255,248,214,.95),rgba(255,236,180,0) 72%);animation:scGn 2.6s ease-in-out infinite;animation-delay:var(--d);opacity:0}
-@keyframes scGn{0%,100%{opacity:0;transform:scaleX(.4)}50%{opacity:.9;transform:scaleX(1.15)}}
+#sc .gn{position:absolute;width:3.4%;height:.34%;border-radius:50%;background:radial-gradient(rgba(255,248,214,.95),rgba(255,236,180,0) 72%);animation:scGn 6.4s ease-in-out infinite;animation-delay:var(--d);opacity:0}
+@keyframes scGn{0%,100%{opacity:0;transform:translateX(-9%) scaleX(.8)}50%{opacity:.62;transform:scaleX(1.05)}}
 /* gulls */
 #sc .bd{position:absolute;left:104%;width:4.6%;aspect-ratio:170/113;animation:scBd var(--t) linear infinite;animation-delay:var(--d)}
 #sc .bd img{width:100%;height:100%;animation:scBb 4.3s ease-in-out infinite alternate}
@@ -41,7 +43,7 @@
 @keyframes scSh{0%{transform:translate3d(0,0,0);opacity:.94}92%{opacity:.94}100%{transform:translate3d(calc(var(--w)*.37),0,0);opacity:0}}
 #sc .bot img{animation:scBo 3.7s ease-in-out infinite alternate;transform-origin:50% 90%}
 @keyframes scBo{from{transform:translateY(-4%) rotate(-3.5deg)}to{transform:translateY(7%) rotate(3.5deg)}}
-#sc .wr{position:absolute;inset:0;width:100%;height:100%}
+#sc .wr{position:absolute;will-change:transform}
 #sc .wr path{fill:none;stroke:#2b2430;stroke-width:2.6;opacity:.75}
 #sc .cb.up{animation:scCu 46s linear infinite;animation-delay:var(--d)}#sc .cb.dn{animation:scCd 52s linear infinite;animation-delay:var(--d)}
 @keyframes scCu{from{transform:translate3d(calc(var(--w)*-.62),calc(var(--w)*.2585),0)}to{transform:none}}

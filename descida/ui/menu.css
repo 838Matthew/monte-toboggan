@@ -53,3 +53,41 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 #gfxlost h2{margin:0;font:700 30px/1.15 Playfair,Georgia,serif;color:#f0d28c}
 #gfxlost p{margin:0;opacity:.86}
 #gfxlost button{margin-top:14px;padding:14px 34px;border:0;border-radius:999px;background:linear-gradient(#e0693f,#c24a26);color:#fff6e4;font:800 17px/1 Nunito,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28)}
+/* tablets held upright: the painting fills the top edge, and the riders sit clear of the buttons */
+@media (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1) and (min-width:600px){
+html body #hm[data-sec=home]{background:#0b1230}
+html body #hmArt{background-position:50% -14vw}
+html body #hm:before{background:linear-gradient(rgba(11,18,48,.6) 0,rgba(11,18,48,0) 24vw),linear-gradient(rgba(11,18,48,0) 88vw,#0b1230 116vw)}
+html body #hm #hmMain{bottom:calc(52px + env(safe-area-inset-bottom))!important}
+html body #hm #h46{top:calc(env(safe-area-inset-top) + 44px)!important}
+html body #hm #lvD{justify-content:center}
+html body #hm #shTabs{-webkit-mask-image:none;mask-image:none}
+}
+/* wide screens (MacBook, iPad on its side): the picture on one side, everything you press on the other */
+@media (min-aspect-ratio:1/1) and (min-height:600px){
+html body #hm{--side:clamp(380px,32vw,500px)}
+html body #hm[data-sec=home]{background:radial-gradient(120% 130% at 78% 45%,#1b2550 0,#0f1738 45%,#090e24 100%)}
+html body #hmArt{inset:0 0 0 auto;width:68vw;background-position:50% 74%;background-size:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.18) 10%,rgba(0,0,0,.7) 22%,#000 32%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.18) 10%,rgba(0,0,0,.7) 22%,#000 32%);transform-origin:60% 60%}
+html body #hm:before{background:linear-gradient(rgba(9,14,36,.5) 0,rgba(9,14,36,0) 18vh),linear-gradient(rgba(9,14,36,0) 82vh,rgba(9,14,36,.55) 100vh)}
+html body #hm #h46{left:4vw;right:auto;width:36vw;top:15vh!important}
+html body #hm #h46 .lg{width:min(34vw,62vh)!important}
+html body #hm #hmMain{left:4vw;right:auto;width:36vw;bottom:15vh!important}
+html body #hm .ph{position:absolute;left:0;right:0;top:0;z-index:5}
+html body #hm .pan{display:block}
+html body #hm #lvMap,html body #hm #shStage{position:absolute;left:0;top:0;bottom:0;right:var(--side)}
+html body #hm #lvSheet,html body #hm #shSheet{position:absolute;right:0;top:0;bottom:0;width:var(--side);box-sizing:border-box;margin:0;border-radius:0;border-top:0;border-left:1px solid rgba(255,255,255,.14);padding:92px 0 28px;box-shadow:-18px 0 44px rgba(0,0,0,.35);display:flex;flex-direction:column}
+html body #hm #shSheet{transform:translateX(100%)}
+html body #hm[data-sec=ward] #shSheet,html body #hm[data-sec=gar] #shSheet{transform:none}
+html body #hm #lvD{display:grid;grid-template-columns:repeat(3,1fr);gap:10px!important;padding:4px 22px 18px!important;-webkit-mask-image:none;mask-image:none;overflow:visible}
+html body #hm #lvD button{width:auto;height:clamp(92px,13vh,128px);transform:none!important}
+html body #hm #lvG{padding:4px 18px 14px;gap:10px 4px}
+html body #hm #lvC{margin:auto 22px 0}
+html body #hm #shWho{margin:0 22px 14px}
+html body #hm #shTabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 22px 14px;overflow:visible;-webkit-mask-image:none;mask-image:none}
+html body #hm #shRow{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:26px 20px;padding:18px 28px;overflow:hidden auto;touch-action:pan-y}
+html body #hm #shFoot{padding:14px 22px 0}
+html body #hm[data-sec=gar] #shTabs{grid-template-columns:repeat(5,1fr)}
+html body #hm #shRow .sw{width:76px;height:76px}
+html body #hm #shHint{bottom:26px}
+html body #resP{justify-content:flex-end;box-sizing:border-box;padding-right:9vw;background:linear-gradient(90deg,rgba(13,21,36,0) 34%,rgba(13,21,36,.55) 66%,rgba(13,21,36,.8))}
+}

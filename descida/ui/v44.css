@@ -53,7 +53,7 @@
 /* ---------- wipeout / carry on ---------- */
 #ov{background:radial-gradient(ellipse at 50% 50%,rgba(13,21,36,.2),rgba(13,21,36,.82))!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
 #ov:not(.hide) #ovTitle{animation:k44C .55s var(--k-sp) both}
-#ov #ovTitle{display:flex;align-items:center;justify-content:center;width:min(86vw,340px);aspect-ratio:900/263;background:url(pk_ribbon.webp) center/contain no-repeat;font:900 28px/1 Playfair,Georgia,serif!important;color:#fff4dc!important;letter-spacing:.06em;text-shadow:0 2px 0 #6e2a12;padding-bottom:6%;margin:0!important}
+#ov #ovTitle{display:flex;align-items:center;justify-content:center;width:min(86vw,340px);aspect-ratio:900/263;background:url(pk_ribbon.webp) center/contain no-repeat;font:900 28px/1 Playfair,Georgia,serif!important;color:#fff4dc!important;letter-spacing:.06em;text-shadow:0 2px 0 #6e2a12;padding-bottom:24px;margin:0!important}
 #ov #ovBody{white-space:pre-line;max-width:320px;text-wrap:balance;color:var(--k-cream)!important;font:700 15px/1.45 Nunito,system-ui!important;text-shadow:0 2px 8px rgba(0,0,0,.7);animation:k44F .5s var(--k-out) .25s both}
 #ov #go{min-width:240px;min-height:64px;font:900 22px/1 Playfair,Georgia,serif!important;letter-spacing:.08em!important;animation:k44U .55s var(--k-sp) .35s both}
 #ov #toHome{border:0!important;background:none!important;color:#e9dcc0!important;font:800 13px Nunito,system-ui!important;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;opacity:.85}

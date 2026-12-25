@@ -12,13 +12,13 @@
   const glow = (a, s, t) => a.map(([x, y], i) => '<i class="gl" style="left:' + x + '%;top:' + old(y) + '%;--s:calc(var(--w)*' + s + ');--t:' + (t + (i * 0.73) % 1.6).toFixed(2) + 's;--d:' + (-i * 1.37).toFixed(2) + 's"></i>').join('');
   const box = (x, y, w, h) => 'left:' + px(x) + ';top:' + py(y) + ';width:' + px(w) + ';height:' + py(h) + ';';
   const head = (k, eyes) => { const b = B[k]; return '<div class="hd h' + k + '" style="left:' + b[0] + '%;top:' + b[1] + '%;width:' + b[2] + '%;height:' + b[3] + '%;transform-origin:' + b[4] + '% ' + b[5] + '%">' + img(k, 'full') + '>' + (eyes ? img(k + 'e', 'full ey') + '>' : '') + '</div>'; };
-  const glints = rep(11, (i) => '<i class="gn" style="left:' + (28 + (i * 17.3) % 30).toFixed(1) + '%;top:' + old(31.2 + (i * 2.9) % 6.6) + '%;--d:' + (-(i * 0.83) % 2.6).toFixed(2) + 's"></i>');
+  const glints = rep(11, (i) => '<i class="gn" style="left:' + (28 + (i * 17.3) % 30).toFixed(1) + '%;top:' + old(31.2 + (i * 2.9) % 6.6) + '%;--d:' + (-(i * 2.05) % 6.4).toFixed(2) + 's"></i>');
   const gull = (y, t, d, r, s, f) => '<div class="bd' + (f ? ' rv' : '') + '" style="top:' + old(y) + '%;--t:' + t + 's;--d:' + d + 's;--r:' + r + 'vw;width:' + s + '%">' + img('gull', '', 1) + '></div>';
   const sky = NT ? [[30, 3, 0.34, 7.2, 0, 0], [68, -8, 0.42, 9.1, -3.1, 150], [48, 14, 0.24, 6.3, -4.4, 60], [82, 6, 0.28, 8.2, -6, 210]].map(([x, y, s, t, d, h]) => '<i class="fw" style="left:' + x + '%;top:' + old(y) + '%;--s:calc(var(--w)*' + s + ');--t:' + t + 's;--d:' + d + 's;filter:hue-rotate(' + h + 'deg) saturate(1.2)"></i>').join('') : gull(13, 33, -4, -9, 6.4) + gull(21, 41, -26, 5, 4) + gull(5, 38, -15, 8, 5, 1);
   // the bay: a cruise ship, a fisherman, and the cable car on its way up to Monte
   const sea = NT ? -45 : 0, cable = (o) => '<path d="M380 ' + (1704 + o + sea) + ' L1330 ' + (1308 + o + sea) + '"/>', cab = (o, d, c) => '<div class="cb ' + c + '" style="' + box(1330 - 55, 1308 + o + sea - 18, 106, 171) + '--d:' + d + 's">' + img('cab', 'full', 1) + '></div>';
   const bay = '<div class="shp" style="' + box(60, 1458 + sea, 150, 79) + '">' + img('ship', 'full', 1) + '></div><div class="bot" style="' + box(600, 1606 + sea, 54, 34) + '">' + img('boat', 'full', 1) + '></div>' +
-    '<svg class="wr" viewBox="0 0 1500 3820">' + cable(0) + cable(34) + '</svg>' + cab(34, -9, 'up') + cab(0, -30, 'dn');
+    '<svg class="wr" style="' + box(370, 1240, 970, 520) + '" viewBox="370 1240 970 520">' + cable(0) + cable(34) + '</svg>' + cab(34, -9, 'up') + cab(0, -30, 'dn');
   // the neighbours: a grandmother on her balcony, and a man who throws his shutters open when the toboggan pulls up
   const who = (n, x, y, w, h, o) => '<div class="nb ' + n + '" style="' + box(x, y, w, h) + '">' + img(n + 'b', 'full', 1) + '>' + img(n + 'a', 'full ar', 1) + ' style="transform-origin:' + o + '"></div>';
   const gran = who('gran', 78, (NT ? 1470 : 1528) - 146, 155, 159, '79.5% 51.3%'), man = pic('room', 'rm', 1) + who('man', 1301, (NT ? 1546 : 1604) - 160, 128, 187, '7.1% 40.8%') + pic('sL', 'shl', 1) + pic('sR', 'shr', 1) + pic('leaf', '', 1);

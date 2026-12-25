@@ -217,7 +217,7 @@ def build(name, P, N, T, I, pic):
     for k in range(0, len(nf_), 2000): q = nf_[k:k + 2000]; dseam[q] = np.sqrt(((c[q][:, None] - sp_[None]) ** 2).sum(2).min(1))
     sk, cl = VV[name]; u_ = sk - cl; ch = np.stack([(col[:,0] - col[:,2]) / (col.sum(1) + .06), (col[:,1] - col[:,2]) / (col.sum(1) + .06)], 1); skin = ((ch - cl) @ u_) / (u_ @ u_)
     mp_ = f'{MAPS}/rm_{name}.webp'
-    if name != 'sofia' and os.path.exists(mp_): R = np.round(np.asarray(Image.open(mp_).convert('L').resize((1024, 1024), Image.NEAREST)) / 60).astype(int); k = R[(uv[:,1] % 1 * 1023).astype(int), (uv[:,0] % 1 * 1023).astype(int)]; cls = np.where(k == 1, 1, np.where(k == 2, 2, 0)); cls[(cls > 0) & arm & (c[:,2] > l['wr'][2] + .02)] = 0
+    if os.path.exists(mp_): R = np.round(np.asarray(Image.open(mp_).convert('L').resize((1024, 1024), Image.NEAREST)) / 60).astype(int); k = R[(uv[:,1] % 1 * 1023).astype(int), (uv[:,0] % 1 * 1023).astype(int)]; cls = np.where(k == 1, 1, np.where(k == 2, 2, 0)); cls[(cls > 0) & arm & (c[:,2] > l['wr'][2] + .02)] = 0
     else: cls = np.where(skin > .5, 0, np.where(c[:,1] < l['wr'][1] + .06, 2, 1))
     bare = (c[:,2] > HEM.get(name, 9)) | (name == 'sofia') & (c[:,1] > .2); wst = l['pe'][1] + (.12 if name != 'amelia' else 9); odd = (cls == 0) & ~arm & ~bare & (c[:,1] > wst) & (dseam < .16); cls[(cls == 0) & ~arm & ~bare] = np.where(c[(cls == 0) & ~arm & ~bare][:,1] > wst, 1, 2); # skin colour on the side of a shirt is only the arm that lay there
     cls = np.where((cls == 2) & arm, np.where(skin > .5, 0, 1), cls)
@@ -264,6 +264,7 @@ def build(name, P, N, T, I, pic):
     if newX: X = np.concatenate([X, np.array(newX)]); Nw = np.concatenate([Nw, np.array([Nw[a_] + Nw[b_] for a_, b_ in xe])]); shade = [np.concatenate([shade[z_], np.array(newS[z_])]) for z_ in range(3)]
     Fp = np.array(oF); kf = np.array(oK); PQ = np.array(oP).reshape(-1, 3); NQ = np.array(oN).reshape(-1, 3); WQ = Fp.reshape(-1); Fw = Fw + [Fp]
     kv = np.repeat(kf, 3); rc = col[ref]; CQ = np.stack([shade[k][WQ] / rc[k].clip(.02) for k in range(3)])[kv, np.arange(len(WQ))].clip(0, 1); TQ = uv[np.array(ref)][kv]
+    json.dump([(uv[r] % 1).tolist() for r in ref], open(f'{OUT}/kind_{name}.json', 'w'))  # the spot of the picture used for skin, top and trousers: fills.py reads it
     # points that are the same in every way are kept once
     key = np.round(np.concatenate([PQ * 1e4, NQ * 60, TQ * 1e4, CQ * 255], 1)).astype(np.int64); _, f1, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1); I2 = np.delete(I2, qs, 0)
     P = np.concatenate([PP, PQ[f1]]); N = np.concatenate([NN, NQ[f1]]); T = np.concatenate(T2 + [TQ[f1]]); Wn = np.concatenate([WW, WQ[f1]]); C = np.concatenate([np.ones((nb0, 3)), CQ[f1]]); I = np.concatenate([I2, nb0 + inv.reshape(-1, 3)]); Fw = np.concatenate(Fw)

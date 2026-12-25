@@ -106,3 +106,9 @@ html body #resP{justify-content:flex-end;box-sizing:border-box;padding-right:9vw
 #fin.on h1{animation:cuT .6s cubic-bezier(.2,.9,.25,1) .4s both}#fin.on p{animation:cuT .6s cubic-bezier(.2,.9,.25,1) .6s both}
 #fin .sk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));font:700 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.06em;color:rgba(255,246,226,.72);text-shadow:0 1px 4px rgba(4,8,20,.9)}
 @keyframes fnL{from{opacity:0;transform:scale(.6) rotate(-14deg)}to{opacity:1;transform:none}}@keyframes fnT{from{opacity:0;transform:translateY(26px) scale(.5)}to{opacity:1;transform:none}}
+/* the endless run: its own gold badge at the end of each area, the same three stars, distance in place of time */
+html body #hm .lvE:not(.lock) b{background:radial-gradient(circle at 36% 26%,#ffe49a,#e0a233 48%,#93600f 86%);box-shadow:0 0 0 1px #6b430a,0 0 0 3px #fff0c4,0 0 0 4px #7d5418,inset 0 -5px 8px rgba(90,48,0,.45),inset 0 2px 3px rgba(255,250,230,.7),0 5px 8px 2px rgba(0,0,0,.45)}
+html body #hm .lvE.sel:not(.lock) b{box-shadow:0 0 0 1px #6b430a,0 0 0 3px #fff6da,0 0 0 5px #a87324,0 0 18px 7px rgba(255,196,84,.6),inset 0 -5px 8px rgba(90,48,0,.4),inset 0 2px 3px rgba(255,250,230,.7)}
+.lvE svg{width:29px;height:15px;overflow:visible}.lvE svg path{fill:none;stroke:#4a2606;stroke-width:4.4;stroke-linejoin:round}
+#resP.en #resN b{white-space:nowrap}
+html body #resC #resS{margin-top:13px!important}

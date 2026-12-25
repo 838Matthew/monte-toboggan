@@ -22,7 +22,7 @@ window.FOLKRIG = (() => {
     return (got[n] = { n, g, map, J, mn: [clear('A'), clear('B')], wh: WHO[n], a: [an('A'), an('B')], l1: J.legA[1] - J.shinA[1], l2: J.shinA[1] - J.footA[1], mat: null }); }));
   const ready = (L) => Promise.all(L.map((n) => load(n).catch(() => null))).then(() => L.filter((n) => got[n]));
   /* the same sun, shade and lamplight as the rest of the street */
-  const matOf = (p, sun) => p.mat || (p.mat = (() => { const m = new THREE.MeshLambertMaterial({ map: p.map, color: 0xb9b5b0, skinning: true }); m.customProgramCacheKey = () => 'people'; m.onBeforeCompile = (sh) => { sh.uniforms.gSun = sun; sh.fragmentShader = 'uniform float gSun;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  const matOf = (p, sun) => p.mat || (p.mat = (() => { const m = new THREE.MeshLambertMaterial({ map: p.map, color: 0xb9b5b0, skinning: true, side: THREE.DoubleSide /* a turned wrist is thin enough to show its inside, which left holes in the hand */ }); m.customProgramCacheKey = () => 'people'; m.onBeforeCompile = (sh) => { sh.uniforms.gSun = sun; sh.fragmentShader = 'uniform float gSun;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.34, 0.22, 0.11), vec3(0.31, 0.255, 0.215), smoothstep(0.25, 0.6, gSun)); /* lamplight from the windows behind them at night, a little bounce off the walls by day */`); }; return m; })());
   const sn = Math.sin, PI = Math.PI;
   /* one person. h: fixed numbers between 0 and 1 that give them their own habits */
@@ -33,7 +33,7 @@ window.FOLKRIG = (() => {
   let pg; const phone = (hand) => { const g = new THREE.Group(); pg = pg || [new THREE.BoxGeometry(0.076, 0.155, 0.009), new THREE.PlaneGeometry(0.068, 0.147), new THREE.MeshLambertMaterial({ color: 0x23262b }), new THREE.MeshBasicMaterial({ color: 0xd9a56a })]; const b = new THREE.Mesh(pg[0], pg[2]), s = new THREE.Mesh(pg[1], pg[3]); s.position.z = -0.0052; s.rotation.y = PI; g.add(b, s); b.position.y = s.position.y = 0.05; g.visible = false; hand.add(g); return g; };
   /* arm(o, side, out, fwd, turn, bend, in): the upper arm hangs `out` from the body and `fwd` forward, the elbow is bent by `bend` with the forearm leaning `in` towards the middle; pm turns the palm inwards (they were photographed with open palms) */
   let cp = null, ck = 1; const put = (i, x, y, z) => { const o = cp.tgt; o[i] += (x - o[i]) * ck; o[i + 1] += (y - o[i + 1]) * ck; o[i + 2] += (z - o[i + 2]) * ck; };
-  const arm = (s, out, fwd, bend, inn, tw, hz, pm) => { const A = s === 'A', k = A ? 1 : -1, a = cp.a[A ? 0 : 1]; put(ID['arm' + s], -fwd, 0, k * (out - a)); put(ID['fore' + s], -bend, k * (tw || 0), -k * inn); put(ID['hand' + s], 0, -k * (pm || 0), k * (hz || 0)); };
+  const arm = (s, out, fwd, bend, inn, tw, hz, pm) => { const A = s === 'A', k = A ? 1 : -1, a = cp.a[A ? 0 : 1], lo = a * 0.62; if (out < lo) { inn += (lo - out) * 1.15; out = lo; } /* they were photographed with their arms held away: pressed flat against the body the shoulder swelled up */ put(ID['arm' + s], -fwd, 0, k * (out - a)); put(ID['fore' + s], -bend, k * (tw || 0), -k * inn); put(ID['hand' + s], 0, -k * (pm || 0), k * (hz || 0)); };
   const hang = (s, f) => { const o = Math.max(0.15, cp.mn[s === 'A' ? 0 : 1]); arm(s, o, f, 0.24, 0.02 + (o - 0.15) * 0.35, -0.55, 0, 0.6); };
   const POSE = {
     rest(t) { hang('A', 0.03 * sn(t)); hang('B', -0.03 * sn(t)); },

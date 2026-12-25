@@ -44,8 +44,8 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 #snapV img{max-width:min(88vw,460px);max-height:calc(100% - 92px);border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:scale(.9) rotate(-3deg);transition:transform .45s cubic-bezier(.2,1.2,.4,1);-webkit-touch-callout:default}
 #snapV.on img{transform:none}
 #snapV div{display:flex;gap:10px;width:min(88vw,460px)}
-#snapV button{flex:1;min-height:54px;background:none;border:26px solid transparent;border-image:url(pk_navy_n.webp) 80 fill/26px stretch;color:var(--k-cream,#f6ecd2);font:800 16px/1 Nunito,sans-serif;letter-spacing:.06em;text-shadow:0 1px 0 rgba(0,0,0,.45);padding:0 4px}
-#snapV button.pri{flex:1.5;border-image-source:url(pk_terra_n.webp)}
+#snapV button{flex:1;min-height:54px;background:#1d2d50 center/100% 100% no-repeat padding-box;border:26px solid transparent;border-image:url(pk_navy_n.webp) 80 fill/26px stretch;color:var(--k-cream,#f6ecd2);font:800 16px/1 Nunito,sans-serif;letter-spacing:.06em;text-shadow:0 1px 0 rgba(0,0,0,.45);padding:0 4px}
+#snapV button.pri{flex:1.5;border-image-source:url(pk_terra_n.webp);background-color:#b84a24}
 #ovF{display:block;width:158px;margin:2px auto 16px;border-radius:2px;transform:rotate(-4deg);box-shadow:0 1px 1px rgba(10,8,20,.4),0 14px 30px rgba(10,8,20,.5);animation:ovF .5s cubic-bezier(.2,1.35,.4,1) both}@keyframes ovF{0%{opacity:0;transform:translateY(-26px) rotate(6deg) scale(1.15)}}
 
 /* the card shown while the game sets its graphics up again after the phone took them away */

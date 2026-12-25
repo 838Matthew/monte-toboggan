@@ -13,6 +13,8 @@ function buildPath(seed0, LEN, EXTRA, O) {
     if (rnd() < 0.15) dir = -dir;
     const A = mag * dir;
     const len = Math.max(LK, Math.abs(A) * LK);
+    /* stretches that must stay straight: a hall, a bridge, a gate */
+    for (const [a, b] of O.flat || []) if (s < b && s + len > a) s = b;
     turns.push({ s, len, A });
     h += A;
     s += len + R(GP[0], GP[1]);

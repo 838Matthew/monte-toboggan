@@ -89,7 +89,7 @@
   .sw em{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:800 11px Nunito,system-ui;font-style:normal;padding:2px 7px;border-radius:9px;background:#0d1524;color:#ffd35a;border:1px solid rgba(255,213,90,.5);white-space:nowrap}.sw em.eq{background:#1f3357;color:#ffd86b;border-color:#e3b757}
   #shFoot{display:flex;align-items:center;gap:12px;padding:8px 20px 0}#shName{flex:1;display:flex;flex-direction:column;text-align:left}#shName b{font:700 20px Playfair,Georgia,serif;color:#f6e7c4}#shName span{font:500 12px Nunito,system-ui;opacity:.6}
   #shAct{min-width:156px;padding:15px 18px;border:0;border-radius:20px;font:800 16px Nunito,system-ui;color:#2a1a00;background:linear-gradient(180deg,#ffd77a,#ffb52e);box-shadow:0 5px 0 #a86508}
-  #shAct.wear{background:linear-gradient(180deg,#d9673c,#b0431f);box-shadow:0 0 0 2px #e3b757 inset,0 5px 0 #6d2611;color:#fff4dc;text-shadow:0 1px 2px rgba(60,16,4,.5)}#shAct.is{background:rgba(255,255,255,.12);box-shadow:none;color:#fff}#shAct.no{background:rgba(255,255,255,.14);box-shadow:none;color:#ffb9a8}
+  #shAct.wear{background:linear-gradient(180deg,#d9673c,#b0431f);box-shadow:0 0 0 2px #e3b757 inset,0 5px 0 #6d2611;color:#fff4dc;text-shadow:0 1px 2px rgba(60,16,4,.5)}#shAct.off{background:rgba(246,231,196,.08);box-shadow:0 0 0 2px rgba(227,183,87,.75) inset;color:#f6e7c4;text-shadow:none}#shAct.is{background:rgba(255,255,255,.12);box-shadow:none;color:#fff}#shAct.no{background:rgba(255,255,255,.14);box-shadow:none;color:#ffb9a8}
   #shAct.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
   .cfly{position:absolute;top:8%;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc23a 55%,#b9770a);z-index:9;pointer-events:none;animation:cfl 1.1s cubic-bezier(.3,.1,.6,1) both}@keyframes cfl{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),70vh) scale(1.1) rotate(540deg);opacity:0}}
 
@@ -111,6 +111,10 @@
 #trav .rt:before,#trav .rt:after{content:'';position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:#f6c453;box-shadow:0 0 0 3px rgba(246,196,83,.25)}
 #trav .rt:before{left:-5px}#trav .rt:after{right:-5px}
 #trav .fr{display:flex;justify-content:space-between;width:min(70vw,300px);margin-top:12px;font:700 11px TvN,Nunito,system-ui,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.62);text-transform:uppercase}
+#trav .go{position:absolute;left:50%;bottom:calc(max(5vh,20px) + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;border:0;border-radius:18px;min-width:min(64vw,270px);height:60px;padding:0 34px;font:800 19px TvN,Nunito,system-ui,sans-serif;letter-spacing:.04em;color:#3a2206;background:linear-gradient(#ffe08a,#f6b93a 52%,#e59a1c);box-shadow:0 0 0 2px #fff3cf inset,0 0 0 2px #9a6212,0 6px 0 #9a6212,0 14px 26px rgba(0,0,0,.45);transition:opacity .4s,transform .5s cubic-bezier(.2,1.3,.4,1);-webkit-tap-highlight-color:transparent}
+#trav.rd .go{opacity:1;pointer-events:auto;transform:translate(-50%,0);animation:travG 1.7s ease-in-out .6s infinite}
+#trav.rd .rt,#trav.rd .fr{opacity:0;transition:opacity .3s}
+@keyframes travG{50%{filter:brightness(1.1);transform:translate(-50%,-3px)}}
 </style>
 <script>
 /* One loading figure for every bar. t is how far the work has really got, v is what is shown: it runs after t and keeps creeping a little past it, so it never stands still and never jumps */
@@ -119,13 +123,15 @@ window.__ld={t:4,v:4,to:function(x){if(x>this.t)this.t=x}};
 /* "Travelling to": shown while another part of Funchal is built. The next page carries on from the same picture, letters and place on the line, all handed over in sessionStorage, so nothing blinks in between */
 window.__trav=function(t){ if(document.getElementById('trav')) return null; var o=document.createElement('div'); o.id='trav'; o.innerHTML='<div class="k">Travelling to</div><div class="n"></div><div class="cd"></div><div class="rt"><i></i><em><b></b></em></div><div class="fr"><span></span><span></span></div>'; o.querySelector('.n').textContent=t.n; o.querySelector('.cd').style.backgroundImage='url('+(t.img||'ui/cd_'+t.d+'.webp')+')'; if(t.tob) o.querySelector('.rt b').style.backgroundImage='url('+t.tob+')';
   var f=o.querySelectorAll('.fr span'); f[0].textContent=t.f||''; f[1].textContent=t.n; var a=o.querySelector('.rt i'), b=o.querySelector('.rt em'); o.go=function(p){ a.style.transform='scaleX('+p/100+')'; b.style.transform='translateX('+p+'%)'; }; document.body.appendChild(o); return o; };
+/* The new part of town is ready: the card waits for a tap and the ride starts on it. Nothing starts without you, and a phone allows sound only after a tap on a freshly opened page, so this is also what lets the music play from the first second */
+window.__travHold=function(t,go){ var o=document.getElementById('trav'); if(!o){ o=window.__trav(t); o.go(100); o.classList.add('on') } clearInterval(o.iv); var k=o.querySelector('.k'), b=document.createElement('button'); k.textContent=t.k||'You have arrived in'; b.className='go'; b.type='button'; b.textContent='Tap to ride'; o.appendChild(b); void b.offsetWidth; o.classList.add('rd'); var off=0, f=function(){ if(off) return; off=1; removeEventListener('keydown',key); go(); setTimeout(function(){ o.style.transition='opacity .5s'; o.classList.remove('on'); setTimeout(function(){ o.remove(); if(o.st) o.st.remove() },520) },120) }, key=function(e){ if(e.key==='Enter'||e.key===' ') f() }; o.onclick=f; addEventListener('keydown',key) };
 window.__travGo=function(t){ var o=window.__trav(t); if(!o) return; document.documentElement.style.background='#0c1424'; requestAnimationFrame(function(){requestAnimationFrame(function(){ o.classList.add('on'); o.go(9); })}); t.p=9;
   var get=function(k,u){ return fetch(u).then(function(r){return r.blob()}).then(function(b){return new Promise(function(y){var f=new FileReader();f.onload=function(){t[k]=f.result;y()};f.onerror=y;f.readAsDataURL(b)})}).catch(function(){}) }, z=function(ms){return new Promise(function(y){setTimeout(y,ms)})};
   Promise.all([z(700),Promise.race([z(1500),Promise.all([get('img','ui/cd_'+t.d+'.webp'),get('tob','ui/ld_tob.webp'),get('fp','ui/fonts/playfair-700i.woff2'),get('fn','ui/fonts/nunito.woff2')])])]).then(function(){ try{sessionStorage.setItem('mtTrav',JSON.stringify(t))}catch(_){ try{sessionStorage.setItem('mtTrav',JSON.stringify({n:t.n,d:t.d,f:t.f,p:t.p}))}catch(e){} } try{location.hash=''}catch(_){} location.reload(); }); };
 (function(){ var t=null; try{ t=JSON.parse(sessionStorage.getItem('mtTrav')||'null'); sessionStorage.removeItem('mtTrav'); }catch(_){} if(!t) return; var p0=t.p||4, st=document.createElement('style'), t0=Date.now(); document.documentElement.style.background='#0c1424';
   if(t.fp&&t.fn){ st.textContent='@font-face{font-family:TvP;font-style:italic;font-weight:400 900;src:url('+t.fp+')}@font-face{font-family:TvN;font-weight:400 900;src:url('+t.fn+')}'; document.head.appendChild(st); }
   var o=window.__trav(t); o.style.transition='none'; o.classList.add('on'); o.querySelectorAll('.rt i,.rt em').forEach(function(e){e.style.transition='none'}); o.go(p0); void o.offsetWidth; o.querySelectorAll('.rt i,.rt em').forEach(function(e){e.style.transition=''});
-  var iv=setInterval(function(){ var L=document.getElementById('load'), on=L?!L.dataset.done:document.readyState==='loading'; o.go(on?p0+(98-p0)*(window.__ld.v-4)/95:100); if(!on&&Date.now()-t0>1600){ clearInterval(iv); setTimeout(function(){ o.style.transition='opacity .5s'; o.classList.remove('on'); setTimeout(function(){o.remove();st.remove()},520); },700); } },400); })();
+  var hold=false; try{ hold=+localStorage.getItem('mtGo')>0 }catch(_){} o.st=st; var iv=o.iv=setInterval(function(){ var L=document.getElementById('load'), on=L?!L.dataset.done:document.readyState==='loading'; o.go(on?p0+(98-p0)*(window.__ld.v-4)/95:100); if(!hold&&!on&&Date.now()-t0>1600){ clearInterval(iv); setTimeout(function(){ o.style.transition='opacity .5s'; o.classList.remove('on'); setTimeout(function(){o.remove();st.remove()},520); },700); } },400); })();
 </script>
 <style>
 #load{position:fixed;inset:0;z-index:101;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:opacity .45s;overflow:hidden}
@@ -147,6 +153,7 @@ window.__travGo=function(t){ var o=window.__trav(t); if(!o) return; document.doc
 <div id="ov" class="hide"><div id="ovTitle"></div><div id="ovBody"></div><button id="go"></button></div>
 <script src="three.min.js?v=mo-v65"></script>
 <script src="GLTFLoader.js?v=mo-v65"></script>
+<script src="audio.js?v=mo-v65"></script>
 <script src="food.js?v=mo-v65"></script>
 <script src="futebol.js?v=mo-v65"></script>
 <script src="people.js?v=mo-v65"></script>

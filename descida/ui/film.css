@@ -1,0 +1,24 @@
+/* the film of your last wipeout: film.js */
+#film{position:fixed;inset:0;z-index:70;display:none;font-family:Nunito,system-ui,sans-serif}
+body.film #film{display:block}
+body.film #ov,body.film #resP,body.film #np,body.film #hud,body.film #mini,body.film #say,body.film #sflash{visibility:hidden!important;transition:none!important}
+#film .fb{position:absolute;box-shadow:0 0 0 100vmax #120c0e}
+#film .fb canvas{display:block;width:100%;height:100%;transition:opacity .35s}
+#film.end .fb canvas{opacity:0}
+#film .tp{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none}
+#film .fx{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;background:none;border:0;padding:0;opacity:.85;filter:drop-shadow(0 1px 3px rgba(20,10,4,.6))}
+#film .fx:before,#film .fx:after{content:"";position:absolute;left:13px;top:23px;width:22px;height:2.5px;border-radius:2px;background:#fff4dc;transform:rotate(45deg)}
+#film .fx:after{transform:rotate(-45deg)}
+#film.end .fx{display:none}
+#film .fs{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:110px 24px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(rgba(24,12,8,0),rgba(24,12,8,.62) 45%,rgba(24,12,8,.86));opacity:0;pointer-events:none;transition:opacity .45s .12s}
+#film.end .fs{opacity:1;pointer-events:auto}
+#film .fs>div{display:flex;justify-content:center;gap:6px;width:min(88vw,380px)}
+#film .fs>div button{flex:1;min-height:48px;background:none;border:0;padding:0;color:#f3e4c4;font:800 14px/1 Nunito,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 4px rgba(20,10,4,.7)}
+#film .pri{width:min(76vw,320px);min-height:64px;background:linear-gradient(#b84a24,#b84a24) center/calc(100% - 12px) calc(100% - 12px) no-repeat border-box;border:26px solid transparent;border-radius:32px;border-image:url(pk_terra_n.webp) 80 fill/26px stretch;color:#fff4dc;font:900 21px/1 Playfair,Georgia,serif;letter-spacing:.06em;text-shadow:0 1px 0 rgba(0,0,0,.4);padding:0;transition:opacity .25s}
+#film .pri:disabled{opacity:.6}
+#film.no .pri{display:none}
+/* the photo on the wipeout card is the way in: a small round play sign lies on it */
+#ovF.play{position:relative;--pl:58px}
+#resC #resF.play{--pl:40px}
+#ovF.play:after,#resF.play:after{content:"";position:absolute;left:50%;top:44%;width:var(--pl);height:var(--pl);margin:calc(var(--pl)*-.5) 0 0 calc(var(--pl)*-.5);border-radius:50%;background:radial-gradient(circle at 50% 38%,#d9683b,#a43c1a);box-shadow:0 2px 0 #6e2a12,0 8px 18px rgba(20,8,4,.5),inset 0 1px 0 rgba(255,226,190,.55)}
+#ovF.play:before,#resF.play:before{content:"";position:absolute;z-index:1;left:50%;top:44%;margin:calc(var(--pl)*-.19) 0 0 calc(var(--pl)*-.12);border:solid transparent;border-width:calc(var(--pl)*.19) 0 calc(var(--pl)*.19) calc(var(--pl)*.31);border-left-color:#fff4dc}

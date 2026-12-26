@@ -1212,7 +1212,7 @@ const tin = (v, x) => { hear('bin', v, x, { r: 0.78, d: 0.5 }); if (Math.random(
 /* a string let go: everything that bounces */
 const boing = (f, v) => AUD.pluck((f || 300) * 0.62, v || 0.42, { bend: (t) => 1 + 0.5 * Math.exp(-t * 7) * Math.sin(t * 62 + 0.4), d: 0.75 });
 /* a slide whistle, breath and all: up when somebody is sent flying, down when they fall */
-function whistle(up, v) { if (!AC || window.__sfxOff) return; v = v || 0.1; const t = AC.currentTime + 0.01, T = up ? 0.5 : 0.95, o = AC.createOscillator(), h = AC.createOscillator(), hg = AC.createGain(), n = AC.createBufferSource(), nf = AC.createBiquadFilter(), ng = AC.createGain(), g = AC.createGain(), C = 40, c = new Float32Array(C), c3 = new Float32Array(C), e = new Float32Array(C);
+function whistle(up, v) { FILM.heard('whistle', [up, v]); if (!AC || window.__sfxOff) return; v = v || 0.1; const t = AC.currentTime + 0.01, T = up ? 0.5 : 0.95, o = AC.createOscillator(), h = AC.createOscillator(), hg = AC.createGain(), n = AC.createBufferSource(), nf = AC.createBiquadFilter(), ng = AC.createGain(), g = AC.createGain(), C = 40, c = new Float32Array(C), c3 = new Float32Array(C), e = new Float32Array(C);
   for (let i = 0; i < C; i++) { const u = i / (C - 1), k = u * u * (3 - 2 * u), f = up ? 560 * Math.pow(2.5, k) : 1500 * Math.pow(0.2, Math.pow(u, 1.25)); c[i] = f * (1 + 0.012 * Math.sin(u * T * 6.283 * 6.5) * Math.min(1, u * 3)); c3[i] = c[i] * 2; e[i] = v * Math.min(1, u * 9) * Math.pow(1 - u, 0.55); }
   o.type = 'sine'; h.type = 'sine'; hg.gain.value = 0.14; n.buffer = A.buf; n.loop = true; nf.type = 'bandpass'; nf.Q.value = 9; ng.gain.value = 0.55; g.gain.value = 0;
   o.frequency.setValueCurveAtTime(c, t, T); h.frequency.setValueCurveAtTime(c3, t, T); nf.frequency.setValueCurveAtTime(c, t, T); g.gain.setValueCurveAtTime(e, t, T); o.connect(g); h.connect(hg); hg.connect(g); n.connect(nf); nf.connect(ng); ng.connect(g); g.connect(SX); for (const q of [o, h, n]) { q.start(t); q.stop(t + T + 0.02); } }
@@ -1388,7 +1388,7 @@ function crash() {
   const fc = document.createElement('canvas'); fc.width = fc.height = 128; { const g = fc.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,244,214,1)'); gr.addColorStop(0.16, 'rgba(255,214,140,.75)'); gr.addColorStop(0.45, 'rgba(255,150,60,.2)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
   const fT = new THREE.CanvasTexture(fc); fT.encoding = THREE.sRGBEncoding; const pool = [];
   for (let i = 0; i < 4; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); m.visible = false; m.renderOrder = 20; scene.add(m); pool.push({ m, t: 9 }); }
-  let ni = 0; window.__star = (x, y, z, sz) => { const f = pool[ni++ % 4]; f.t = 0; f.sz = sz || 1.4; f.m.position.set(x, y, z); f.m.visible = true; const fx = window.__pfx; if (fx) { const q = at(S.s, {}), kv = S.v * 0.7; fx.sparks(x, y - 0.3, z, 2, f.sz / 1.4, q.tx * kv, q.tz * kv); fx.puff(x, y - 0.7, z, 3, 0.55 * f.sz / 1.4); } };
+  window.__stars = pool; let ni = 0; window.__star = (x, y, z, sz) => { const f = pool[ni++ % 4]; f.t = 0; f.sz = sz || 1.4; f.m.position.set(x, y, z); f.m.visible = true; const fx = window.__pfx; if (fx) { const q = at(S.s, {}), kv = S.v * 0.7; fx.sparks(x, y - 0.3, z, 2, f.sz / 1.4, q.tx * kv, q.tz * kv); fx.puff(x, y - 0.7, z, 3, 0.55 * f.sz / 1.4); } };
   window.__starAt = (sz) => { const p = at(S.s, {}); window.__star(p.x + p.tz * S.x, p.y + 1.1, p.z - p.tx * S.x, sz); };
   window.__starFx = (dt) => { for (const f of pool) { if (f.t > 0.2) { if (f.m.visible) f.m.visible = false; continue; } f.t += dt; const k = Math.min(1, f.t / 0.2); f.m.scale.setScalar(f.sz * (0.9 + 1.5 * (1 - Math.pow(1 - k, 3)))); f.m.material.opacity = 0.85 * Math.pow(1 - k, 1.6); } };
 }
@@ -2176,8 +2176,11 @@ function updateCamera(dt) {
     const sl = document.getElementById('streaks'); if (sl) { const o = clamp((S.v - 17) / 12 * 0.6 + G.boost * 0.8, 0, 0.8); sl.style.opacity = o.toFixed(2); sl.style.visibility = o > 0.005 ? 'visible' : 'hidden'; }
   }
   { const asp = camera.aspect, base = 64 + Math.min(S.v, 28) * 0.6 + G.boost * 8 + Math.min(S.jy || 0, 3) * 2.6, want = asp < 1 ? Math.min(94, base * (1 + (1 - asp) * 0.75)) : base; S.fov = (S.fov || camera.fov) + (want - (S.fov || camera.fov)) * Math.min(1, dt * 3); camera.fov = S.fov + ((asp < 1 ? 64 : 44) - S.fov) * (S.kck || 0); } camera.updateProjectionMatrix();
+  lensFollow();
+}
+/* what goes with the camera wherever it is: boards that face it, and the piece of street that has sharp shadows */
+function lensFollow() {
   for (const m of bbs) m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
-  // sun follows the sledge (keeps shadows sharp)
   sun.target.position.set(camera.position.x, camera.position.y - 1, camera.position.z);
   sunSnap(); sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 70); sunGlare.position.copy(camera.position).addScaledVector(SUN_DIR, 1750);
 }
@@ -2966,11 +2969,20 @@ const PRFIX = +(location.hash.match(/[#,]pr=([\d.]+)/) || [0, 0])[1]; if (PRFIX)
 function sharpTick(dt) { const Q = SHARP; if (PRFIX) return; if (S.home || document.hidden) { Q.t = Q.n = 0; Q.skip = 1; return; } Q.t += dt; Q.n++; if (Q.t < 2.5) return; const ms = Q.t / Q.n * 1000; Q.t = Q.n = 0; if (Q.skip) { Q.skip = 0; return; }
   const r = sharpStep(ms, renderer.getPixelRatio(), !!(FX.on && FX.ok)); if (r === 'fxoff') FX.on = false; else if (r === 'fxon') { FX.on = true; Q.fx = false; renderer.setPixelRatio(Math.min(Q.hi, 1.75)); resize(); } else if (r) { renderer.setPixelRatio(r); resize(); LS('mtSharp', r.toFixed(2)); } window.__pr = renderer.getPixelRatio(); }
 let finK = 1;
+/* what the film of a wipeout (film.js) borrows from the game */
+FILM.init({ S, scene, camera, at, W, end: N - 2, cars, ramps: rampList, movers, standers, low: LOWC, canvas: renderer.domElement, draw() { if (!window.__nodraw) drawFrame(); }, slow: () => S.state === 'crash' && S.crashT < SLOWT,
+  heads: () => (window.__RAB || []).filter((r) => r && r.rig && r.rig.lm).map((r) => r.rig.lm.B.head), men: () => pushers.map((q) => q.g), skip: () => [skyDome, window.__pDome, sun, sun.target, sunGlare, coinMesh, ...cabins.map((c) => c.g), ...bbs].filter(Boolean),
+  bufs: [slPos, sparkPos, sparkVel, sparkL1], flush() { slGeo.attributes.position.needsUpdate = sparkGeo.attributes.iP.needsUpdate = sparkGeo.attributes.iV.needsUpdate = sparkGeo.attributes.iL.needsUpdate = true; sparkU.cv.value.set(0, 0, 0); },
+  puffs: () => [...window.__pfxP.map((q) => ({ sp: q.sp, uv: q.uv })), ...window.__stars.map((q) => ({ sp: q.m }))],
+  /* everything round about goes on while it plays; v is how fast the toboggan is heard to go */ world(dt, v, real) { const t = performance.now() / 1000; updateCabins(t); for (const m of TSEG) m.visible = Math.abs(m.userData.s - S.s) < (m.userData.r || 170); GT.value = t; AIR.tick(t); LEAF.tick(); FLOCK.tick(dt, t); farCull(); shadesFit(); updateCsh(); if (window.__fwTick) window.__fwTick(dt); audioUpdate(v, 0, 0, real); airScene(real); },
+  /* after the last kept moment the two of them really sit there */ live(dt) { updateSparks(dt); updateSplinters(dt); updateSled(dt, atS(S.s, tmp)); FEEL.tick(dt); updateMovers(dt); updateCrit(dt); updateFlyers(dt); if (window.__pfxTick) window.__pfxTick(dt); if (window.__crowdTick) window.__crowdTick(dt); if (window.__coinFx) window.__coinFx(dt); if (window.__starFx) window.__starFx(dt); },
+  lens() { skyDome.position.copy(camera.position); DOMEHZ.uHz.value = 0; if (window.__pDome) window.__pDome.position.copy(camera.position); lensFollow(); }, off() { GLIDE.off(); }, whistle });
 function frame(now) {
   requestAnimationFrame(frame);
   if (window.__paused) { last = now; return; }
   if (window.__cap) { now = last = (window.__capT = (window.__capT || now) + window.__cap * 1000); last -= window.__cap * 1000; } /* test hook: fixed time step, one frame per release, for filming */
   const dtR = Math.min(0.05, (now - last) / 1000); last = now; dtS += (dtR - dtS) * (Math.abs(dtR - dtS) > 0.03 ? 1 : 0.22); let dt = dtS; { const w = S.fin && !S.home && S.finT < 0.5 ? 0.35 : 1; finK += (w - finK) * Math.min(1, dtS * (w < 1 ? 14 : 4.5)); if (finK > 0.995) finK = 1; dt *= finK; } /* slow motion over the line, eased in and out */ dt *= FEEL.slow(dtS) * FUT.slow(dtS);
+  if (FILM.on) { dtS = dtR; FILM.tick(dtR); if (window.__cap) window.__paused = true; return; } /* the film of a wipeout: the ride itself stands still */
   sharpTick(dtR);
   if (S.state === 'run') { const n = 2; for (let i = 0; i < n; i++) step(dt / n); }
   else if (S.state === 'crash' || S.state === 'crashed') { if (S.state === 'crash') crashStep(S.crashT < SLOWT ? dt * 0.45 : dt); }
@@ -2991,7 +3003,7 @@ function frame(now) {
   if (window.__todStep) window.__todStep(dt); if (window.__setStep) window.__setStep();
   if (window.__flyT) window.__flyT(dtS);
   if (window.__souv) window.__souv();
-  GLIDE.step(dt); if (!covered() && !window.__nodraw) drawFrame(); if (window.__cap) window.__paused = true;
+  FILM.rec(dt); GLIDE.step(dt); if (!covered() && !window.__nodraw) drawFrame(); if (window.__cap) window.__paused = true;
   window.__rep.tick();
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { window.__fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
 }
@@ -3559,7 +3571,7 @@ sound: (n) => { const P = AUD.play;
       if (cars.some((k) => !k.dead && Math.abs(k.s - s) < k.half + 1.2 && k.side * l > 0.5)) v -= 3; if (!best || v > best.v) best = { v, e }; }
     return take(shotW, best.e.x, best.e.y, best.e.z, c.x, c.y, c.z, half + 0.35); };
   const phI = { on: 1, s: 5, ang: 0 }; window.__phTick = (dt) => { if (!ph && man.visible && !R.got && window.__folkNew) c0 = -1; /* the people arrived after he was placed: stand him there again */ if (ph && ph.visible && Math.abs(R.cam - S.s) < 60) { phI.s = R.cam - S.s; FOLKRIG.tick(ph.userData.folk, dt, phI); } };
-  window.__souv = () => { if (S.home) return; if (S.state === 'crash' && !R.w && S.crashT > 0.62) { R.w = wreck() ? 1 : 3; return; } if (S.state === 'crashed' && R.w === 1) { R.w = 2; const c = print(shotW, 'Wiped out!'); keep(c, (u) => { if (S.state !== 'crashed') return; const im = document.createElement('img'); im.id = 'ovF'; im.className = 'tap'; im.alt = 'A photo of your wipeout'; im.src = u; hud.ovBody.insertBefore(im, hud.ovBody.firstChild); im.onclick = () => view(u); }); return; }
+  window.__souv = () => { if (S.home) return; if (S.state === 'crash' && !R.w && S.crashT > 0.62) { R.w = wreck() ? 1 : 3; return; } if (S.state === 'crashed' && R.w === 1) { R.w = 2; const c = print(shotW, 'Wiped out!'); keep(c, (u) => { if (S.state !== 'crashed') return; if (S.en) { /* the end of an endless run */ th.firstChild.src = u; th.className = FILM.can() ? 'tap go play' : 'tap go'; th.onclick = () => { if (!FILM.show(EN.m(EN.dist()) + ' of perfect driving. Then this.', () => view(u))) view(u); }; return; } const b = document.createElement('button'), im = document.createElement('img'), q = hud.ovBody.querySelector('q'), mv = FILM.can(); b.id = 'ovF'; b.className = mv ? 'tap play' : 'tap'; b.setAttribute('aria-label', mv ? 'Watch your wipeout again' : 'The photo of your wipeout'); im.alt = ''; im.src = u; b.appendChild(im); hud.ovBody.insertBefore(b, hud.ovBody.firstChild); b.onclick = () => { if (!FILM.show(q ? q.textContent : '', () => view(u))) view(u); }; }); return; }
     if (S.state !== 'run') { if (S.state === 'intro' && t0) { t0 = 0; place(); } return; } R.w = 0; if (S.time < t0 || CA !== c0) place(); t0 = S.time;
     if (R.trig < 0 || R.got) return; if (!R.said && S.s > R.trig - 24 && S.s < R.trig - 8) { R.said = true; toast('Smile for the photo!'); } if (S.s >= R.trig && S.s < R.trig + 2.5) snap(); };
   /* the print: cream paper, the photo, a line of lettering and a postmark */
@@ -3571,7 +3583,7 @@ sound: (n) => { const P = AUD.play;
     g.lineWidth = 4; for (let k = 0; k < 5; k++) { g.beginPath(); for (let u = 0; u <= 25; u++) { const X = -124 - u * 5.6, Y = -44 + k * 22 + Math.sin(u * 0.62) * 6; u ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); } g.restore(); return c; };
   const card = document.getElementById('resC'), th = document.createElement('button'), vw = document.createElement('div'); th.id = 'resF'; th.className = 'tap'; th.innerHTML = '<img alt="Your souvenir photo">'; card.appendChild(th); vw.id = 'snapV'; vw.innerHTML = '<img alt="Your souvenir photo"><div><button class="tap" data-a="x">Close</button><button class="tap pri" data-a="s">Save photo</button></div>'; document.body.appendChild(vw);
   let old = []; const keep = (c, f) => c.toBlob((b) => { if (!b) return; if (old.length > 3) URL.revokeObjectURL(old.shift()[0]); const u = URL.createObjectURL(b); old.push([u, b]); f(u); }, 'image/jpeg', 0.92), view = (u) => { vw.firstChild.src = u; vw.className = 'on'; blip(880, 0.12, 0.12, 'triangle'); };
-  const f0 = window.__lvResult; window.__lvResult = (r) => { th.className = 'tap'; f0(r); if (R.got) keep(print(shot, 'Monte, Madeira'), (u) => { th.firstChild.src = u; th.onclick = () => view(u); setTimeout(() => { th.className = 'tap go'; blip(660, 0.12, 0.12, 'triangle'); }, 900); }); };
+  const f0 = window.__lvResult; window.__lvResult = (r) => { th.className = 'tap'; f0(r); if (R.got && !(r.en && R.w === 1)) keep(print(shot, 'Monte, Madeira'), (u) => { th.firstChild.src = u; th.onclick = () => view(u); setTimeout(() => { th.className = 'tap go'; blip(660, 0.12, 0.12, 'triangle'); }, 900); }); };
   vw.onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.a === 's') { const k = old.find((o) => o[0] === vw.firstChild.src); if (!k) return; const f = new File([k[1]], 'monte-toboggan.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(() => {}); else { const a = document.createElement('a'); a.href = k[0]; a.download = 'monte-toboggan.jpg'; a.click(); } return; } if (b || e.target === vw) vw.className = ''; };
 }
 

@@ -131,7 +131,10 @@ window.AUD = (() => {
     onBuild(f) { onBuild.push(f); if (ctx) f(ctx, N); },
     /* the game is on screen: music may begin */
     ready() { st.ready = true; tick(); load('fx'); },
-    play, loop, load, pluck,
+    /* the film of a wipeout keeps every sound that was made, to make it again */
+    play(name, o) { FILM.heard('play', [name, o]); return play(name, o); }, pluck(f, v, o) { FILM.heard('pluck', [f, v, o]); pluck(f, v, o); }, loop, load,
+    /* a second way out of the desk, for writing the sound of the film into its video */
+    tap() { if (!ctx || ctx.state !== 'running' || !ctx.createMediaStreamDestination) return null; const c = ctx, l = N.lim, d = c.createMediaStreamDestination(); l.connect(d); return { stream: d.stream, off() { try { l.disconnect(d); } catch (_) {} } }; },
     /* how much the walls answer: a narrow street, a tiled market hall, nothing under water */
     room(v) { if (!ctx || Math.abs((N.room === undefined ? 0.22 : N.room) - v) < 0.01) return; N.room = v; ramp(N.send.gain, v, 0.3); },
     note(n, v, o) { pluck(step(n), v, o); },

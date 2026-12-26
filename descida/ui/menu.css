@@ -33,14 +33,15 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 #resC #resF{position:absolute;left:-10px;top:-112px;width:92px;padding:0;border:0;background:none;z-index:4;opacity:0;pointer-events:none;transform:translateY(-34px) rotate(4deg) scale(1.12)}
 #resC #resF img{display:block;width:100%;border-radius:2px;box-shadow:0 1px 1px rgba(20,16,30,.35),0 10px 22px rgba(20,16,30,.45)}
 #resC #resF.go{opacity:1;pointer-events:auto;transform:rotate(-8deg);transition:transform .6s cubic-bezier(.2,1.35,.4,1),opacity .25s}
-#snapV{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:rgba(12,14,30,.88);opacity:0;pointer-events:none;transition:opacity .28s}
+#snapV{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:rgba(12,14,30,.88);opacity:0;pointer-events:none;transition:opacity .28s}
 #snapV.on{opacity:1;pointer-events:auto}
 #snapV img{max-width:min(88vw,460px);max-height:calc(100% - 92px);border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:scale(.9) rotate(-3deg);transition:transform .45s cubic-bezier(.2,1.2,.4,1);-webkit-touch-callout:default}
 #snapV.on img{transform:none}
 #snapV div{display:flex;gap:10px;width:min(88vw,460px)}
 #snapV button{flex:1;min-height:54px;background:linear-gradient(#1d2d50,#1d2d50) center/calc(100% - 12px) calc(100% - 12px) no-repeat border-box;border:26px solid transparent;border-radius:32px;border-image:url(pk_navy_n.webp) 80 fill/26px stretch;color:var(--k-cream,#f6ecd2);font:800 16px/1 Nunito,sans-serif;letter-spacing:.06em;text-shadow:0 1px 0 rgba(0,0,0,.45);padding:0 4px}
 #snapV button.pri{flex:1.5;border-image-source:url(pk_terra_n.webp);background-image:linear-gradient(#b84a24,#b84a24)}
-#ovF{display:block;width:158px;margin:2px auto 16px;border-radius:2px;transform:rotate(-4deg);box-shadow:0 1px 1px rgba(10,8,20,.4),0 14px 30px rgba(10,8,20,.5);animation:ovF .5s cubic-bezier(.2,1.35,.4,1) both}@keyframes ovF{0%{opacity:0;transform:translateY(-26px) rotate(6deg) scale(1.15)}}
+#ovF img{display:block;width:100%;border-radius:2px}
+#ovF{display:block;width:158px;padding:0;border:0;background:none;margin:2px auto 16px;border-radius:2px;transform:rotate(-4deg);box-shadow:0 1px 1px rgba(10,8,20,.4),0 14px 30px rgba(10,8,20,.5);animation:ovF .5s cubic-bezier(.2,1.35,.4,1) both}@keyframes ovF{0%{opacity:0;transform:translateY(-26px) rotate(6deg) scale(1.15)}}
 
 /* the card shown while the game sets its graphics up again after the phone took them away */
 #gfxlost{position:fixed;inset:0;padding:0 34px;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(120% 80% at 50% 35%,#24304f,#10162a);color:#f6ecd6;text-align:center;font:600 16px/1.5 Nunito,sans-serif}

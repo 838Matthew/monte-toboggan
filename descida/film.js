@@ -103,7 +103,7 @@ window.FILM = (() => {
 
   /* ---------- the camera ---------- */
   const C = { s: 0, x: 0, h: 0, ls: 0, lx: 0, lh: 0, hf: 2, shot: '' };
-  const ez = (k, to, w, dt) => { C[k] += (to - C[k]) * (1 - Math.exp(-w * dt)); };
+  const ez = (k, to, w, dt) => { C[k] += (to - C[k]) * (w > 1e5 ? 1 : 1 - Math.exp(-w * dt)); /* a cut is a cut, even in a picture that lasts no time */ };
   /* what has to be in the picture: middle, and half its height in metres */
   const group = (p, basket, m) => { m = m === undefined ? 0.75 : m; const L = p.h.slice(); if (basket) L.push({ s: p.s, x: p.x, h: 0.6 }); let a = 1e9, b = -1e9, l = 1e9, r = -1e9, s = 0; for (const q of L) { a = Math.min(a, q.h); b = Math.max(b, q.h); l = Math.min(l, q.x); r = Math.max(r, q.x); s += q.s / L.length; } return { s, x: (l + r) / 2, h: (a + b) / 2, hf: Math.max((r - l) / 2 + m, ((b - a) / 2 + 0.85) * 0.5625) / 0.5625 }; };
   function shoot(t, dt, ft) { /* t = moment in the ride, dt = seconds of film */

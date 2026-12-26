@@ -100,9 +100,9 @@ html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,htm
 #coach span{display:flex;gap:5px;margin-top:7px;align-self:start}#coach u{width:22px;height:4px;border-radius:2px;background:rgba(255,246,223,.25);transition:background .3s}#coach u.on{background:#ffd25e}
 #coach.ok .g i{animation:none;transform:none;background:#4fc37a;border-color:#2e8b52}#coach.ok .g i:after{content:'';position:absolute;left:7.5px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}#coach.ok .g b{opacity:0}
 
-/* while the wipeout card is up, the dials step aside */
 /* the close-up at the top of a big jump: a picture without dials, cut in and cut out again */
 body.cine #hud,body.cine #hpw,body.cine #hph,body.cine #gs,body.cine #rgap,body.cine #mini,body.cine #pbtn,body.cine #enw,body.cine #prog{opacity:0!important;transition:none!important}
+/* while the wipeout card is up, the dials step aside */
 body.wiped #rgoal,body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 
 /* the song name: low and out of the way of the messages */

@@ -1,0 +1,45 @@
+/* The kit. One set of letters, colours, cards, buttons and marks for every page of the game: what a page looks like starts here, and each page's own file only says where things stand.
+   Paper with a wicker rim for anything you read, terracotta for the one thing to press, navy for the others, thin cream drawings straight on the picture */
+@font-face{font-family:'Playfair';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/playfair.woff2) format('woff2')}
+@font-face{font-family:'Playfair';font-style:italic;font-weight:400 900;font-display:swap;src:url(fonts/playfair-700i.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/nunito.woff2) format('woff2')}
+:root{--k-navy:#1b2a4a;--k-cream:#fff4dc;--k-gold:#d4af37;--k-terra:#b84a24;--k-ink:#22304f;--k-soft:#6d6047;--k-paper:#f4ebd8;--k-line:rgba(176,132,62,.34);--k-sp:cubic-bezier(.2,1.5,.35,1);--k-out:cubic-bezier(.16,1,.3,1);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+.tap{-webkit-tap-highlight-color:transparent;font-family:inherit;cursor:pointer}
+/* the paper card with its wicker rim. The plain fill behind the drawn frame keeps hairlines from showing where its pieces meet */
+.paper{box-sizing:border-box;color:var(--k-ink);border:0 solid transparent;border-width:var(--pt,62px) var(--ps,34px) var(--pb,34px);border-image:url(pk_card.webp) 270 165 160 fill/var(--pt,62px) var(--ps,34px) var(--pb,34px) stretch;background:linear-gradient(#b98240 calc(var(--pt,62px)*.36),var(--k-paper) calc(var(--pt,62px)*.36)) center/calc(100% - 12px) calc(100% - 14px) no-repeat border-box;filter:drop-shadow(0 18px 30px rgba(24,10,6,.5))}
+/* buttons */
+.btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;height:56px;padding:0 6px;margin:0;border:26px solid transparent;border-radius:32px;border-image:url(pk_navy_n.webp) 80 fill/26px stretch;--pl:linear-gradient(#1d2d50,#1d2d50);background:var(--pl) center/calc(100% - 12px) calc(100% - 38px) no-repeat border-box,var(--pl) center/calc(100% - 38px) calc(100% - 12px) no-repeat border-box;/* a plate in the shape of a cross behind the drawn button: it hides the seams of the picture and keeps clear of the round corners */color:var(--k-cream);font:800 16px/0 Nunito,system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.45);filter:drop-shadow(0 6px 8px rgba(24,10,6,.34));transition:transform .2s var(--k-sp),filter .2s;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.btn.pri{border-image-source:url(pk_terra_n.webp);--pl:linear-gradient(#b84a24,#b84a24);height:66px;font:900 23px/0 Playfair,Georgia,serif;letter-spacing:.05em;text-shadow:0 1.5px 0 rgba(94,36,12,.75)}
+.btn:active{transform:translateY(2px) scale(.965);filter:drop-shadow(0 2px 3px rgba(24,10,6,.4)) brightness(.93)}
+.btn.no,.btn.lock{filter:grayscale(.75) brightness(.86);color:#efe6d4}
+.btn.txt{height:44px;border:0;border-image:none;background:none;color:var(--k-soft);font:700 15px/1 Nunito,system-ui,sans-serif;letter-spacing:.01em;text-shadow:none;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--k-line);filter:none}
+/* drawings straight on the picture: back, settings */
+.ib{box-sizing:border-box;flex:none;width:44px;height:44px;margin:0;padding:8px;border:0;background:none;color:var(--k-cream);-webkit-tap-highlight-color:transparent;transition:transform .2s var(--k-sp);filter:drop-shadow(0 1px 3px rgba(24,8,4,.75))}
+.ib svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ib:active{transform:scale(.86)}
+/* what you have to spend */
+.coin{display:inline-flex;align-items:center;gap:7px;height:44px;font:800 17px/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--k-cream);text-shadow:0 1px 4px rgba(24,8,4,.75)}
+.coin i,.cn{display:inline-block;flex:none;width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff0b8,#f2b935 52%,#c08112);box-shadow:inset 0 0 0 1.5px rgba(255,240,190,.75),inset 0 0 0 3px rgba(150,92,8,.28),0 1px 3px rgba(24,8,4,.45)}
+.cn{width:16px;height:16px;vertical-align:-2px}
+/* headings of the pages over the picture */
+.ph{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;padding:calc(10px + var(--st)) calc(16px + var(--sr)) 8px calc(10px + var(--sl))}
+.ph h2{position:absolute;left:50%;transform:translateX(-50%);margin:0;font:900 25px/44px Playfair,Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap;color:var(--k-cream);text-shadow:0 2px 10px rgba(24,8,4,.6)}
+img.si{height:1.25em;width:auto;vertical-align:-.25em;margin:0 1px;display:inline-block}
+/* the change from one page to the next: a navy card, with the level's name in gold when a ride follows */
+#curt{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(110% 70% at 50% 42%,#22375c 0%,#0e1728 62%,#080d18 100%);opacity:0;pointer-events:none;transition:opacity .32s ease;padding-bottom:6vh;box-sizing:border-box}
+#curt.on{opacity:1;pointer-events:auto;transition-duration:.2s}
+#curt i{font:800 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:#e9c77a}
+#curt b{margin:12px 24px 16px;font:italic 700 clamp(34px,10vw,54px)/1.08 Playfair,Georgia,serif;color:#fff6e2;text-align:center;text-wrap:balance;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+#curt u{width:min(46vw,210px);height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(246,196,83,0),#f6c453 22%,#f6c453 78%,rgba(246,196,83,0))}
+#curt.on i,#curt.on b{animation:cuT .5s cubic-bezier(.2,.9,.25,1) .06s both}#curt.on b{animation-delay:.12s}#curt.on u{animation:cuL .7s cubic-bezier(.3,.8,.3,1) .16s both}
+@keyframes cuT{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes cuL{from{transform:scaleX(0)}to{transform:none}}
+/* one picture melting into the next, where something has to be set down or taken away unseen */
+#melt{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0}
+/* shown while the game sets its graphics up again after the phone took them away */
+#gfxlost{position:fixed;inset:0;padding:0 34px;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(120% 80% at 50% 35%,#24304f,#10162a);color:#f6ecd6;text-align:center;font:600 16px/1.5 Nunito,sans-serif}
+#gfxlost h2{margin:0;text-wrap:balance;font:700 30px/1.15 Playfair,Georgia,serif;color:#f0d28c}
+#gfxlost p{margin:0;opacity:.86}#gfxlost .btn{margin-top:14px;min-width:220px}
+/* a plain sheet of the same paper: the part of a page that holds its words and buttons */
+.sheet{box-sizing:border-box;border-radius:20px;color:var(--k-ink);background:linear-gradient(#fdf8ec,#f7eedb);box-shadow:0 0 0 1px rgba(150,110,48,.28),0 14px 34px rgba(50,24,8,.34)}
+/* a small gold point on anything the cheat sheet has opened */
+.ez:before{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;border:2px solid #fff9ea;background:#d99a1e;pointer-events:none;z-index:3}

@@ -1,7 +1,7 @@
 /* The sound desk. Every sound in the game goes through here, so there is one place that wakes the phone's sound, one place that sets how loud things are, and one tune at a time.
 
    Why the music is not simply an <audio> tag: a phone only lets a page play after a real tap, forgets that permission when the page is loaded again (each new part of town), ignores the volume a page
-   asks for, and drops the tag for good after a phone call. Here the songs are read a few seconds at a time and laid end to end on the same clock as the effects. The music can then be turned down, faded
+   asks for, and drops the tag for good after a phone call. It lives in the outer page (ui/shell.js), which is never loaded again, so a song plays straight through a journey from one part of town to the next. Here the songs are read a few seconds at a time and laid end to end on the same clock as the effects. The music can then be turned down, faded
    from one song to the next and muffled under water, and it always picks up where it was.
 
    The rule for which song plays: each part of town has its own two songs, taking turns. A song goes on through menus, levels and results in that part of town; it only changes when it is over or when you travel. */
@@ -10,9 +10,9 @@ window.AUD = (() => {
   const LOUD = [-15.0, -14.5, -14.0, -12.8, -12.4, -13.2, -15.1, -13.9, -15.8, -16.0, -14.7, -14.9]; /* measured loudness of each song: they are all brought to the same level */
   const HEAD = [0.1, 3.2, 0.8, 1.0, 0.1, 0.7, 0, 0.3, 0.1, 0, 3.2, 0.2], TAIL = [155.6, 175.7, 194.7, 205.8, 203.8, 174.9, 137.2, 221.8, 224.2, 138.6, 178.4, 182.6]; /* where the silence before and after a song is */
   const AREA = [[7, 1], [5, 10], [8, 12], [11, 9], [2, 6], [4, 3]], SEA = 3; /* songs by number; the ending has one of its own */
-  const FR = 1152 / 44100, PRE = 8, LEN = 300, OVER = 3, XF = 0.03, AHEAD = 9, CROSS = 3; /* one frame of a song file in seconds; frames read before a piece so the decoder has settled; frames in a piece (7.8 s); frames past its end; how long two pieces overlap; how far ahead pieces are laid; seconds from one song to the next */
+  const FR = 1152 / 44100, PRE = 8, LEN = 300, OVER = 3, XF = 0.03, CROSS = 3; let AHEAD = 9; /* one frame of a song file in seconds; frames read before a piece so the decoder has settled; frames in a piece (7.8 s); frames past its end; how long two pieces overlap; how far ahead pieces are laid (further on a journey, while the game is busy building the next street); seconds from one song to the next */
   const LEVEL = -17.5, MOOD = { ride: [1, 19000], menu: [0.74, 19000], pause: [0.4, 700], under: [0.62, 420], night: [0.95, 19000] };
-  let ctx = null, N = {}, onBuild = [], bad = 0, stuckT = 0, lastT = -1, stuck = 0, taps = 0;
+  let ctx = null, N = {}, guest = { f: [], b: null }, heard = null, bad = 0, stuckT = 0, lastT = -1, stuck = 0, taps = 0;
   const st = { mus: true, sfx: true, hold: false, ready: false, mood: 'menu' };
   const save = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }, read = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (_) { return null; } };
 
@@ -28,12 +28,15 @@ window.AUD = (() => {
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 8; lim.attack.value = 0.004; lim.release.value = 0.16; lim.connect(ctx.destination);
     N = { lim, out: g(1, lim) }; N.duck = g(1, N.out); N.lp = ctx.createBiquadFilter(); N.lp.type = 'lowpass'; N.lp.Q.value = 0.5; N.lp.connect(N.duck); N.mus = g(st.mus ? 1 : 0, N.lp); N.mood = g(MOOD[st.mood][0], N.mus); N.lp.frequency.value = MOOD[st.mood][1];
     const on = st.sfx ? 1 : 0; N.sfx = g(on, N.out); N.loop = g(st.hold ? 0 : on, N.out); const rv = ctx.createConvolver(); rv.normalize = true; rv.buffer = street(ctx); N.send = g(0.22, rv); rv.connect(N.out); N.sfx.connect(N.send);
-    ctx.onstatechange = () => { if (ctx && ctx.state === 'running') { bad = 0; tick(); } }; for (const f of onBuild) f(ctx, N); mu.deck = null; mu.old = []; voices = 0; return true; }
+    ctx.onstatechange = () => { if (ctx && ctx.state === 'running') { bad = 0; tick(); } }; for (const f of guest.f) f(ctx, bus()); mu.deck = null; mu.old = []; voices = 0; return true; }
   /* wakes the sound. Phones allow it only inside a real tap, so this runs on every tap until it has worked; if the sound is stuck after a call or a locked screen, the desk is built again */
   function kick(e) { taps++; if (!ctx) { if (!build()) return; } const t = performance.now();
     if (ctx.state === 'running' && stuck < 3) return; if (e && e.type === 'click' && ((bad && t - bad > 1500) || stuck >= 3)) { const p = mu.where(); try { ctx.close(); } catch (_) {} bad = 0; stuck = 0; if (p) mu.keep = p; if (!build()) return; }
     if (!bad) bad = t; try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (_) {} }
-  for (const ev of ['click', 'touchend', 'pointerup', 'keydown']) addEventListener(ev, kick, true);
+  /* the page of the game is a guest at the desk: its taps count as taps, and its own sounds come in over two faders of its own, which are pulled down when that page is put away */
+  const join = (w) => { for (const ev of ['click', 'touchend', 'pointerup', 'keydown']) w.addEventListener(ev, kick, true); w.addEventListener('click', tock, true); };
+  const bus = () => { if (!guest.b || guest.b.c !== ctx) { const g = (to) => { const x = ctx.createGain(); x.connect(to); return x; }; guest.b = { c: ctx, sfx: g(N.sfx), loop: g(N.loop) }; } return Object.assign({}, N, { sfx: guest.b.sfx, loop: guest.b.loop }); };
+  const leave = () => { const b = guest.b; guest = { f: [], b: null }; heard = null; mu.tell = null; if (!ctx) return; for (const n in LP) loop(n, 0, 0, 0.12); if (b && b.c === ctx) { ramp(b.sfx.gain, 0, 0.05); ramp(b.loop.gain, 0, 0.05); setTimeout(() => { try { b.sfx.disconnect(); b.loop.disconnect(); } catch (_) {} }, 600); } const g = N.duck.gain; g.cancelScheduledValues(ctx.currentTime); g.setTargetAtTime(1, ctx.currentTime, 0.1); };
   const wake = () => { if (ctx && ctx.state !== 'running' && !document.hidden) { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (_) {} } };
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { mu.save(); try { ctx.suspend(); } catch (_) {} } else wake(); }); addEventListener('pageshow', wake); addEventListener('focus', wake); addEventListener('pagehide', () => mu.save());
 
@@ -123,15 +126,22 @@ window.AUD = (() => {
     const d = mu.deck; if (d.S.fail > 3 && !d.on) { mu.i++; mu.go(mu.list[mu.i % mu.list.length], 0, 0.5); return; }
     if (d.old) pump(d.old); pump(d); if (d.on && posOf(d) > TAIL[d.id - 1] - CROSS - 0.2) { const w = mu.list.indexOf(d.id); mu.i = (w < 0 ? mu.i : w) + 1; const n = mu.list[mu.i % mu.list.length]; if (n === d.id) { mu.deck = null; drop(d, CROSS); mu.keep = { id: n, p: 0 }; } else mu.go(n, 0, CROSS); pump(mu.deck || d); } else if (d.on && posOf(d) > TAIL[d.id - 1] - 25) song(mu.list[(mu.list.indexOf(d.id) + 1) % mu.list.length]); }
   /* every button answers with the same small wooden tick */
-  addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('button, a, [role=button]'); if (b && !b.disabled) play('click', { v: 0.55, vary: 0.05 }); }, true);
+  function tock(e) { const b = e.target && e.target.closest && e.target.closest('button, a, [role=button]'); if (b && !b.disabled) play('click', { v: 0.55, vary: 0.05 }); }
+  join(window);
   setInterval(tick, 200); setInterval(() => { if (ctx && ctx.state === 'running' && !document.hidden) mu.save(); }, 4000);
   const ramp = (p, v, k) => { const t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(v, t, k || 0.12); };
 
-  return { get ctx() { return ctx; }, get n() { return N; }, get mu() { return mu; }, st, NAMES, SEA, AREA, kick,
-    onBuild(f) { onBuild.push(f); if (ctx) f(ctx, N); },
+  return { get ctx() { return ctx; }, get n() { return N; }, get mu() { return mu; }, st, NAMES, SEA, AREA, kick, join, leave, far(on) { AHEAD = on ? 26 : 9; if (on) for (let i = 1; i < 6; i++) setTimeout(tick, i * 90); },
+    onBuild(f) { guest.f.push(f); if (ctx) f(ctx, bus()); },
+    /* both switched off in the settings: then there is no sound to ask a tap for */
+    get quiet() { return !st.mus && !st.sfx; },
+    /* the film of a wipeout keeps every sound that was made, to make it again */
+    set heard(f) { heard = f; },
     /* the game is on screen: music may begin */
     ready() { st.ready = true; tick(); load('fx'); },
-    play, loop, load, pluck,
+    play(name, o) { if (heard) heard('play', [name, o]); return play(name, o); }, pluck(f, v, o) { if (heard) heard('pluck', [f, v, o]); pluck(f, v, o); }, loop, load,
+    /* a second way out of the desk, for writing the sound of the film into its video */
+    tap() { if (!ctx || ctx.state !== 'running' || !ctx.createMediaStreamDestination) return null; const c = ctx, l = N.lim, d = c.createMediaStreamDestination(); l.connect(d); return { stream: d.stream, off() { try { l.disconnect(d); } catch (_) {} } }; },
     /* how much the walls answer: a narrow street, a tiled market hall, nothing under water */
     room(v) { if (!ctx || Math.abs((N.room === undefined ? 0.22 : N.room) - v) < 0.01) return; N.room = v; ramp(N.send.gain, v, 0.3); },
     note(n, v, o) { pluck(step(n), v, o); },

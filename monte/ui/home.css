@@ -1,0 +1,46 @@
+/* The home page: the street itself, with the least possible in front of it. The logo stands in the sky, everything to press is below the runners */
+#hm{position:fixed;inset:0;z-index:8;overflow:hidden;color:var(--k-cream);font-family:Nunito,system-ui,sans-serif;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s;touch-action:none}
+body.hm #hm{opacity:1;visibility:visible;transition:opacity .45s ease}
+#hm:before,#hm:after{content:"";position:absolute;left:0;right:0;pointer-events:none;transition:opacity .45s}
+#hm:before{top:0;height:44%;background:linear-gradient(rgba(44,14,20,.46),rgba(44,14,20,.18) 46%,rgba(44,14,20,0))}
+#hm:after{bottom:0;height:46%;background:linear-gradient(rgba(22,11,9,0),rgba(22,11,9,.5) 52%,rgba(22,11,9,.84))}
+#hm>*{z-index:2}
+#hmLg{position:absolute;left:0;right:0;top:calc(max(7.4vh,52px) + var(--st));display:flex;justify-content:center;pointer-events:none;transition:opacity .35s,transform .5s var(--k-out)}
+#hmLg img{display:block;width:min(61vw,33vh,430px);height:auto;filter:drop-shadow(0 5px 10px rgba(40,10,4,.5))}
+#hmWal{position:absolute;right:calc(20px + var(--sr));top:calc(10px + var(--st));transition:opacity .3s}
+#setBtn{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st));transition:opacity .3s,transform .2s var(--k-sp)}
+#hmMain{position:absolute;left:0;right:0;bottom:calc(max(4.2vh,26px) + var(--sb));display:flex;flex-direction:column;align-items:center;transition:opacity .3s,transform .5s var(--k-out)}
+#hmLv{margin:0 0 9px;font:800 13px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.04em;color:#ffe9bd;text-shadow:0 1px 5px rgba(24,8,4,.9)}
+#hmMain #hmPlay{width:min(70vw,310px);height:74px;font-size:27px;position:relative;overflow:visible}
+/* a soft gleam runs over the button now and then */
+#hmPlay:after{content:"";position:absolute;inset:-22px;border-radius:32px;pointer-events:none;background:linear-gradient(108deg,rgba(255,244,214,0) 43%,rgba(255,244,214,.34) 50%,rgba(255,244,214,0) 57%) 130% 0/260% 100% no-repeat;animation:gleam 6s ease-in-out 3s infinite both}
+@keyframes gleam{0%{background-position:130% 0}32%,100%{background-position:-30% 0}}
+#hmNav{display:flex;justify-content:space-between;width:min(84vw,372px);margin-top:max(3.4vh,20px)}
+#hmNav button{width:104px;padding:4px 0;border:0;background:none;color:var(--k-cream);transition:transform .2s var(--k-sp)}
+#hmNav button:active{transform:scale(.9)}
+#hmNav svg{display:block;width:31px;height:31px;margin:0 auto 6px;filter:drop-shadow(0 1px 3px rgba(24,8,4,.8))}
+#hmNav span{font:800 13.5px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.02em;text-shadow:0 1px 5px rgba(24,8,4,.9)}
+/* arriving: the picture first, then the name, then what you can do */
+body.hm #hm[data-sec=home] #hmLg img{animation:hmA .9s var(--k-out) .15s both}
+body.hm #hm[data-sec=home] #hmLv{animation:hmB .6s var(--k-out) .42s both}
+body.hm #hm[data-sec=home] #hmPlay{animation:hmB .7s var(--k-out) .46s both}
+body.hm #hm[data-sec=home] #hmNav button{animation:hmB .6s var(--k-out) .58s both}body.hm #hm[data-sec=home] #hmNav button:nth-child(2){animation-delay:.65s}body.hm #hm[data-sec=home] #hmNav button:nth-child(3){animation-delay:.72s}
+@keyframes hmA{from{opacity:0;transform:translateY(-14px) scale(.965)}to{opacity:1;transform:none}}@keyframes hmB{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* off to another page, or away on a ride */
+#hm:not([data-sec=home]) #hmMain,body:not(.hm) #hmMain{opacity:0;transform:translateY(30px);pointer-events:none}
+#hm:not([data-sec=home]) #hmLg,body:not(.hm) #hmLg{opacity:0;transform:translateY(-16px)}
+#hm:not([data-sec=home]) #hmWal,#hm:not([data-sec=home]) #setBtn{opacity:0;pointer-events:none}
+/* the pages that lie over the picture */
+.pan{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s .32s}
+#hm[data-sec=crs] #pCrs,#hm[data-sec=ward] #pShop,#hm[data-sec=gar] #pShop{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease}
+/* tablets held upright */
+@media (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1) and (min-width:600px){#hmMain{zoom:1.35}#hmLg img{width:min(46vw,30vh)}}
+/* wide screens (MacBook, iPad on its side): the riders on the right, what you press on the left */
+@media (min-aspect-ratio:1/1){
+#hm:before{height:100%;background:linear-gradient(90deg,rgba(34,12,14,.72),rgba(34,12,14,.34) 34%,rgba(34,12,14,0) 58%)}#hm:after{height:30%}
+#hmLg{left:5vw;right:auto;top:calc(12vh + var(--st));width:32vw}#hmLg img{width:min(30vw,60vh)}
+#hmMain{left:5vw;right:auto;width:32vw;bottom:calc(11vh + var(--sb))}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#hmLg{top:calc(8vh + var(--st))}#hmMain{bottom:calc(5vh + var(--sb))}}
+/* the bar that shows the game being saved sits at the very foot: the three buttons move up to make room */
+#hmNav{transition:transform .5s var(--k-out)}body.sv #hmNav{transform:translateY(-14px)}

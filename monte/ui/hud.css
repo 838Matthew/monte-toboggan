@@ -1,6 +1,11 @@
+/* a little more colour and depth in the picture, and a soft dark edge in the evening */
+#c{filter:saturate(1.14) contrast(1.04)}body.tg #c{filter:saturate(1.1) contrast(1.05)}
+body.tg:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 120% 95% at 50% 46%,rgba(0,0,0,0) 52%,rgba(30,14,8,.26) 100%)}
+/* off the road, none of this shows */
+body.home #prog,body.home #enw,body.home #hpw,body.home #hud{opacity:0!important;pointer-events:none}body.home #mini,body.home #pbtn{display:none}
 /* Run display (v60): one kit for everything on screen during a run.
    Navy glass, gold hairline, cream Nunito numerals. Same colours as the menus (v44 kit). */
-html body{--h-glass:rgba(20,30,54,.62);--h-line:rgba(212,175,55,.7);--h-cream:#f8efd9;--h-gold:#f0c95a;--h-terra:#c9542c;--h-sh:0 4px 14px rgba(6,10,24,.38);--h-t:calc(10px + env(safe-area-inset-top));--h-l:calc(14px + env(safe-area-inset-left));--h-r:calc(14px + env(safe-area-inset-right))}
+html body{--h-glass:rgba(20,30,54,.62);--h-line:rgba(212,175,55,.7);--h-cream:#f8efd9;--h-gold:#f0c95a;--h-terra:#c9542c;--h-sh:0 4px 14px rgba(6,10,24,.38);--h-t:calc(10px + var(--st));--h-l:calc(14px + var(--sl));--h-r:calc(14px + var(--sr))}
 html body #hud,html body #gs,html body #gcn,html body #gsm{font-family:Nunito,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
 
 /* progress along the route: thin gold line on navy */
@@ -33,34 +38,32 @@ html body #gsm{font-size:12px!important;font-weight:900!important;letter-spacing
 html body #gsm:not(:empty){height:26px;box-sizing:border-box;line-height:23px;margin-right:6px;padding:0 11px!important;border-radius:13px!important;border:1.5px solid rgba(255,214,170,.6);background:linear-gradient(180deg,#d9663a,#b9472a)!important;box-shadow:var(--h-sh)!important;vertical-align:top}
 
 /* route map */
-html body #mini{right:var(--h-r)!important;top:var(--h-t)!important;border-radius:15px!important;background:var(--h-glass)!important;box-shadow:var(--h-sh),inset 0 0 0 1.5px var(--h-line)!important}
+html body #mini{position:fixed;z-index:4;width:64px;height:92px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;right:var(--h-r)!important;top:var(--h-t)!important;border-radius:15px!important;background:var(--h-glass)!important;box-shadow:var(--h-sh),inset 0 0 0 1.5px var(--h-line)!important}
 
 /* pause: same glass, round, gold bars */
-html body #pbtn{left:auto!important;right:calc(var(--h-r) + 10px)!important;top:calc(var(--h-t) + 100px)!important;width:44px!important;height:44px!important;border-radius:50%!important;border:1.5px solid var(--h-line)!important;background:var(--h-glass)!important;box-shadow:var(--h-sh)!important;filter:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:0!important;padding:0!important}
+html body #pbtn{position:fixed;z-index:7;letter-spacing:0;-webkit-tap-highlight-color:transparent;left:auto!important;right:calc(var(--h-r) + 10px)!important;top:calc(var(--h-t) + 100px)!important;width:44px!important;height:44px!important;border-radius:50%!important;border:1.5px solid var(--h-line)!important;background:var(--h-glass)!important;box-shadow:var(--h-sh)!important;filter:none!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:0!important;padding:0!important}
 html body #pbtn:before{content:""!important;position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;width:14px;height:16px;margin:-8px 0 0 -7px;background:linear-gradient(90deg,var(--h-cream) 0 5px,transparent 5px 9px,var(--h-cream) 9px 14px)!important;border-radius:1.5px}
 html body #pbtn:active{transform:scale(.92)}
 /* the music switch lives in Pause and Settings, not on the road */
 
 /* speed, bottom left */
-html body #hud>div:last-child{left:calc(18px + env(safe-area-inset-left))!important;bottom:calc(30px + env(safe-area-inset-bottom))!important;text-shadow:0 2px 0 rgba(20,30,54,.6),0 4px 14px rgba(6,10,24,.5)!important;gap:5px!important}
+html body #hud>div:last-child{position:fixed;display:flex;align-items:baseline;margin:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;left:calc(18px + var(--sl))!important;bottom:calc(30px + var(--sb))!important;text-shadow:0 2px 0 rgba(20,30,54,.6),0 4px 14px rgba(6,10,24,.5)!important;gap:5px!important}
 html body #kmh{font-size:50px!important;font-weight:900!important;font-style:italic;line-height:.9;letter-spacing:-1px;color:var(--h-cream)!important}
 html body #hud>div:last-child .u{font-size:12px!important;font-weight:900!important;font-style:italic;letter-spacing:.1em;color:var(--h-cream);opacity:1!important}
 html body #kmh,html body #hud>div:last-child .u{-webkit-text-stroke:4px rgba(16,25,46,.82);paint-order:stroke fill}html body #hud>div:last-child .u{-webkit-text-stroke-width:3px}
 
 /* push energy: slim bar, bottom centre */
-html body #enw{bottom:calc(14px + env(safe-area-inset-bottom))!important;width:112px!important;height:6px!important;border-radius:3px!important;background:rgba(20,30,54,.6)!important;box-shadow:0 0 0 1px rgba(212,175,55,.45)}
+html body #enw{bottom:calc(14px + var(--sb))!important;width:112px!important;height:6px!important;border-radius:3px!important;background:rgba(20,30,54,.6)!important;box-shadow:0 0 0 1px rgba(212,175,55,.45)}
 html body #en{background:linear-gradient(90deg,#d4af37,#f6dd8c)!important;border-radius:3px}
 
 /* short messages */
 
-html body 
-
 /* small phones */
 @media (max-width:379px){html body #hpw{width:112px!important}html body #gsv{font-size:30px!important}html body #kmh{font-size:44px!important}}
 /* tablets: a little larger, further from the edges */
-@media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + env(safe-area-inset-top));--h-l:calc(22px + env(safe-area-inset-left));--h-r:calc(22px + env(safe-area-inset-right))}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + env(safe-area-inset-left))!important;bottom:calc(40px + env(safe-area-inset-bottom))!important}html body #hud>div:last-child .u{font-size:15px!important}
+@media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + var(--st));--h-l:calc(22px + var(--sl));--h-r:calc(22px + var(--sr))}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + var(--sl))!important;bottom:calc(40px + var(--sb))!important}html body #hud>div:last-child .u{font-size:15px!important}
 /* v60: on an iPad the whole top display is 1.4 times larger (it was phone-sized on a big screen) */
-html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,html body #gs,html body #enw,html body #mini,html body #pbtn,#say{zoom:1.4}}
+html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,html body #gs,html body #enw,html body #mini,html body #pbtn,#rgoal,#say{zoom:1.4}}
 
 /* Speed streaks. Soft, uneven shafts at the screen edges only, and only when really moving (above about 60 km/h, or on a boost).
    Before: hair-thin white lines every 9 degrees over the whole screen from walking pace, which read as scratches on the picture. */
@@ -97,17 +100,18 @@ html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,htm
 #coach span{display:flex;gap:5px;margin-top:7px;align-self:start}#coach u{width:22px;height:4px;border-radius:2px;background:rgba(255,246,223,.25);transition:background .3s}#coach u.on{background:#ffd25e}
 #coach.ok .g i{animation:none;transform:none;background:#4fc37a;border-color:#2e8b52}#coach.ok .g i:after{content:'';position:absolute;left:7.5px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}#coach.ok .g b{opacity:0}
 
+/* the close-up at the top of a big jump: a picture without dials, cut in and cut out again */
+body.cine #hud,body.cine #hpw,body.cine #hph,body.cine #gs,body.cine #rgap,body.cine #mini,body.cine #pbtn,body.cine #enw,body.cine #prog{opacity:0!important;transition:none!important}
 /* while the wipeout card is up, the dials step aside */
 body.wiped #rgoal,body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
-#ovBody q{display:block;margin:0 0 12px;quotes:none;font:italic 700 21px/1.3 Playfair,Georgia,serif;color:#ffe9b8}
 
 /* the song name: low and out of the way of the messages */
-#np{top:auto!important;left:auto!important;right:calc(18px + env(safe-area-inset-right))!important;transform:none!important;bottom:calc(34px + env(safe-area-inset-bottom))!important;background:var(--h-glass)!important;border:1px solid rgba(212,175,55,.45)!important;font:700 12px Nunito,system-ui!important;padding:6px 13px!important}
+#np{top:auto!important;left:auto!important;right:calc(18px + var(--sr))!important;transform:none!important;bottom:calc(34px + var(--sb))!important;background:var(--h-glass)!important;border:1px solid rgba(212,175,55,.45)!important;font:700 12px Nunito,system-ui!important;padding:6px 13px!important}
 /* on the home page: in the gap between the settings and the purse, never across the title */
-body.home #np{right:auto!important;left:42%!important;transform:translateX(-50%)!important;bottom:auto!important;top:calc(26px + env(safe-area-inset-top))!important}
+body.home #np{right:auto!important;left:42%!important;transform:translateX(-50%)!important;bottom:auto!important;top:calc(26px + var(--st))!important}
 
 /* this level's goals: shown during the countdown */
-#rgoal{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,24px) scale(.96);opacity:0;z-index:6;pointer-events:none;width:max-content;max-width:88vw;min-width:212px;box-sizing:border-box;padding:12px 20px 12px 16px;border-radius:20px;background:linear-gradient(180deg,rgba(26,38,68,.86),rgba(15,23,42,.88));border:1.5px solid var(--h-line);box-shadow:0 12px 30px rgba(6,10,24,.45),inset 0 1px 0 rgba(255,240,200,.14);transition:opacity .28s,transform .45s cubic-bezier(.2,1.3,.4,1)}
+#rgoal{position:fixed;left:50%;bottom:calc(104px + var(--sb));transform:translate(-50%,24px) scale(.96);opacity:0;z-index:6;pointer-events:none;width:max-content;max-width:88vw;min-width:212px;box-sizing:border-box;padding:12px 20px 12px 16px;border-radius:20px;background:linear-gradient(180deg,rgba(26,38,68,.86),rgba(15,23,42,.88));border:1.5px solid var(--h-line);box-shadow:0 12px 30px rgba(6,10,24,.45),inset 0 1px 0 rgba(255,240,200,.14);transition:opacity .28s,transform .45s cubic-bezier(.2,1.3,.4,1)}
 #rgoal.on{opacity:1;transform:translate(-50%,0)}
 #rgoal h4{margin:0 0 7px;font:900 18px/1.1 Playfair,Georgia,serif;font-variant-numeric:lining-nums;color:#f6e7c4;letter-spacing:.01em}
 #rgoal p{margin:5px 0 0;font:800 14.5px/1.2 Nunito,system-ui;color:var(--h-cream);white-space:nowrap}
@@ -128,17 +132,17 @@ html body #gcn.hit{animation:hitG .7s cubic-bezier(.2,1.5,.4,1)}
 @keyframes hitG{30%{transform:scale(1.28);background:linear-gradient(180deg,#f6cf62,#d99a1e);color:#3a2404}}
 /* the combo and coin pills sit on one line; a light evening shade at the very top keeps the score readable against the sun */
 html body #gsm:not(:empty),html body #gcn{vertical-align:top}
-#hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(150px + env(safe-area-inset-top));background:linear-gradient(rgba(14,16,34,.42),rgba(14,16,34,.2) 45%,rgba(14,16,34,0));pointer-events:none;z-index:-1}
+#hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(150px + var(--st));background:linear-gradient(rgba(14,16,34,.42),rgba(14,16,34,.2) 45%,rgba(14,16,34,0));pointer-events:none;z-index:-1}
 html body #gsm:empty{display:none!important}
 /* countdown: one large engraved numeral, struck in, held, then let go upwards (was a small yellow figure) */
-#cnt{position:fixed;left:50%;top:calc(17% + env(safe-area-inset-top));width:220px;margin-left:-110px;text-align:center;z-index:6;pointer-events:none;font:900 168px/1 Playfair,Georgia,serif;font-variant-numeric:lining-nums;color:#fbf1d8;background:linear-gradient(180deg,#fffaf0 18%,#f7e3b0 62%,#e2b65c 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(94,52,12,.55)) drop-shadow(0 14px 26px rgba(10,8,24,.55));animation:cnt .88s cubic-bezier(.2,.9,.25,1) both}
+#cnt{position:fixed;left:50%;top:calc(17% + var(--st));width:220px;margin-left:-110px;text-align:center;z-index:6;pointer-events:none;font:900 168px/1 Playfair,Georgia,serif;font-variant-numeric:lining-nums;color:#fbf1d8;background:linear-gradient(180deg,#fffaf0 18%,#f7e3b0 62%,#e2b65c 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(94,52,12,.55)) drop-shadow(0 14px 26px rgba(10,8,24,.55));animation:cnt .88s cubic-bezier(.2,.9,.25,1) both}
 @keyframes cnt{0%{opacity:0;transform:scale(1.7)}22%{opacity:1;transform:scale(.97)}32%{transform:scale(1)}74%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-26px) scale(.94)}}
 /* food card: the same navy glass as the rest of the run, with the food standing proud of its left edge, and a warm glow round the screen (was a cream pill with a pink ring and a pink flash that looked like an injury) */
 #pkG{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 55%,rgba(255,206,120,0) 55%,rgba(255,190,88,.34) 100%);animation:pkG .9s ease-out both}
 @keyframes pkG{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 
 /* score words during a run */
-.word{position:fixed;left:50%;top:calc(15.5% + env(safe-area-inset-top));width:400px;height:124px;margin-left:-200px;z-index:6;pointer-events:none;will-change:transform,opacity;animation:wdW 1.05s cubic-bezier(.2,.9,.25,1) both}
+.word{position:fixed;left:50%;top:calc(15.5% + var(--st));width:400px;height:124px;margin-left:-200px;z-index:6;pointer-events:none;will-change:transform,opacity;animation:wdW 1.05s cubic-bezier(.2,.9,.25,1) both}
 .word svg{display:block;overflow:visible}
 #coach~.word{top:calc(var(--h-t) + 236px)}
 /* a knock is a small sticker beside the toboggan, on the side of the nearer wall */

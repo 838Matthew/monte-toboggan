@@ -1,18 +1,14 @@
 /* the small wicker bar while the game saves itself */
 #ofb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));width:min(44vw,170px);aspect-ratio:1185/245;z-index:98;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));transition:opacity .6s}
 #ofb.off{opacity:0}
-/* on the map, in the wardrobe and in the garage the foot of the screen belongs to the cards and buttons: the bar sits under the heading there */
-body.hm:has(#hm:not([data-sec=home])) #ofb{bottom:auto;top:calc(77px + env(safe-area-inset-top));width:min(38vw,150px)}
-.wkb:after{content:'';position:absolute;inset:0;background:var(--wick0) center/100% 100% no-repeat}
-.wkb .bg{position:absolute;left:6.5%;right:6.3%;top:31%;height:38%;background:rgba(40,22,6,.75);border-radius:4px}
-.wkb .fl{position:absolute;left:6.5%;top:31%;height:38%;width:0;max-width:87%;border-radius:4px;background:var(--wick1) left center/auto 100% repeat-x,#e8b04a;transition:width .4s}
+#ofb.sub{bottom:auto;top:calc(77px + env(safe-area-inset-top));width:min(38vw,150px)}
 #ofb .tx{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;white-space:nowrap;text-align:center;font:700 10px Nunito,system-ui;color:#fff;text-shadow:0 1px 4px #000,0 0 6px #000;letter-spacing:.04em}
 /* the card: how to put it on the home screen, and the first save */
 #kp{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(ellipse at 50% 45%,rgba(13,21,36,.45),rgba(13,21,36,.86));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .35s;font-family:Nunito,system-ui,sans-serif;touch-action:pan-y}
 #kp.on{opacity:1}
-#kp .cd{width:min(100%,412px);max-height:100%;box-sizing:border-box;border:0 solid transparent;border-width:62px 34px 34px;border-image:url(pk_card.webp) 270 165 160 fill/62px 34px 34px stretch;background:linear-gradient(#b98240 22px,#f4ebd8 22px) center/calc(100% - 12px) calc(100% - 14px) no-repeat border-box;/* behind the drawn frame, so no hairline shows where its pieces meet */padding:0 2px 4px;color:#2b2233;text-align:center;filter:drop-shadow(0 22px 40px rgba(0,0,0,.55));transform:translateY(26px) scale(.96);transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+#kp .cd{width:min(100%,412px);max-height:100%;padding:0 2px 4px;text-align:center;transform:translateY(26px) scale(.96);transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
 #kp.on .cd{transform:none}
-#kp h2{margin:0 0 6px;font:700 27px/1.12 Playfair,Georgia,serif;color:#2b2233;text-wrap:balance}
+#kp h2{margin:0 0 6px;font:900 27px/1.12 Playfair,Georgia,serif;color:var(--k-ink);text-wrap:balance}
 #kp p{margin:0 auto 14px;max-width:304px;font:600 14.5px/1.4 Nunito,system-ui;color:#6d6352;text-wrap:balance}
 #kp ol{list-style:none;margin:0 0 12px;padding:0;text-align:left;position:relative}
 #kp li{position:relative;display:flex;align-items:center;gap:13px;padding:6px 0;font:600 15.5px/1.32 Nunito,system-ui;color:#3a3040;opacity:0;transform:translateY(10px);animation:kpI .45s ease-out forwards}
@@ -25,21 +21,17 @@ body.hm:has(#hm:not([data-sec=home])) #ofb{bottom:auto;top:calc(77px + env(safe-
 @keyframes kpI{to{opacity:1;transform:none}}
 #kp .nt{margin:2px auto 12px;padding:9px 12px;max-width:none;border-radius:12px;background:rgba(164,120,52,.13);font:600 12.8px/1.42 Nunito,system-ui;color:#6a5d47;text-align:left}
 #kp .nt svg{width:15px;height:15px;stroke:#8a5a1e;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2.5px;margin:0 1px}
-#kp button{white-space:nowrap;display:flex;align-items:center;justify-content:center;line-height:0!important;width:100%;box-sizing:border-box;margin:4px 0 0;min-height:52px;border:26px solid transparent;border-radius:32px;border-image:url(pk_navy_n.webp) 80 fill/26px stretch;background:linear-gradient(#1d2d50,#1d2d50) center/calc(100% - 12px) calc(100% - 12px) no-repeat border-box;color:#f7ecd2;font:800 16px/1 Nunito,system-ui;letter-spacing:.06em;text-shadow:0 1px 0 rgba(0,0,0,.45);padding:0 6px;height:52px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3));transition:transform .18s,filter .18s}
-#kp button.pri{border-image-source:url(pk_terra_n.webp);background-image:linear-gradient(#b84a24,#b84a24)}#kp button.ln{border-image:none;background:none}
-#kp button:active{transform:translateY(3px) scale(.96);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3)) brightness(.92)}
-#kp button.ln{border:0;height:40px;min-height:40px;color:#7a6c55;font:700 14px Nunito,system-ui;letter-spacing:.01em;text-shadow:none;text-decoration:underline;text-underline-offset:3px;filter:none}
+#kp .btn{width:100%;margin:6px 0 0}#kp .btn.txt{margin-top:2px}
 #kp .big{position:relative;width:100%;aspect-ratio:1185/245;margin:44px 0 4px;filter:drop-shadow(0 4px 6px rgba(43,34,51,.35))}
 #kp .sl{position:absolute;left:6.5%;bottom:76%;width:74px;height:56px;margin-left:-37px;background:url(ld_tob.webp) center bottom/contain no-repeat;transition:left .4s;z-index:3}
-#kp .pc{font:700 34px/1 Playfair,Georgia,serif;color:#a4411e;font-variant-numeric:lining-nums tabular-nums;margin:2px 0 4px}
+#kp .pc{font:900 34px/1 Playfair,Georgia,serif;color:#a4411e;font-variant-numeric:lining-nums tabular-nums;margin:2px 0 4px}
 #kp .mb{font:700 13px Nunito,system-ui;color:#7a6c55;margin:0 0 12px;min-height:18px}
 #kp .ok{width:66px;height:66px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(160deg,#4f8a4a,#2c5a34);box-shadow:inset 0 0 0 3px rgba(248,227,173,.8),0 5px 12px rgba(43,34,51,.3);display:flex;align-items:center;justify-content:center}
 #kp .ok svg{width:36px;height:36px;stroke:#fff6e2;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:kpT .5s .25s ease-out forwards}
 @keyframes kpT{to{stroke-dashoffset:0}}
 @media (max-height:420px){#kp .cd{overflow:auto}}
-@media (max-height:700px){#kp li{padding:4px 0;font-size:14.5px}#kp h2{font-size:23px}#kp p{margin-bottom:8px}#kp .cd{border-width:50px 30px 26px;border-image-width:50px 30px 26px}}
-@media (max-width:350px){#kp button{font-size:14px;letter-spacing:.03em;padding:0}}
+@media (max-height:700px){#kp li{padding:4px 0;font-size:14.5px}#kp h2{font-size:23px}#kp p{margin-bottom:8px}#kp .cd{--pt:50px;--ps:30px;--pb:26px}}
 @media (max-height:600px){#kp .cd>p,#kp .nt{display:none}#kp li{padding:2px 0}#kp li:last-child{padding-bottom:6px}#kp h2{font-size:21px}}
-@media (max-height:480px) and (min-width:600px){#kp .cd{width:min(100%,640px)}#kp ol{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}#kp li:before{display:none}#kp .big{max-width:340px;margin:34px auto 2px}#kp button{max-width:340px;margin-left:auto;margin-right:auto}}
+@media (max-height:480px) and (min-width:600px){#kp .cd{width:min(100%,640px)}#kp ol{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}#kp li:before{display:none}#kp .big{max-width:340px;margin:34px auto 2px}#kp .btn{max-width:340px;margin-left:auto;margin-right:auto}}
 @media (min-width:700px) and (min-height:700px){#kp .cd{zoom:1.2}}
 @media (prefers-reduced-motion:reduce){#kp li{animation-duration:.01s}#kp .cd,#kp{transition:none}}

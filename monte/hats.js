@@ -14,7 +14,7 @@ window.HATS = (THREE) => {
   /* felt and brushed cloth: a soft grain */
   const felt = () => paint('felt', 64, 64, (g, w, h) => { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; g.fillStyle = grey(236); g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = grey(200 + r() * 55 | 0, 0.5); g.fillRect(r() * w, r() * h, 1 + r() * 3, 1); } });
   const mat = (c, map) => new THREE.MeshLambertMaterial({ color: c, map: map || null, side: THREE.DoubleSide });
-  const mesh = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; o.layers.enable(1); return o; };
+  const mesh = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; return o; };
   /* a skin of rows and columns; at(i, j) gives the point, the texture runs in real lengths so that the weave has one size all over */
   const skin = (nu, nv, at, uRep, vRep) => { const P = [], U = [], I = [], v = new THREE.Vector3(); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { at(i / nu, j / nv, v); P.push(v.x, v.y, v.z); U.push(i / nu * uRep, j / nv * vRep); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(a, b, c, b, d, c); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); const N = g.attributes.normal; /* no seam where the round closes */
@@ -51,5 +51,5 @@ window.HATS = (THREE) => {
       const vine = mesh(new THREE.TorusGeometry(1.03, 0.045, 8, 48), mat(0x5b4a2c), 0, 0.05, 0); vine.rotation.x = Math.PI / 2; g.add(vine); const cs = [0xe8486a, 0xf7f3ea, 0xff8a3a, 0xb765d8, 0xf6c945, 0xf7f3ea, 0xe8486a, 0xff8a3a, 0xf7f3ea, 0xb765d8, 0xf6c945, 0xe8486a, 0xf7f3ea, 0xff8a3a].map((c) => mat(c));
       cs.forEach((c, i) => { const a = i / cs.length * TAU, f = new THREE.Group(), out = new THREE.Group(); f.position.set(Math.sin(a) * 1.08, 0.07 + 0.035 * Math.sin(i * 2.4), Math.cos(a) * 1.08); f.rotation.y = a; out.rotation.set(-0.35 + 0.25 * Math.sin(i * 1.7), 0, i); f.add(out); f.scale.setScalar(i % 2 ? 1.05 : 1.4); for (let p = 0; p < 6; p++) { const m = mesh(petal, c); m.rotation.z = p / 6 * TAU; m.rotation.order = 'ZXY'; m.rotation.x = 0.35; out.add(m); } const y = mesh(new THREE.SphereGeometry(0.06, 10, 8), Y, 0, 0, 0.05); y.scale.z = 0.6; out.add(y); g.add(f);
         for (const s of [-1, 1]) { const l = mesh(leaf, lf, Math.sin(a + 0.2 * s) * 1.06, 0.05, Math.cos(a + 0.2 * s) * 1.06); l.rotation.order = 'YXZ'; l.rotation.set(0.5, a, s * (1.1 + 0.3 * Math.sin(i * 3))); g.add(l); } }); } };
-  return (k) => { const g = new THREE.Group(); g.layers.enable(1); if (H[k]) H[k](g); g.rotation.x = -0.07; return g; };
+  return (k) => { const g = new THREE.Group(); if (H[k]) H[k](g); g.rotation.x = -0.07; return g; };
 };

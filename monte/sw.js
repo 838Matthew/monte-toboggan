@@ -18,7 +18,7 @@ async function page(r) {
 async function slice(x, r) { const g = /bytes=(\d*)-(\d*)/.exec(r.headers.get('range') || ''); if (!g) return x; const b = await x.blob(), n = b.size, a = g[1] === '' ? Math.max(0, n - +g[2]) : +g[1], z = g[1] === '' || g[2] === '' ? n - 1 : Math.min(n - 1, +g[2]); if (a > z) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + n } }); return new Response(b.slice(a, z + 1), { status: 206, headers: { 'Content-Type': x.headers.get('Content-Type') || 'application/octet-stream', 'Content-Length': String(z - a + 1), 'Content-Range': 'bytes ' + a + '-' + z + '/' + n, 'Accept-Ranges': 'bytes' } }); }
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || !u.href.startsWith(HOME) || u.searchParams.has('h') || u.searchParams.has('new')) return;
-  if (r.mode === 'navigate') { e.respondWith(page(r)); return; }
+  if (r.mode === 'navigate' && !/\/ride\.html$/.test(u.pathname)) { e.respondWith(page(r)); return; } /* ride.html is the page inside the page: it comes from the same version as the one round it, like any other file */
   e.respondWith((async () => { const v = await now(); if (v) { const x = await caches.match(r, { cacheName: v, ignoreSearch: true, ignoreVary: true }); if (x) return slice(x, r); }
     let err; for (let i = 0; i < 3; i++) { try { return await fetch(r); } catch (x) { err = x; await new Promise((z) => setTimeout(z, 500 * (i + 1))); } } throw err; })());
 });

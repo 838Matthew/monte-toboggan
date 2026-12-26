@@ -7,7 +7,7 @@
 <script>
 /* The game. It runs inside the outer page (index.html, ui/shell.js), which keeps the sound, the travel card and the saving. Opened by itself it goes to the outer page; with something after a # it runs alone, which is how it is tested */
 var SHELL=null; try{ SHELL=parent!==self&&parent.SHELL||null }catch(e){}
-if(SHELL){ SHELL.hello(window); window.AUD=parent.AUD; window.__ld=SHELL.ld; window.MT_V=SHELL.v; Object.defineProperty(window,'__keep',{get:function(){ return parent.__keep }}); window.__travGo=function(t){ SHELL.travel(t) }; window.__travHold=function(t,go){ SHELL.arrive(t,go) } }
+if(SHELL){ SHELL.hello(window); window.AUD=parent.AUD; window.RLINK=parent.RLINK; window.__ld=SHELL.ld; window.MT_V=SHELL.v; Object.defineProperty(window,'__keep',{get:function(){ return parent.__keep }}); window.__travGo=function(t){ SHELL.travel(t) }; window.__travHold=function(t,go){ SHELL.arrive(t,go) } }
 else if(!location.hash) location.replace('./');
 else { document.write('<script src="offline.js?v=mo-v73"><\/script><script src="audio.js?v=mo-v73"><\/script>'); window.__travGo=function(){ location.hash='again'; location.reload() } }
 </script>
@@ -75,6 +75,7 @@ else { document.write('<script src="offline.js?v=mo-v73"><\/script><script src="
 <script src="ui/roads.js?v=mo-v73"></script>
 <script src="ui/route.js?v=mo-v73"></script>
 <script src="film.js?v=mo-v73"></script>
+<script src="duel.js?v=mo-v73"></script>
 <script src="game.js?v=mo-v73"></script>
 </body>
 </html>

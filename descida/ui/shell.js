@@ -19,11 +19,17 @@ window.SHELL = (() => {
   addEventListener('resize', () => setTimeout(insets, 60)); addEventListener('orientationchange', () => setTimeout(insets, 400)); addEventListener('focus', () => { if (win && up && !D.getElementById('kp')) win.focus(); });
 
   /* ---- opening ---- */
+  /* ---- a friend's challenge: a whole ride that came inside the link (ui/race.js). It is kept for this visit only, and comes off the address, so opening the page again later is an ordinary visit ---- */
+  let race = null, torn = false; const PLACE = ['Monte', 'Livramento', 'Santa Luzia', 'Pena', 'Mercado', 'Zona Velha'], clock = (t) => { t = Math.floor(t * 10 + 1e-6) / 10; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
+  const dare = () => { const m = /[#&,]r=([\w-]+)/.exec(location.hash), raw = m ? m[1] : SS.g('mtRace'); if (m) { const rest = location.hash.replace(m[0], '').replace(/^[#&,]/, ''); try { history.replaceState(null, '', location.pathname + location.search + (rest ? '#' + rest : '')); } catch (_) {} } race = raw && self.RLINK ? RLINK.open(raw) : null; if (race) SS.s('mtRace', raw); else { SS.d('mtRace'); torn = !!m; } };
+  addEventListener('hashchange', () => { if (/[#&,]r=[\w-]/.test(location.hash)) location.reload(); }); /* a second challenge opened over the first */
+  const dareCard = (o) => { const n = race.name; o.classList.add('rc'); o.querySelector('.ft').innerHTML = '<div class="dare paper"><img class="gt" alt="" src="ui/ld_tob.webp"><h2></h2><div class="nn"><div><b></b><span></span></div><div><b></b><span>to beat</span></div></div><div class="sl"><div class="bar wkb"><div class="bg"></div><div class="fl"></div></div><div class="pc"></div><button type="button" class="btn pri">Race</button></div><button type="button" class="btn txt">Look around first</button></div>';
+    const b = o.querySelectorAll('.nn b'); o.querySelector('h2').textContent = n ? n + ' challenges you' : 'You have a challenge'; b[0].textContent = 'Level ' + (race.lv + 1); o.querySelector('.nn span').textContent = race.lv > 98 ? 'Monte to the sea' : PLACE[Math.floor(race.lv / 17)]; b[1].textContent = clock(race.T); };
   const TIPS = ['Swipe up to push off, down to brake', 'Take the ramps straight for the longest jumps', 'Wicker breaks: stay off the walls', 'Coins in the air are worth chasing', 'Every tenth level is a night festa', 'Stars open the next part of town', 'Mind the dogs, the goats and the cats', 'Two men in straw hats: that is how it has been done since about 1850'];
   const opening = () => { open = el('open', '<div class="pic"></div><div class="lg"><img src="ui/l46_logo.webp" alt="Monte Toboggan Run"></div><div class="ft"><div class="tip"></div><div class="bar wkb"><div class="bg"></div><div class="fl"></div></div><div class="pc"></div></div>'); D.body.appendChild(open);
-    const pic = open.querySelector('.pic'), im = new Image(), r = innerWidth / innerHeight, std = 'ui/open' + (r > 1 ? '_w' : r > 0.62 ? '_m' : '') + '.webp'; let own = null; try { own = JSON.parse(L('mtHome') || 'null'); } catch (_) {} /* your own street, as it was when you were last here */
+    if (race) dareCard(open); const pic = open.querySelector('.pic'), im = new Image(), r = innerWidth / innerHeight, std = 'ui/open' + (r > 1 ? '_w' : r > 0.62 ? '_m' : '') + '.webp'; let own = null; try { own = JSON.parse(L('mtHome') || 'null'); } catch (_) {} /* your own street, as it was when you were last here */
     im.onload = () => { pic.style.backgroundImage = 'url(' + im.src + ')'; pic.classList.add('on'); }; im.onerror = () => { if (own) { own = null; im.src = std; } }; im.src = own && Math.abs(own.a / r - 1) < 0.12 ? own.u : std;
-    const tip = open.querySelector('.tip'); let k = Math.floor(Math.random() * TIPS.length); tip.textContent = TIPS[k]; const iv = setInterval(() => { if (!open) return clearInterval(iv); tip.style.opacity = 0; setTimeout(() => { tip.textContent = TIPS[++k % TIPS.length]; tip.style.opacity = 1; }, 350); }, 4200); };
+    const tip = open.querySelector('.tip'); if (!tip) return; let k = Math.floor(Math.random() * TIPS.length); tip.textContent = torn ? 'That race link is not whole. Ask for it once more' : TIPS[k]; const iv = setInterval(() => { if (!open) return clearInterval(iv); tip.style.opacity = 0; setTimeout(() => { tip.textContent = TIPS[++k % TIPS.length]; tip.style.opacity = 1; }, 350); }, 4200); };
   const opened = () => { const o = open; if (!o) return; open = null; o.querySelector('.pc').textContent = 'Ready'; o.querySelector('.fl').style.width = '87%'; setTimeout(() => o.classList.add('off'), 180); setTimeout(() => o.remove(), 1200); };
 
   /* ---- on the way ---- */
@@ -42,8 +48,11 @@ window.SHELL = (() => {
     if (frail()) { SS.s('mtTrav', s); post(t); await wait(700); location.reload(); return; }
     AUD.hold(false); AUD.mood('menu', 0.5); AUD.far(true); card = post(t); AUD.mu.tell = null; await wait(460); end(); AUD.mu.tell = (n) => { if (card) card.song(n); }; AUD.area(t.m === undefined ? t.d : t.m); await wait(320); make(); }
   /* the new street is standing. If the music is playing nothing more is needed: the ride begins. Otherwise the phone wants a tap first, and the card asks for it */
-  async function arrive(t, go) { if (!card) { card = post(t, 'Back in'); if (open) { const p = open; open = null; setTimeout(() => p.remove(), 600); } } const c = card; c.go(100); await wait(Math.max(500, 1500 - (Date.now() - c.t0))); await seen(); const off = () => { card = null; busy = false; AUD.far(false); go(); if (win) win.focus(); setTimeout(() => c.away(), 140); };
+  async function arrive(t, go) {
+    if (race && open) { const o = open, off = (ride) => { if (open !== o) return; AUD.kick({ type: 'click' }); if (!ride) unrace(); busy = false; go(ride); opened(); if (win) win.focus(); }; o.querySelector('.pc').textContent = 'Ready'; o.querySelector('.fl').style.width = '87%'; await wait(260); o.classList.add('rdy'); o.querySelector('.pri').onclick = () => off(true); o.querySelector('.txt').onclick = () => off(false); return; }
+    if (!card) { card = post(t, 'Back in'); if (open) { const p = open; open = null; setTimeout(() => p.remove(), 600); } } const c = card; c.go(100); await wait(Math.max(500, 1500 - (Date.now() - c.t0))); await seen(); const off = () => { card = null; busy = false; AUD.far(false); go(); if (win) win.focus(); setTimeout(() => c.away(), 140); };
     if (AUD.ctx && AUD.ctx.state === 'running' || AUD.quiet) return off(); c.word(t.k || 'You have arrived in'); c.tap(() => { AUD.kick({ type: 'click' }); off(); }); }
+  const unrace = () => { race = null; SS.d('mtRace'); };
   /* the picture was lost, or everything was set back to the start: only the inner page begins again */
   function again(t) { if (frail()) { location.reload(); return; } busy = false; if (!open && !card) { if (t) { card = post(t, 'Back to'); } else opening(); } setTimeout(() => { end(); setTimeout(make, 300); }, 450); }
 
@@ -53,11 +62,11 @@ window.SHELL = (() => {
   setInterval(() => { if (up || !fr) return; ld.v = Math.min(99, ld.v + Math.max((ld.t - ld.v) * 0.1, (Math.min(98, ld.t + 10) - ld.v) * 0.012)); const p = Math.max(0, Math.round((ld.v - 4) / 0.95)); if (open) { open.querySelector('.fl').style.width = 87 * p / 100 + '%'; open.querySelector('.pc').textContent = (performance.now() > 40000 ? 'Slow signal, still loading ' : 'Loading Funchal ') + p + '%'; } if (card && ++beat % 5 === 0) card.go(p);
     if (Math.abs(ld.v - v0) > 0.05 || D.hidden) { v0 = ld.v; moved = Date.now(); } else if (Date.now() - moved > (bad ? 30000 : 100000)) { moved = Date.now(); fail(); } }, 80);
 
-  return { v: V, ld, get up() { return up; }, get win() { return win; }, get busy() { return busy; }, post, travel, arrive, again, insets,
+  return { v: V, ld, get up() { return up; }, get win() { return win; }, get busy() { return busy; }, get race() { return race; }, unrace, post, travel, arrive, again, insets,
     hello(w) { win = w; AUD.join(w); w.addEventListener('error', (e) => { const t = e.target; if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) setTimeout(fail, 900); else if (e.error || e.message) bad = 1; }, true); w.document.addEventListener('DOMContentLoaded', insets); },
     done(way) { up = true; tries = 0; ld.t = ld.v = 100; insets(); SS.d('mtBoot'); if (open && !way) opened(); if (win && !card) win.focus(); },
     /* an old copy of the page keeper handed this very page to the inner frame instead of the game: fetch the game and write it there */
     stale() { const f = fr; fetch('ride.html').then((r) => r.text()).then((h) => { if (f !== fr) return; const d = f.contentDocument; d.open(); d.write(h); d.close(); }).catch(fail); },
-    boot() { let t = null; try { t = JSON.parse(SS.g('mtTrav') || 'null'); } catch (_) {} SS.d('mtTrav'); if (t && L('mtGo') > 0) card = post(t); else opening(); make(location.hash); } };
+    boot() { let t = null; dare(); try { t = JSON.parse(SS.g('mtTrav') || 'null'); } catch (_) {} SS.d('mtTrav'); if (t && L('mtGo') > 0) card = post(t); else opening(); make(location.hash); } };
 })();
 SHELL.boot();

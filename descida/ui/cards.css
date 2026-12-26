@@ -81,3 +81,27 @@
 @keyframes fnL{from{opacity:0;transform:scale(.6) rotate(-14deg)}to{opacity:1;transform:none}}@keyframes fnT{from{opacity:0;transform:translateY(26px) scale(.5)}to{opacity:1;transform:none}}
 /* the film of the fall is ready to be sent, straight from the card */
 #ovBody #ovS{align-self:flex-start;margin:7px 0 0;padding:4px 0;height:auto;min-height:0;font-size:14.5px;color:#8d3a18;text-decoration-color:rgba(141,58,24,.45)}
+
+/* racing a friend: the card that sends the link, and the one that says who won */
+#resB .btn.txt{flex:1 1 100%;order:3;height:34px;margin:0 0 -8px}
+#daP,#duP{position:fixed;inset:0;display:flex;justify-content:center;box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;color:var(--k-ink);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+#daP.on,#duP.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s}
+#daP{z-index:64;align-items:flex-start;padding:calc(max(11vh,54px) + var(--st)) 0 0;background:radial-gradient(ellipse at 50% 45%,rgba(24,12,14,.4),rgba(24,12,14,.78));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#daC{--pt:50px;--ps:30px;--pb:24px;width:min(88vw,360px);text-align:center;transform:translateY(34px) scale(.95);transition:transform .42s var(--k-sp)}#daP.on #daC{transform:none}
+#daC h2,#duC h2{margin:0;font:700 28px/1.12 Playfair,Georgia,serif;font-variant-numeric:lining-nums;text-wrap:balance;overflow-wrap:anywhere}
+#daC p{margin:8px 0 14px;font:700 14px/1.42 Nunito,system-ui;color:var(--k-soft);text-wrap:balance}
+#daC label{display:block;margin:0 0 14px;text-align:left}#daC label span{display:block;margin:0 0 5px 3px;font:800 12.5px/1 Nunito,system-ui;color:var(--k-soft)}
+#daC input{box-sizing:border-box;width:100%;height:48px;margin:0;padding:0 14px;border:1.5px solid rgba(176,132,62,.6);border-radius:12px;background:#fffdf6;font:800 18px/1 Nunito,system-ui;color:var(--k-ink);outline:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;touch-action:auto}#daC input:focus{border-color:var(--k-terra);box-shadow:0 0 0 3px rgba(184,74,36,.16)}
+#daC .btn{width:100%}#daC .btn.txt{margin-bottom:-8px}
+#duP{z-index:31;align-items:flex-end;padding:0 0 calc(8px + var(--sb));background:linear-gradient(rgba(24,12,14,0) 40%,rgba(24,12,14,.42) 74%,rgba(24,12,14,.6))}
+#duC{--pt:52px;--ps:28px;--pb:25px;width:min(95vw,414px);text-align:center;transform:translateY(70px);transition:transform .55s var(--k-out)}#duP.on #duC{transform:none}
+#duC small{display:block;margin:3px 0 0;font:700 13px/1.3 Nunito,system-ui;color:var(--k-soft)}
+#duC .ln{display:grid;grid-template-columns:var(--nw,auto) 1fr auto;align-items:end;gap:12px;height:52px;margin:4px 0 0;font:800 15px/1.2 Nunito,system-ui;color:var(--k-soft);text-align:left}#duC .ln span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#duC .ln b{font:800 20px/1.05 Nunito,system-ui;font-variant-numeric:lining-nums tabular-nums}#duC .ln.w{color:var(--k-ink)}
+/* the road, with the finish at its right end */
+#duC .rd{position:relative;height:44px;margin:0 9px 5px 0;background:linear-gradient(#c4552d,#c4552d) 0 100%/100% 4px no-repeat}
+#duC .rd:after{content:"";position:absolute;right:-1px;bottom:0;width:8px;height:24px;border-radius:1px;background:conic-gradient(#22304f 25%,#fff9ea 0 50%,#22304f 0 75%,#fff9ea 0) 0 0/8px 8px;box-shadow:0 0 0 1px rgba(34,48,79,.4)}
+#duC .rd i{position:absolute;z-index:1;bottom:1px;left:0;width:54px;height:40px;margin-left:-27px;background:url(ld_tob.webp) center bottom/contain no-repeat;transition:left 1.15s cubic-bezier(.25,.7,.3,1);filter:drop-shadow(0 3px 2px rgba(40,20,5,.35))}
+#duC .ln.g .rd i{filter:sepia(1) saturate(3.1) hue-rotate(-7deg) brightness(1.1) drop-shadow(0 3px 2px rgba(40,20,5,.35))}
+#duC .by{margin:13px 0 0;padding:10px 0 0;border-top:1px solid var(--k-line);font:italic 700 18px/1.25 Playfair,Georgia,serif;font-variant-numeric:lining-nums;color:#8d3a18}
+#duC .bt{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}#duC .bt .btn{flex:1 1 40%}#duC .bt .btn.pri{flex:1 1 100%;order:-1}
+@media (min-aspect-ratio:1/1){#duP{justify-content:flex-end;align-items:center;padding-right:max(6vw,calc(16px + var(--sr)));background:linear-gradient(90deg,rgba(24,12,14,0) 40%,rgba(24,12,14,.45))}#daP{align-items:center;padding-top:0}}

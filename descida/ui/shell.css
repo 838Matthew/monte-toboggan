@@ -26,6 +26,20 @@ html,body{margin:0;height:100%;background:#0c1424;overflow:hidden;overscroll-beh
 #open .lg{left:5vw;right:auto;top:calc(12vh + var(--st));width:32vw}#open .lg img{width:min(30vw,60vh)}#open .ft{left:5vw;right:auto;width:32vw;bottom:calc(11vh + var(--sb))}#open .bar{width:min(28vw,320px)}}
 @media (min-aspect-ratio:1/1) and (max-height:520px){#open .lg{top:calc(8vh + var(--st))}#open .ft{bottom:calc(6vh + var(--sb))}#open .tip{font-size:15px;margin-bottom:8px}}
 
+/* opened from a friend's link: who sent it, the street and the time to beat. The bar turns into the button when the street is ready */
+#open.rc .ft{bottom:calc(max(2.2vh,12px) + var(--sb))}
+.dare{position:relative;--pt:50px;--ps:28px;--pb:22px;width:min(94vw,400px);text-align:center}
+.dare h2{margin:0;font:700 clamp(23px,6.6vw,28px)/1.14 Playfair,Georgia,serif;font-variant-numeric:lining-nums;text-wrap:balance;overflow-wrap:anywhere;color:var(--k-ink)}
+.dare .gt{position:absolute;right:-12px;top:-93px;width:92px;filter:sepia(1) saturate(3.1) hue-rotate(-7deg) brightness(1.1) drop-shadow(0 6px 5px rgba(24,8,4,.5))}
+.dare .nn{display:flex;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--k-line)}.dare .nn div{flex:1}.dare .nn div+div{border-left:1px solid var(--k-line)}
+.dare .nn b{display:block;font:800 23px/1.15 Nunito,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--k-ink)}.dare .nn span{font:700 13px/1.2 Nunito,system-ui,sans-serif;color:var(--k-soft)}
+.dare .sl{position:relative;height:70px;margin:10px 0 0}#open .dare .bar{position:absolute;left:0;right:0;margin:auto;top:0;width:min(66vw,250px)}#open .dare .pc{position:absolute;left:0;right:0;bottom:-3px;margin:0;color:var(--k-soft);text-shadow:none}
+.dare .btn.pri{position:absolute;left:0;right:0;top:2px;width:100%;opacity:0;pointer-events:none}.dare .btn.txt{width:100%;height:36px;margin:2px 0 0;opacity:0;pointer-events:none}
+.dare .bar,.dare .pc,.dare .btn{transition:opacity .35s,transform .25s var(--k-sp)}#open.rdy .dare .bar,#open.rdy .dare .pc{opacity:0}#open.rdy .dare .btn{opacity:1;pointer-events:auto}
+@media (min-aspect-ratio:1/1){#open.rc .ft{width:auto;left:calc(5vw + var(--sl));bottom:calc(5vh + var(--sb))}.dare{width:min(40vw,400px)}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#open.rc .ft{left:auto;right:calc(3vw + var(--sr))}.dare{width:350px;zoom:.82}}
+@media (max-height:620px) and (max-aspect-ratio:1/1){.dare{zoom:.84}}
+
 /* on the way to another part of town: its painted map, with your toboggan sliding down the road while the street is built */
 #trav{position:fixed;inset:0;z-index:110;overflow:hidden;background:var(--k-paper);color:var(--k-ink);opacity:0;transition:opacity .4s ease}
 #trav.on{opacity:1}#trav.off{opacity:0;transition-duration:.6s;pointer-events:none}

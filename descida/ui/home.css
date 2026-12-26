@@ -17,7 +17,7 @@ body.hm #hm{opacity:1;visibility:visible;transition:opacity .45s ease}
 @keyframes gleam{0%{background-position:130% 0}32%,100%{background-position:-30% 0}}
 #hmNav{display:flex;justify-content:space-between;width:min(84vw,372px);margin-top:max(3.4vh,20px)}
 #hmNav button{width:104px;padding:4px 0;border:0;background:none;color:var(--k-cream);transition:transform .2s var(--k-sp)}
-#hmNav button:active{transform:scale(.9)}
+#hmNav button:active,#hmNav button.pr{transform:scale(.9)}
 #hmNav svg{display:block;width:31px;height:31px;margin:0 auto 6px;filter:drop-shadow(0 1px 3px rgba(24,8,4,.8))}
 #hmNav span{font:800 13.5px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.02em;text-shadow:0 1px 5px rgba(24,8,4,.9)}
 /* arriving: the picture first, then the name, then what you can do */

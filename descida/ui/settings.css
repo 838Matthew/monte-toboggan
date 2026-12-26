@@ -6,7 +6,7 @@
 #setC header{display:flex;align-items:center;gap:10px;margin:-6px 0 6px;min-height:42px}
 #setC h2{flex:1;margin:0;font:700 27px/1.1 Playfair,Georgia,serif;color:var(--k-ink)}
 #setC .ib{flex:none;width:42px;height:42px;margin:0 -8px 0 0;border:0;border-radius:50%;background:none;padding:0;color:#7a5a2c;display:grid;place-items:center}
-#setC .ib{filter:none}#setC .ib svg{width:24px;height:24px;stroke-width:2.2}#setC .ib:active{transform:scale(.88)}
+#setC .ib{filter:none}#setC .ib svg{width:24px;height:24px;stroke-width:2.2}#setC .ib:active,#setC .ib.pr{transform:scale(.88)}
 #setBk{margin:0 0 0 -10px!important}#setC:not(.sub) #setBk{display:none}
 #setRows{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin:0 -8px;padding:0 8px;scrollbar-width:none}#setRows::-webkit-scrollbar{display:none}
 .sr{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:55px;padding:8px 0;border:0;border-top:1px solid rgba(176,132,62,.34);background:none;color:inherit;text-align:left;font:inherit}
@@ -17,9 +17,9 @@
 .sr[aria-checked=true] .sw{background:linear-gradient(#c8592f,#a9431f);border-color:#d3a13e}.sr[aria-checked=true] .sw:after{transform:translateX(23px)}
 .sg{flex:none;display:flex;padding:3px;border-radius:15px;background:#e2d3b0;border:1.5px solid #c2a468;box-shadow:inset 0 2px 4px rgba(90,60,20,.18)}
 .sg button{border:0;border-radius:11px;background:none;padding:0 12px;height:32px;font:800 13px/1 Nunito,system-ui;color:#6b5c43;transition:background .2s,color .2s,transform .15s}
-.sg button.on{background:linear-gradient(#263a63,#18284a);color:#fbf1da;box-shadow:0 2px 5px rgba(20,25,50,.35)}.sg button:active{transform:scale(.94)}
+.sg button.on{background:linear-gradient(#263a63,#18284a);color:#fbf1da;box-shadow:0 2px 5px rgba(20,25,50,.35)}.sg button:active,.sg button.pr{transform:scale(.94)}
 .sr .go{flex:none;width:22px;height:22px;fill:none;stroke:#a9803e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-button.sr:active b{color:#a4411e}
+button.sr:active b,button.sr.pr b{color:#a4411e}
 #setReset{display:block;margin:10px auto 0;border:0;background:none;color:#a4411e;font:800 13.5px Nunito,system-ui;padding:12px 16px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(164,65,30,.4)}
 #setC.sub #setReset{display:none}
 /* how it runs on this phone */

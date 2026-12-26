@@ -11,12 +11,12 @@
 /* buttons */
 .btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;height:56px;padding:0 6px;margin:0;border:26px solid transparent;border-radius:32px;border-image:url(pk_navy_n.webp) 80 fill/26px stretch;--pl:linear-gradient(#1d2d50,#1d2d50);background:var(--pl) center/calc(100% - 12px) calc(100% - 38px) no-repeat border-box,var(--pl) center/calc(100% - 38px) calc(100% - 12px) no-repeat border-box;/* a plate in the shape of a cross behind the drawn button: it hides the seams of the picture and keeps clear of the round corners */color:var(--k-cream);font:800 16px/0 Nunito,system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.45);filter:drop-shadow(0 6px 8px rgba(24,10,6,.34));transition:transform .2s var(--k-sp),filter .2s;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .btn.pri{border-image-source:url(pk_terra_n.webp);--pl:linear-gradient(#b84a24,#b84a24);height:66px;font:900 23px/0 Playfair,Georgia,serif;letter-spacing:.05em;text-shadow:0 1.5px 0 rgba(94,36,12,.75)}
-.btn:active{transform:translateY(2px) scale(.965);filter:drop-shadow(0 2px 3px rgba(24,10,6,.4)) brightness(.93)}
+.btn:active,.btn.pr{transform:translateY(2px) scale(.965);filter:drop-shadow(0 2px 3px rgba(24,10,6,.4)) brightness(.93)}
 .btn.no,.btn.lock{filter:grayscale(.75) brightness(.86);color:#efe6d4}
 .btn.txt{height:44px;border:0;border-image:none;background:none;color:var(--k-soft);font:700 15px/1 Nunito,system-ui,sans-serif;letter-spacing:.01em;text-shadow:none;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--k-line);filter:none}
 /* drawings straight on the picture: back, settings */
 .ib{box-sizing:border-box;flex:none;width:44px;height:44px;margin:0;padding:8px;border:0;background:none;color:var(--k-cream);-webkit-tap-highlight-color:transparent;transition:transform .2s var(--k-sp);filter:drop-shadow(0 1px 3px rgba(24,8,4,.75))}
-.ib svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ib:active{transform:scale(.86)}
+.ib svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ib:active,.ib.pr{transform:scale(.86)}
 /* what you have to spend */
 .coin{display:inline-flex;align-items:center;gap:7px;height:44px;font:800 17px/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--k-cream);text-shadow:0 1px 4px rgba(24,8,4,.75)}
 .coin i,.cn{display:inline-block;flex:none;width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff0b8,#f2b935 52%,#c08112);box-shadow:inset 0 0 0 1.5px rgba(255,240,190,.75),inset 0 0 0 3px rgba(150,92,8,.28),0 1px 3px rgba(24,8,4,.45)}

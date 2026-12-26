@@ -6,8 +6,8 @@
 #hm,#resP,#pauseP,#ov,#shSheet,#pCrs{font-family:Nunito,system-ui,sans-serif}
 
 /* ---------- buttons ---------- */
-#resB button,#pauseC button,#ov #go{background:#1d2d50 center/100% 100% no-repeat padding-box!important;border:26px solid transparent!important;border-image:url(pk_navy_n.webp) 80 fill / 26px stretch!important;box-shadow:none!important;color:var(--k-cream)!important;font:800 16px/1 Nunito,system-ui!important;letter-spacing:.06em!important;text-shadow:0 1px 0 rgba(0,0,0,.45);padding:0 6px!important;min-height:52px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));transition:transform .18s var(--k-sp),filter .18s!important}
-#resB button.pri,#pauseC button.pri,#ov #go{border-image-source:url(pk_terra_n.webp)!important;background-color:#b84a24!important}
+#resB button,#pauseC button,#ov #go{background:linear-gradient(#1d2d50,#1d2d50) center/calc(100% - 12px) calc(100% - 12px) no-repeat border-box!important;/* a plate under the drawn button, so no hairline shows where its nine pieces meet */border:26px solid transparent!important;border-radius:32px!important;border-image:url(pk_navy_n.webp) 80 fill / 26px stretch!important;box-shadow:none!important;color:var(--k-cream)!important;font:800 16px/1 Nunito,system-ui!important;letter-spacing:.06em!important;text-shadow:0 1px 0 rgba(0,0,0,.45);padding:0 6px!important;min-height:52px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));transition:transform .18s var(--k-sp),filter .18s!important}
+#resB button.pri,#pauseC button.pri,#ov #go{border-image-source:url(pk_terra_n.webp)!important;background-image:linear-gradient(#b84a24,#b84a24)!important}
 #resB button:active,#pauseC button:active,#ov #go:active{transform:translateY(3px) scale(.95)!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35)) brightness(.92)!important}
 
 /* ---------- home ---------- */
@@ -28,7 +28,7 @@
 
 /* ---------- card (pause + results) ---------- */
 /* a plain fill behind each drawn frame, so no hairline shows where its pieces meet */
-#pauseC,#resC{background:linear-gradient(#b98240 22px,#f4ebd8 22px) center/calc(100% - 24px) calc(100% - 20px) no-repeat border-box!important;border:0 solid transparent!important;border-width:62px 34px 34px!important;border-image:url(pk_card.webp) 270 165 160 fill / 62px 34px 34px stretch!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 22px 40px rgba(0,0,0,.55));color:var(--k-ink)!important;padding:4px 4px 6px!important}
+#pauseC,#resC{background:linear-gradient(#b98240 22px,#f4ebd8 22px) center/calc(100% - 12px) calc(100% - 14px) no-repeat border-box!important;border:0 solid transparent!important;border-width:62px 34px 34px!important;border-image:url(pk_card.webp) 270 165 160 fill / 62px 34px 34px stretch!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 22px 40px rgba(0,0,0,.55));color:var(--k-ink)!important;padding:4px 4px 6px!important}
 #pauseC h2,#resC h2{font:700 28px/1.1 Playfair,Georgia,serif!important;color:var(--k-ink)!important;text-shadow:none!important}
 #pauseC p{color:#6d6352!important;font:700 13px Nunito,system-ui!important}
 #pauseC button{margin-top:6px!important}
@@ -60,6 +60,6 @@
 #pbtn{background:url(../ui/pk_round.webp) center/contain no-repeat!important;border:0!important;color:var(--k-cream)!important;box-shadow:none!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}
 
 /* ---------- ending ---------- */
-#oce .card button{background:#b84a24 center/100% 100% no-repeat padding-box!important;border:30px solid transparent!important;border-image:url(pk_terra_n.webp) 80 fill / 30px stretch!important;box-shadow:none!important;color:#fff4dc!important;font:900 22px/1 Playfair,Georgia,serif!important;letter-spacing:.08em;padding:0 20px!important;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+#oce .card button{background:linear-gradient(#b84a24,#b84a24) center/calc(100% - 12px) calc(100% - 12px) no-repeat border-box!important;border:30px solid transparent!important;border-radius:37px!important;border-image:url(pk_terra_n.webp) 80 fill / 30px stretch!important;box-shadow:none!important;color:#fff4dc!important;font:900 22px/1 Playfair,Georgia,serif!important;letter-spacing:.08em;padding:0 20px!important;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
 #oce .card h1{font-family:Playfair,Georgia,serif!important;font-weight:900!important;letter-spacing:.02em}
 

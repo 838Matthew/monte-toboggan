@@ -100,12 +100,12 @@ html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,htm
 #coach span{display:flex;gap:5px;margin-top:7px;align-self:start}#coach u{width:22px;height:4px;border-radius:2px;background:rgba(255,246,223,.25);transition:background .3s}#coach u.on{background:#ffd25e}
 #coach.ok .g i{animation:none;transform:none;background:#4fc37a;border-color:#2e8b52}#coach.ok .g i:after{content:'';position:absolute;left:7.5px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}#coach.ok .g b{opacity:0}
 
-/* the close-up at the top of a big jump: a picture without dials, cut in and cut out again */
+/* the wide shot at the top of a big jump: a picture without dials, cut in and cut out again */
 body.cine #hud,body.cine #hpw,body.cine #hph,body.cine #gs,body.cine #rgap,body.cine #mini,body.cine #pbtn,body.cine #enw,body.cine #prog,body.cine #say,body.cine #np{opacity:0!important;transition:none!important}
-/* the red glow of a near wall and the streaks of speed belong to the ride: over a close-up or a film they lay like a pink haze on a face */
+/* the red glow of a near wall and the streaks of speed belong to the ride: over a film they lay like a pink haze on the picture */
 body.cine #edgeL,body.cine #edgeR,body.cine #streaks,body.film #edgeL,body.film #edgeR,body.film #streaks{visibility:hidden!important}
 /* while the wipeout card is up, the dials step aside */
-body.wiped #rgoal,body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
+body.wiped #rgoal,body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #np,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 
 /* the song name: low and out of the way of the messages */
 #np{top:auto!important;left:auto!important;right:calc(18px + var(--sr))!important;transform:none!important;bottom:calc(34px + var(--sb))!important;background:var(--h-glass)!important;border:1px solid rgba(212,175,55,.45)!important;font:700 12px Nunito,system-ui!important;padding:6px 13px!important}

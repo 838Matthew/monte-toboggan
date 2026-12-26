@@ -16,6 +16,6 @@
       go(innerWidth + 20, park, 2300, 'cubic-bezier(.2,.65,.3,1)', () => setTimeout(() => { if (!vis()) return setTimeout(cycle, 1500); go(park, -rw - 40, 3200, 'cubic-bezier(.5,0,.75,.55)', () => setTimeout(cycle, 6500)); }, 4200)); };
     r.style.transform = `translateX(${innerWidth + 20}px)`; setTimeout(cycle, 900);
     r.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); r.classList.remove('hk'); void r.offsetWidth; r.classList.add('hk');
-      try { const A = window.__AC || (window.__AC = new (window.AudioContext || window.webkitAudioContext)()); const t = A.currentTime; [0, 0.24].forEach((d, i) => [392, 494].forEach((f) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.09, t + d + 0.02); g.gain.setValueAtTime(0.09, t + d + (i ? 0.3 : 0.15)); g.gain.exponentialRampToValueAtTime(0.0001, t + d + (i ? 0.34 : 0.19)); o.connect(g).connect(A.destination); o.start(t + d); o.stop(t + d + 0.4); })); } catch (er) {} }, true);
+      AUD.play('horn', { v: 0.8, d: 0.2 }); AUD.play('horn', { v: 0.8, t: 0.27 }); }, true);
   }, 400);
 })();

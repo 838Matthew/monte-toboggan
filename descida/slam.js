@@ -26,6 +26,7 @@ window.SLAM = (() => {
   /* the size at which the word is as wide as nine tenths of w */
   const fit = (word, w) => { const p = make(word, 60), em = Math.min(w * 0.88 / p.w * 60, w * 0.21); return make(word, Math.max(12, Math.round(em / 4) * 4)); };
   function tick(dt) { if (!on) return; t += dt; g.clearRect(0, 0, el.width, el.height); if (t > gone + 1.7) return off(); draw(g, S, el.width / 2, el.height * (innerHeight > innerWidth ? 0.24 : 0.3), 1, t, t - gone); /* up in the sky: the fall itself is below it */ }
+  function ready(word) { const w = innerWidth, h = Math.min(innerHeight * 0.62, 620), d = Math.min(2, devicePixelRatio || 1); fit(word, Math.min(w, h * 1.15) * d); }
   function off() { on = 0; if (el) { el.style.display = 'none'; el.width = el.height = 1; } }
-  return { WORDS, rank, make, fit, draw, live, tick, off };
+  return { WORDS, rank, make, fit, draw, ready, live, tick, off };
 })();

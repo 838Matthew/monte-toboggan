@@ -20,6 +20,26 @@ body.film #ov,body.film #resP,body.film #np,body.film #hud,body.film #mini,body.
 #resC #resC #resF.play{--pl:42px;width:104px;top:-162px;left:-10px}
 #ovF.play:after,#resF.play:after{content:"";position:absolute;left:50%;top:var(--pt,44%);width:var(--pl);height:var(--pl);margin:calc(var(--pl)*-.5) 0 0 calc(var(--pl)*-.5);border-radius:50%;background:radial-gradient(circle at 50% 38%,#d9683b,#a43c1a);box-shadow:0 2px 0 #6e2a12,0 8px 18px rgba(20,8,4,.5),inset 0 1px 0 rgba(255,226,190,.55)}
 #ovF.play:before,#resF.play:before{content:"";position:absolute;z-index:1;left:50%;top:var(--pt,44%);margin:calc(var(--pl)*-.19) 0 0 calc(var(--pl)*-.12);border:solid transparent;border-width:calc(var(--pl)*.19) 0 calc(var(--pl)*.19) calc(var(--pl)*.31);border-left-color:#fff4dc}
-#film.au .fx svg{display:none}#film.au .fx{width:auto;padding:0 16px;font:800 14px Nunito,system-ui,sans-serif}#film.au .fx:after{content:"Skip"}
+/* the short replay that runs by itself: the picture fills the screen, and what is written over it are plain parts of the page */
+#film.au .fb,#film:not(.au) .fq{display:none}
+#film.au .fx svg{display:none}#film.au .fx{left:auto;right:calc(6px + var(--sr));width:auto;padding:0 16px;font:800 15px Nunito,system-ui,sans-serif;text-shadow:0 1px 5px rgba(20,8,4,.9)}#film.au .fx:after{content:"Skip"}
+.fq{position:absolute;inset:0;overflow:hidden;color:var(--k-cream);pointer-events:none}
+.fq:before{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(rgba(24,10,6,0),rgba(24,10,6,.62));opacity:0;transition:opacity .4s}.fq.go:before{opacity:1}
+.fq .rp{position:absolute;left:calc(22px + var(--sl));top:calc(max(4vh,22px) + var(--st));font:italic 900 clamp(26px,7.4vw,38px)/1 Playfair,Georgia,serif;text-shadow:0 2px 10px rgba(30,10,4,.7)}
+.fq .rp:after{content:"";display:block;width:100%;height:3px;margin-top:9px;border-radius:2px;background:#e8a53c;transform-origin:0 50%;animation:fqL .7s cubic-bezier(.2,.8,.2,1) .25s both}@keyframes fqL{from{transform:scaleX(0)}}
+.fq .mt{position:absolute;left:calc(22px + var(--sl));bottom:calc(max(6vh,40px) + var(--sb));opacity:0;transform:translateY(16px);transition:opacity .25s,transform .45s var(--k-sp);text-shadow:0 2px 12px rgba(24,8,4,.75)}.fq.go .mt{opacity:1;transform:none}
+.fq p{display:flex;align-items:baseline;gap:9px;margin:0;font-family:Playfair,Georgia,serif;font-weight:900;font-variant-numeric:lining-nums tabular-nums;transform-origin:0 70%}.fq p b{font-size:clamp(66px,20vw,104px);line-height:.95;font-weight:900}.fq p i{font-style:normal;font-size:clamp(26px,8vw,42px)}
+.fq.end p{animation:fqP .55s var(--k-sp)}@keyframes fqP{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+.fq u{display:block;margin:5px 0 0 3px;font:800 17px/1.25 Nunito,system-ui,sans-serif;text-decoration:none}.fq u.x{color:#ffd879;opacity:0;transform:translateY(8px);transition:opacity .25s .12s,transform .4s var(--k-sp) .12s;min-height:21px}.fq.end u.x{opacity:1;transform:none}
+/* everything rushes past the face in the middle */
+.fq .ls{position:absolute;left:50%;top:46%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;opacity:0;transition:opacity .16s;background:repeating-conic-gradient(rgba(255,246,223,0) 0 5.2deg,rgba(255,246,223,.3) 5.9deg,rgba(255,246,223,0) 6.6deg 11deg,rgba(255,246,223,.17) 11.5deg,rgba(255,246,223,0) 12deg 17deg);-webkit-mask:radial-gradient(circle,transparent 21%,#000 34%);mask:radial-gradient(circle,transparent 21%,#000 34%)}
+.fq.rush .ls{opacity:1;animation:fqR .28s steps(3) infinite}@keyframes fqR{to{transform:rotate(17deg)}}
+@media (min-aspect-ratio:1/1){.fq p b{font-size:clamp(48px,17vh,96px)}.fq p i{font-size:clamp(20px,7vh,38px)}}
+/* the wicker panel that goes across the picture between two scenes */
+#wipe{position:fixed;z-index:80;top:-2%;height:104%;left:calc(-14vh - 34px);width:calc(100vw + 28vh + 68px);display:none;pointer-events:none;will-change:transform}
+#wipe.on{display:block}
+#wipe:before,#wipe:after{content:"";position:absolute;top:0;bottom:0;width:30px;background:linear-gradient(90deg,#b84a24 0 13px,#fff1d2 13px 18px,#1b2a4a 18px)}#wipe:before{left:-1px}#wipe:after{right:-1px;transform:scaleX(-1)}
+#wipe>div{position:absolute;inset:0 29px;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 46% at 50% 50%,rgba(38,17,5,.72),rgba(38,17,5,.36) 62%,rgba(38,17,5,.18)),url(../textures/wicker.jpg) center/150px}
+#wipe img{width:min(74vw,46vh,520px);transform:skewX(11deg);filter:drop-shadow(0 6px 10px rgba(24,8,2,.65))}
 #slam{position:fixed;left:0;top:calc(5vh + var(--st));width:100%;z-index:7;pointer-events:none;display:none}
 body.film #slam,body.home #slam{visibility:hidden}

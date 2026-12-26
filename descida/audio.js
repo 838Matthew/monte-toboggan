@@ -139,7 +139,7 @@ window.AUD = (() => {
     set heard(f) { heard = f; },
     /* the game is on screen: music may begin */
     ready() { st.ready = true; tick(); load('fx'); },
-    play(name, o) { if (heard) heard('play', [name, o]); return play(name, o); }, pluck(f, v, o) { if (heard) heard('pluck', [f, v, o]); pluck(f, v, o); }, loop, load,
+    hush: false, play(name, o) { if (heard) heard('play', [name, o]); return this.hush ? undefined : play(name, o); }, pluck(f, v, o) { if (heard) heard('pluck', [f, v, o]); if (!this.hush) pluck(f, v, o); }, loop, load,
     /* a second way out of the desk, for writing the sound of the film into its video */
     tap() { if (!ctx || ctx.state !== 'running' || !ctx.createMediaStreamDestination) return null; const c = ctx, l = N.lim, d = c.createMediaStreamDestination(); l.connect(d); return { stream: d.stream, off() { try { l.disconnect(d); } catch (_) {} } }; },
     /* how much the walls answer: a narrow street, a tiled market hall, nothing under water */

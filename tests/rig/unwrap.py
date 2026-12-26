@@ -54,6 +54,9 @@ for n in NAMES:
     # threads: a few triangles hang between two far parts of the picture and show a smear of everything in between; they count as made too, and belong to what lies round them
     el=lambda V:np.stack([np.linalg.norm(V[:,a]-V[:,b],axis=1) for a,b in ((0,1),(1,2),(2,0))],1).max(1); thread=~flat&(el(uv)>np.maximum(6,3.5*dens*el(X)))
     q=uv.mean(1).astype(int).clip(0,MS-1); la=m[q[:,1],q[:,0]]; ce=X.mean(1); good=np.nonzero(~thread)[0]; _,i=cKDTree(ce[good]).query(ce[thread],k=9); la[thread]=[np.bincount(v,minlength=5).argmax() for v in la[good][i]]; flat|=thread; real&=~thread; fl=np.nonzero(flat)[0]; lab=la[fl]
+    # sleeves that sleeves.py made are laid out whole, as a tailor would, so that a pattern runs down them unbroken
+    slv=None
+    if os.path.exists(f'{SRC}/sleeve_{n}.npz'): z_=np.load(f'{SRC}/sleeve_{n}.npz'); dd,ii=cKDTree(z_['pos']).query(P); on=(dd<2e-5)[I].all(1)&flat; NT=int(np.ptp(z_['lay'][:,0]))+1; j=z_['lay'][ii][I[on]]; a=j[...,0]; a=np.where((np.ptp(a,axis=1)>NT/2)[:,None]&(a<0),a+NT,a); pq=np.stack([a*j[...,1],j[...,2]],-1); slv=(np.nonzero(on)[0],pq,j[:,0,3]); keep=~on[fl]; fl0=fl; fl=fl[keep]; lab=lab[keep]
     _,w=np.unique(np.round(P,4),axis=0,return_inverse=True); W=w.reshape(-1)[I]; own=pieces(P,W[fl],unit(cr[fl]),a3[fl],lab); K=own.max()+1
     v=J['bufferViews'][J['images'][0]['bufferView']]; o=v.get('byteOffset',0); tx=np.asarray(Image.open(io.BytesIO(bytes(B[o:o+v['byteLength']]))).convert('RGB').resize((MS,MS),Image.BOX)).astype('f4'); ti=(T*MS).astype(int).clip(0,MS-1); shade=(tx[ti[:,1],ti[:,0]]*D['COLOR_0'][:,:3]/255.).mean(1)      # how light every corner was
     # the empty parts of the picture
@@ -64,6 +67,12 @@ for n in NAMES:
         t=np.nonzero(own==k)[0]; nm=unit((unit(cr[fl[t]])*a3[fl[t],None]).sum(0)); up=np.array([0,1.,0]); up=up-nm*(up@nm)
         if np.linalg.norm(up)<.25: up=np.array([0,0,-1.])*np.sign(nm[1]); up=up-nm*(up@nm)
         up=unit(up); rt=np.cross(up,nm); p=X[fl[t]]; S.append((t,np.stack([p@rt,-(p@up)],-1)))
+    if slv is not None:      # added after the others: their triangles follow in the list
+        ns=len(fl); fl=np.r_[fl,slv[0]]; lab=np.r_[lab,la[slv[0]]]; p=slv[1].copy()
+        for w_ in np.unique(slv[2]):      # both sleeves share one piece of cloth, one of them turned over
+            t=slv[2]==w_
+            if cross2(p[t][:,1]-p[t][:,0],p[t][:,2]-p[t][:,0]).sum()>0: p[t]*=np.array([-1.,1.])
+        S.append((ns+np.arange(len(p)),np.stack([p[...,1],-p[...,0]],-1))); K+=1      # on its side, as the front of her cardigan lies in the picture: stripes run down both
     # largest first; a piece that fits nowhere is cut in two across its longer side
     size=lambda s:-np.ptp(s[1],axis=(0,1)).prod()
     for sc in (1.,.9,.8,.7,.6,.5):
@@ -76,6 +85,7 @@ for n in NAMES:
             g=p.mean(1); ax=np.ptp(g,axis=0).argmax(); left=g[:,ax]<np.median(g[:,ax]); todo+=[(t[left],p[left]),(t[~left],p[~left])]; todo.sort(key=size)
         if not bad: break
     else: raise SystemExit(f'{n}: no room')
+    if slv is not None: print('   sleeves in pieces of',sorted((len(t) for t,_,_ in put if t[0]>=ns),reverse=True),'triangles')
     # every piece gets its own corners
     I2=I.copy(); src=[]; nT=[]; base=len(P); m2=m.copy(); lap=al_=0
     for t,p,at in put:

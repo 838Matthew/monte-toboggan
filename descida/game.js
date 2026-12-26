@@ -2432,7 +2432,7 @@ async function loadHD() {
           if (p === p1 && p === p2 && p === p3) { if (!p || sels[p] == null) continue; tint(sels[p], ref[p], r, g, b, x, y, SZ); a[i] = TK[0]; a[i + 1] = TK[1]; a[i + 2] = TK[2]; continue; }
           let R = 0, G = 0, B = 0; for (let k = 0; k < 4; k++) { const c = k === 0 ? p : k === 1 ? p1 : k === 2 ? p2 : p3; if (!c || sels[c] == null) { R += r; G += g; B += b; } else { tint(sels[c], ref[c], r, g, b, x, y, SZ); R += TK[0]; G += TK[1]; B += TK[2]; } } a[i] = R / 4; a[i + 1] = G / 4; a[i + 2] = B / 4; } } };
       const mkHat = HATS(THREE); /* hats.js */
-      const HF0 = [1, 0, 0, 0, 0, 0], HATF = { sofia: HF0, ricardo: HF0, matilde: HF0, agostinho: HF0, tomas: HF0, amelia: HF0 };
+      const HF0 = [1, 0, 0, 0, 0, 0], HATF = { sofia: HF0, ricardo: HF0, matilde: [1, 0, 0, 0, 0.013, 0], agostinho: HF0, tomas: HF0, amelia: HF0 };
       const measHead = (m, G, rd) => { G.updateMatrixWorld(true); const M = new THREE.Matrix4().copy(G.matrixWorld).invert().multiply(m.matrixWorld), P = m.geometry.attributes.position, v = new THREE.Vector3(), pts = [], nk = rd.nk || 1.55; let top = -1e9;
         for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); if (v.y > nk) { pts.push(v.x, v.y, v.z); if (v.y > top) top = v.y; } } const HH = top - nk, pc = (a, q) => a[Math.floor((a.length - 1) * q)];
         const band = (y0, y1, zmin) => { const xs = [], zs = []; for (let i = 0; i < pts.length; i += 3) if (pts[i + 1] >= y0 && pts[i + 1] <= y1 && (zmin == null || pts[i + 2] > zmin)) { xs.push(pts[i]); zs.push(pts[i + 2]); } xs.sort((a, b) => a - b); zs.sort((a, b) => a - b); return { xs, zs }; };

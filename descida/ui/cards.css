@@ -80,7 +80,7 @@
 @media (min-aspect-ratio:1/1) and (max-height:520px){#fin .tw{width:84px;height:81px}#fin .tw img:first-child{width:84px}#fin .tw img:last-child{height:58px;top:6px}#fin h1{font-size:30px;margin-bottom:3px}#fin p{font-size:13px}}
 @keyframes fnL{from{opacity:0;transform:scale(.6) rotate(-14deg)}to{opacity:1;transform:none}}@keyframes fnT{from{opacity:0;transform:translateY(26px) scale(.5)}to{opacity:1;transform:none}}
 /* the film of the fall is ready to be sent, straight from the card */
-#ovBody #ovS{align-self:flex-start;margin:7px 0 0;padding:4px 0;height:auto;min-height:0;font-size:14.5px;color:#8d3a18;text-decoration-color:rgba(141,58,24,.45)}
+#ovBody #ovS{align-self:flex-start;margin:-3px 0 -10px -10px;padding:14px 10px;height:auto;min-height:0;font-size:14.5px;color:#8d3a18;text-decoration-color:rgba(141,58,24,.45)}
 
 /* racing a friend: the card that sends the link, and the one that says who won */
 #resB .btn.txt{flex:1 1 100%;order:3;height:34px;margin:0 0 -8px}

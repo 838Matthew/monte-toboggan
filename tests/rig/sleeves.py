@@ -1,6 +1,6 @@
-# sleeves.py IN_DIR OUT_DIR [names] : after palms.py, before unwrap.py. Amélia only.
+# sleeves.py IN_DIR OUT_DIR [names] : after palms.py and arms.py (which mends the shoulder), before unwrap.py. Amélia only.
 # Her cardigan sleeves were photographed resting on her lap: their undersides are torn, with bits of skirt hanging on them, which shows as soon as she lifts her arms to cheer.
-# Here each sleeve is made again from the middle of the upper arm to the wrist: the shape is read off the good upper side, section by section (its folds stay), the hidden side is rounded off,
+# Here each sleeve is made again from above the elbow to the wrist: the shape is read off the good upper side, section by section (its folds stay), the hidden side is rounded off,
 # and it ends in a clean cuff that is turned in. The colours of the old sleeve are kept in sleeve_NAME.npz, and hems.py paints the new one with them.
 import sys,struct,json,os,shutil,numpy as np
 from scipy import ndimage as nd
@@ -9,7 +9,7 @@ from scipy.spatial import cKDTree
 import io
 from PIL import Image
 CT={5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}; NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}; unit=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
-NT=36; STEP=.0085; FROM=.34; TO=1.035; CUT=.12       # corners round the arm, distance between rings, where it starts on the upper arm, where it ends on the forearm, how round the elbow is
+NT=36; STEP=.0085; FROM=.6; TO=1.035; CUT=.12       # corners round the arm, distance between rings, where it starts on the upper arm, where it ends on the forearm, how round the elbow is
 def spine(a,b,h):
     d1,d2=unit(b-a),unit(h-b); p,q=b-d1*CUT,b+d2*CUT; t=np.linspace(0,1,200)[:,None]; L=[a+(b-a)*FROM+(p-a-(b-a)*FROM)*t,(1-t)**2*p+2*t*(1-t)*b+t*t*q,q+(b+(h-b)*TO-q)*t]
     return even(np.concatenate([L[0],L[1][1:],L[2][1:]]),STEP)
@@ -66,29 +66,24 @@ if __name__=='__main__':
             ring=lambda i,r,sh=0.: C[i]+Tn[i]*sh+(dr*np.asarray(r)[:,None])@np.stack([E1[i],E2[i]])
             # the old sleeve goes; what is cut by the first ring keeps a straight edge there, the skin of the wrist goes inside the cuff
             tc=cKDTree(C); near_i=tc.query(ce)[1]; s0=(X-C[0])@Tn[0]; s1=(X-C[-1])@Tn[-1]; dist=tc.query(ce)[0]; mine=limb&(dist<.14); beyond=(s0>0)&(near_i[:,None]<len(C)//2)|(near_i[:,None]>=len(C)//2); skin=~blue&(near_i>len(C)-8)
-            dead=mine&beyond.all(1)&((s1.min(1)<-.012)|(~skin&(s1.min(1)<.02))|(blue&(s1.min(1)<.07))); gone|=dead; part=np.nonzero(mine&~dead&beyond.any(1)&(near_i<12))[0]
+            deep=Wt[:,[a_,b_,h_]].sum(1)[I0].mean(1)>.88; dead=mine&deep&beyond.all(1)&((s1.min(1)<-.012)|(~skin&(s1.min(1)<.02))|(blue&(s1.min(1)<.07))); gone|=dead; part=np.nonzero(mine&deep&~dead&beyond.any(1)&(near_i<12))[0]
+            e0=len(extra)
             for f in part:
                 for q_ in range(3):
                     if s0[f,q_]>0: extra.append((I0[f,q_],P[I0[f,q_]]-Tn[0]*(s0[f,q_]-.002))); I[f,q_]=base+len(extra)-1
             hv=np.nonzero(Wt[:,[b_,h_]].sum(1)>.5)[0]; hv=hv[tc.query(P[hv])[0]<.12]; d=P[hv]-C[-1]; al=d@Tn[-1]; q2=np.stack([d@E1[-1],d@E2[-1]],1); l=np.linalg.norm(q2,axis=1); lim=np.interp(np.arctan2(q2[:,1],q2[:,0]),th,rr[-1],period=2*np.pi)-.0045; w=np.clip(1-(al-.006)/.028,0,1); w=w*w*(3-2*w)*(al>-.03); f=np.where(l>lim,lim/np.maximum(l,1e-6),1); f=1-(1-f)*w; P[hv]=P[hv]-(q2*(1-f)[:,None])@np.stack([E1[-1],E2[-1]])
             # above the first ring, what sticks out on the hidden side is drawn in to the shape of the sleeve
-            hv=np.nonzero(Wt[:,[a_,b_,h_]].sum(1)>.35)[0]; d=P[hv]-C[0]; al=d@Tn[0]; q2=np.stack([d@E1[0],d@E2[0]],1); l=np.linalg.norm(q2,axis=1); z=(al<.003)&(al>-.16)&(l<.17); hv,al,q2,l=hv[z],al[z],q2[z],l[z]; lim=np.interp(np.arctan2(q2[:,1],q2[:,0]),th,rr[0],period=2*np.pi)*.97-.002; w=np.clip((Wt[hv][:,[a_,b_,h_]].sum(1)-.35)/.3,0,1)*np.clip((.35-(q2/np.maximum(l,1e-6)[:,None])@up[0])/.3,0,1); f=1-(1-np.where(l>lim,lim/np.maximum(l,1e-6),1))*w; P[hv]=P[hv]-(q2*(1-f)[:,None])@np.stack([E1[0],E2[0]]); drawn=int((f<.98).sum())
-            # what is left beside the new sleeve belongs to the body and no longer follows the arm
-            keep=np.unique(I0[~gone&~np.isin(np.arange(len(I0)),part)&(ce[:,0]*JP[a_][0]>0)]); d=P[keep]-C[0]; al=d@Tn[0]; lt=np.linalg.norm(d-al[:,None]*Tn[0],axis=1); z=(al>-.16)&(tc.query(P[keep])[0]<.22)&(tc.query(P[keep])[1]<len(C)-14); keep,al,lt=keep[z],al[z],lt[z]; arm=[a_,b_,h_]; body=np.array([q_ for q_ in range(nb) if q_ not in (5,6,7,8,9,10)]); aw=Wt[keep][:,arm].sum(1); f=np.maximum(np.clip((al+.005)/.03,0,1)*np.clip((aw-.35)/.25,0,1),np.clip((al+.13)/.05,0,1)*np.clip((lt/R[0]-1.08)/.25,0,1)); bw=Wt[keep][:,body]; none=bw.sum(1)<.02
-            if none.any(): far=np.nonzero(Wt[:,body].sum(1)>.9)[0]; bw[none]=Wt[far[cKDTree(P[far]).query(P[keep[none]])[1]]][:,body]
-            bw=bw/bw.sum(1,keepdims=True); G=Wt[keep]; G[:,arm]*=(1-f)[:,None]; G[:,body]+=bw*(aw*f)[:,None]; Wt[keep]=G; moved=int(((aw>.1)&(f>.1)).sum()); chg[keep]=True
-            # and the web of cloth between body and sleeve follows both evenly, without corners that stick out
-            ff=np.nonzero(~gone&~np.isin(np.arange(len(I0)),part)&(ce[:,0]*JP[a_][0]>0)&(np.abs((ce-C[0])@Tn[0])<.16)&(np.linalg.norm(ce-C[0]-((ce-C[0])@Tn[0])[:,None]*Tn[0],axis=1)<.17))[0]; vv,iv=np.unique(I0[ff],return_inverse=True); _,wi=np.unique(np.round(P[vv],4),axis=0,return_inverse=True); wi=wi.reshape(-1); T3=wi[iv.reshape(-1,3)]; nw=wi.max()+1; cnt=np.bincount(wi,minlength=nw).clip(1)[:,None]; avg=lambda z:np.stack([np.bincount(wi,z[:,q_],nw) for q_ in range(z.shape[1])],1)/cnt; Xw,Gw=avg(P[vv]),avg(Wt[vv]); ph_=np.zeros(nw,bool); ph_[T3[photo[ff]]]=True; e=np.concatenate([T3[:,[0,1]],T3[:,[1,2]],T3[:,[2,0]]]); i_,j_=np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]]; M_=coo_matrix((np.ones(len(i_)),(i_,j_)),shape=(nw,nw)).tocsr(); M_.data[:]=1; dg=np.asarray(M_.sum(1)).clip(1); d=Xw-C[0]; al=d@Tn[0]; rad=d-al[:,None]*Tn[0]; l=np.linalg.norm(rad,axis=1); hs=np.clip(.45-(np.stack([rad@E1[0],rad@E2[0]],1)/l[:,None])@up[0],0,.3)/.3; m=(np.clip((.13-np.abs(al))/.04,0,1)*np.clip((.16-l)/.03,0,1)*hs)[:,None]
-            for _ in range(40): Gw=Gw+.6*m*(M_@Gw/dg-Gw)
-            for _ in range(14): Xw=Xw+.55*m*~ph_[:,None]*(M_@Xw/dg-Xw); Xw=Xw-.5*m*~ph_[:,None]*(M_@Xw/dg-Xw)
-            z=m[wi,0]>.01; Wt[vv[z]]=Gw[wi[z]]; P[vv[z]]=Xw[wi[z]]; chg[vv[z]]=True
+            hv=np.nonzero(Wt[:,[a_,b_,h_]].sum(1)>.35)[0]; d=P[hv]-C[0]; al=d@Tn[0]; q2=np.stack([d@E1[0],d@E2[0]],1); l=np.linalg.norm(q2,axis=1); z=(al<.012)&(al>-.16)&(l<.17); hv,al,q2,l=hv[z],al[z],q2[z],l[z]; lim=np.interp(np.arctan2(q2[:,1],q2[:,0]),th,rr[0],period=2*np.pi)*.97-.002; w=np.clip((Wt[hv][:,[a_,b_,h_]].sum(1)-.35)/.3,0,1)*np.clip((.35+.9*np.clip(1+al/.035,0,1)-(q2/np.maximum(l,1e-6)[:,None])@up[0])/.3,0,1); f=1-(1-np.where(l>lim,lim/np.maximum(l,1e-6),1))*w; P[hv]=P[hv]-(q2*(1-f)[:,None])@np.stack([E1[0],E2[0]]); drawn=int((f<.98).sum())
+            for i_ in range(e0,len(extra)):     # and so are the ends that were cut straight there
+                v_,p_=extra[i_]; d_=p_-C[0]; q_=np.array([d_@E1[0],d_@E2[0]]); l_=np.linalg.norm(q_)+1e-9; m_=np.interp(np.arctan2(q_[1],q_[0]),th,rr[0],period=2*np.pi)*.97-.002
+                if l_>m_: extra[i_]=(v_,p_-(E1[0]*q_[0]+E2[0]*q_[1])*(1-m_/l_))
             # the skin of the wrist goes on down into the cuff
             hf=np.nonzero(limb&~gone&(near_i>len(C)-10)&(s1.min(1)<.05)&(tc.query(ce)[0]<.13))[0]; _,wd=np.unique(np.round(P[I[hf]].reshape(-1,3),4),axis=0,return_inverse=True); wd=wd.reshape(-1,3); e=np.concatenate([wd[:,[0,1]],wd[:,[1,2]],wd[:,[2,0]]]); ei_=np.concatenate([I[hf][:,[0,1]],I[hf][:,[1,2]],I[hf][:,[2,0]]]); K_=wd.max()+1; op=~np.isin(e[:,0]*K_+e[:,1],e[:,1]*K_+e[:,0])&(e[:,0]!=e[:,1]); h1=(P[ei_]-C[-1])@Tn[-1]; op&=(h1.max(1)<.04)
             for i_,j_ in ei_[op]:
                 qq=[]
                 for v_ in (i_,j_): d_=P[v_]-C[-1]; a1=d_@Tn[-1]; rad=d_-Tn[-1]*a1; extra.append((v_,C[-1]+rad*.9-Tn[-1]*.022)); qq.append(base+len(extra)-1)
                 more_f.append([j_,i_,qq[0]]); more_f.append([j_,qq[0],qq[1]])
-            print('   drawn in',drawn,'corners at the shoulder,',moved,'given back to the body; wrist edges',int(op.sum()))
+            print('   drawn in',drawn,'corners above the new sleeve; wrist edges',int(op.sum()))
             # rings: tucked in at the top, down the arm, round the edge of the cuff and back up inside it
             V=[np.repeat(ring(0,rr[0]-.01,-.02).mean(0)[None],NT,0),ring(0,rr[0]-.006,-.012)]+[ring(i,rr[i]-(.0015 if i==0 else 0)) for i in k]+[ring(-1,rr[-1]-.0012,.0022),ring(-1,rr[-1]-.0038,.0026),ring(-1,rr[-1]-.006,.0008),ring(-1,rr[-1]-.0068,-.014),ring(-1,rr[-1]-.012,-.03)]; V.append(np.repeat(V[-1].mean(0)[None],NT,0)); m_=len(V); V=np.concatenate(V)      # closed inside, so that nobody looks into the arm
             f0=(np.arange(m_-1)[:,None]*NT+np.arange(NT)).reshape(-1); f1_=(np.arange(m_-1)[:,None]*NT+(np.arange(NT)+1)%NT).reshape(-1); F=np.concatenate([np.stack([f0,f1_,f1_+NT],1),np.stack([f0,f1_+NT,f0+NT],1)]); x=V[F]; c_=np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]); Nn=np.zeros_like(V); [np.add.at(Nn,F[:,q_],c_) for q_ in range(3)]

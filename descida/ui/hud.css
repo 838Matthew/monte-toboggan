@@ -102,6 +102,8 @@ html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,htm
 
 /* the close-up at the top of a big jump: a picture without dials, cut in and cut out again */
 body.cine #hud,body.cine #hpw,body.cine #hph,body.cine #gs,body.cine #rgap,body.cine #mini,body.cine #pbtn,body.cine #enw,body.cine #prog,body.cine #say,body.cine #np{opacity:0!important;transition:none!important}
+/* the red glow of a near wall and the streaks of speed belong to the ride: over a close-up or a film they lay like a pink haze on a face */
+body.cine #edgeL,body.cine #edgeR,body.cine #streaks,body.film #edgeL,body.film #edgeR,body.film #streaks{visibility:hidden!important}
 /* while the wipeout card is up, the dials step aside */
 body.wiped #rgoal,body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 

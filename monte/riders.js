@@ -6,7 +6,8 @@ window.RIDERS = (THREE, LB, X) => { // X: { S }: the state of the ride
   window.__cheer = (d) => { for (const r of all) r.ch = Math.max(r.ch, d || 1.6); };
   // the skin of a rider: clean colour where nobody saw them before is kept in the points themselves, and must tint their own light as well
   const skin = (m) => { m.skinning = true; m.vertexColors = true; m.userData.lin = 'rd'; m.customProgramCacheKey = () => 'rider'; m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n totalEmissiveRadiance *= vColor;\n#endif'); }; return m; };
-  const make = (nm, i, mesh, G) => { const B = {}; mesh.skeleton.bones.forEach((b) => { B[b.name] = b; }); const lm = new LB.Limbs(G, B, 'rider'); lm.skirt = SKIRT[nm]; const pose = {}, tmp = {}, dz = {}; let t = i * 1.7 + 0.4, pn = 0;
+  const HANDUP = { ricardo: -0.55, agostinho: -0.4, tomas: -0.2, amelia: -0.2 }; /* how far the hands open when an arm is up */
+  const make = (nm, i, mesh, G) => { const B = {}; mesh.skeleton.bones.forEach((b) => { B[b.name] = b; }); const lm = new LB.Limbs(G, B, 'rider'); lm.skirt = SKIRT[nm]; lm.hx = HANDUP[nm] || 0; const pose = {}, tmp = {}, dz = {}; let t = i * 1.7 + 0.4, pn = 0;
     // the head carries hat and mask
     const hat = new THREE.Group(), hpv = new THREE.Group(), hM = new THREE.Matrix4(); hpv.matrixAutoUpdate = false; hpv.add(hat); G.add(hpv); let hM0 = null; const follow = () => { G.updateWorldMatrix(true, false); B.head.updateWorldMatrix(true, false); hM.copy(G.matrixWorld).invert().multiply(B.head.matrixWorld); if (!hM0) hM0 = hM.clone().invert(); hpv.matrix.copy(hM).multiply(hM0); hpv.matrixWorldNeedsUpdate = true; }; follow();
     const add = (k, x, y, z) => { const v = pose[k] || (pose[k] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };

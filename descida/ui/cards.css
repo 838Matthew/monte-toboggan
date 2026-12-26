@@ -1,0 +1,81 @@
+/* The cards that come up during a ride: pause, wiped out, the result, and the last picture at the pier. They stay low, so what has just happened is still in view above them */
+#pauseP,#ov,#resP{position:fixed;inset:0;display:flex;justify-content:center;box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;color:var(--k-ink);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+#pauseP.on,#ov:not(.hide),#resP.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s}
+#pauseP h2,#ovTitle,#resC h2{margin:0;font:700 28px/1.12 Playfair,Georgia,serif;font-variant-numeric:lining-nums;text-align:center;color:var(--k-ink)}
+/* pause */
+#pauseP{z-index:60;align-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(24,12,14,.36),rgba(24,12,14,.76));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#pauseC{width:min(84vw,340px);transform:translateY(40px) scale(.94);transition:transform .42s var(--k-sp)}
+#pauseP.on #pauseC{transform:none}
+#pauseC p{margin:3px 0 14px;font:700 13.5px/1.3 Nunito,system-ui;color:var(--k-soft);text-align:center}
+#pauseC .btn{width:100%;margin-top:7px}
+/* wiped out */
+#ov{z-index:20;align-items:flex-end;padding:0 0 calc(10px + var(--sb));background:linear-gradient(rgba(24,12,14,0) 46%,rgba(24,12,14,.5) 80%)}
+#ovC{--pt:50px;--ps:28px;--pb:26px;width:min(94vw,410px);transition:transform .5s var(--k-out)}
+#ov.hide #ovC{transform:translateY(60px)}
+#ovBody{position:relative;min-height:0;margin:8px 0 10px;text-align:center;text-wrap:balance}
+#ovBody q{display:block;margin:0 0 7px;quotes:none;font:italic 700 18.5px/1.28 Playfair,Georgia,serif;color:#8d3a18}
+#ovBody span{display:block;font:700 13.5px/1.4 Nunito,system-ui;color:var(--k-soft)}
+#ovBody.pic{min-height:132px;padding-left:128px;display:flex;flex-direction:column;justify-content:center;text-align:left;text-wrap:wrap}
+#ovF{position:absolute;left:0;top:50%;width:112px;margin:-68px 0 0;padding:0;border:0;background:none;border-radius:2px;transform:rotate(-4deg);box-shadow:0 1px 1px rgba(60,30,8,.4),0 8px 18px rgba(60,30,8,.4);animation:ovF .5s var(--k-sp) both}
+#ovF img{display:block;width:100%;border-radius:2px}@keyframes ovF{0%{opacity:0;transform:translateY(-26px) rotate(6deg) scale(1.15)}}
+#ovB{display:flex;gap:8px}#ovB .btn{flex:1}#ovB #go{flex:2.2}#ovB #toHome{height:66px}
+/* the result */
+#resP{z-index:30;align-items:flex-end;padding:0 0 calc(8px + var(--sb));background:linear-gradient(rgba(24,12,14,0) 40%,rgba(24,12,14,.42) 74%,rgba(24,12,14,.6))}
+#resC{position:relative;--pt:50px;--ps:26px;--pb:25px;width:min(95vw,414px);text-align:center;transform:translateY(70px);transition:transform .55s var(--k-out)}
+#resP.on #resC{transform:none}
+#resS{position:absolute;left:0;right:0;top:-104px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+#resS i{width:74px;height:72px;margin:0 -1px;background:url(l46_star0.webp) center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(24,8,4,.5));transform:scale(.3) rotate(-40deg);opacity:0;font-size:0}
+#resS i:nth-child(1){margin-bottom:0}#resS i:nth-child(2){width:94px;height:91px;margin-bottom:13px}
+#resS i.won{background-image:url(l46_star1.webp)}
+#resS i.sh{transform:none;opacity:1;transition:transform .5s cubic-bezier(.2,1.8,.4,1),opacity .2s}
+#resS i:nth-child(1).sh{transform:rotate(-9deg)}#resS i:nth-child(3).sh{transform:rotate(9deg)}
+#resC small{display:block;font:700 13px/1.3 Nunito,system-ui;color:var(--k-soft)}
+#resG{margin:9px auto 0;width:max-content;max-width:100%;text-align:left}
+#resG div{position:relative;padding:0 0 0 25px;margin:4px 0;font:700 14px/1.35 Nunito,system-ui;color:#8d7f66}
+#resG div:before{content:"";position:absolute;left:0;top:1px;width:17px;height:17px;background:#cdbb95;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
+#resG div.ok{color:var(--k-ink)}#resG div.ok:before{background:linear-gradient(#f4c24a,#d18f14)}
+:root{--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.800l3.050 6.600 7.150.85-5.300 4.900 1.420 7.100L12 17.700l-6.320 3.550 1.420-7.100-5.300-4.900 7.150-.85z'/%3E%3C/svg%3E")}
+#resN{display:flex;justify-content:center;margin:10px 0 0;padding:9px 0 0;border-top:1px solid var(--k-line)}
+#resN div{flex:1;font:700 12.5px/1.2 Nunito,system-ui;color:var(--k-soft)}#resN div+div{border-left:1px solid var(--k-line)}
+#resN b{display:block;font:800 21px/1.15 Nunito,system-ui;font-variant-numeric:lining-nums tabular-nums;color:var(--k-ink);white-space:nowrap}
+#resX{margin:7px 0 0;font:800 13.5px/1.3 Nunito,system-ui;color:#2c7a4c}#resX:empty{display:none}
+#resB{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}#resB .btn{flex:1 1 28%}#resB .btn.pri{flex:1 1 100%;order:-1}
+/* the photo taken on the way past: a print tucked behind the corner of the card, and a full view to keep */
+#sflash{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#fff,rgba(255,250,235,.72) 55%,rgba(255,244,214,.5))}
+#sflash.go{animation:sfl .34s ease-out}@keyframes sfl{0%{opacity:0}14%{opacity:var(--fl,.5)}100%{opacity:0}}
+#resC #resF{position:absolute;left:-14px;top:-150px;width:84px;padding:0;border:0;background:none;z-index:4;opacity:0;pointer-events:none;transform:translateY(-34px) rotate(4deg) scale(1.12)}
+#resC #resF img{display:block;width:100%;border-radius:2px;box-shadow:0 1px 1px rgba(20,16,30,.35),0 10px 22px rgba(20,16,30,.45)}
+#resC #resF.go{opacity:1;pointer-events:auto;transform:rotate(-8deg);transition:transform .6s cubic-bezier(.2,1.35,.4,1),opacity .25s}
+#resBd{position:absolute;right:-12px;top:-142px;width:78px;height:78px;pointer-events:none;z-index:3}
+#resBd b{position:absolute;inset:0;background:center/contain no-repeat;transform:scale(0);filter:drop-shadow(0 6px 8px rgba(24,8,4,.45))}
+#resP.on #resBd.go b{animation:bdPop .7s cubic-bezier(.2,1.6,.4,1) forwards}@keyframes bdPop{0%{transform:scale(0) rotate(-50deg)}100%{transform:rotate(9deg)}}
+#snapV{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb));background:rgba(20,11,14,.9);opacity:0;pointer-events:none;transition:opacity .28s}
+#snapV.on{opacity:1;pointer-events:auto}
+#snapV img{max-width:min(88vw,460px);max-height:calc(100% - 92px);border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:scale(.9) rotate(-3deg);transition:transform .45s cubic-bezier(.2,1.2,.4,1);-webkit-touch-callout:default}
+#snapV.on img{transform:none}
+#snapV div{display:flex;gap:8px;width:min(88vw,460px)}#snapV .btn{flex:1}#snapV .btn.pri{flex:1.5;height:56px;font-size:19px}
+/* wide screens: the card stands on the right and the picture keeps the rest */
+@media (min-aspect-ratio:1/1){#resP,#ov{justify-content:flex-end;align-items:center;padding-right:max(6vw,calc(16px + var(--sr)));background:linear-gradient(90deg,rgba(24,12,14,0) 40%,rgba(24,12,14,.45))}#resP{padding-top:70px}}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#resP{padding-top:0}#resS{position:static;margin:-34px 0 2px}#resS i{width:40px;height:39px}#resS i:nth-child(2){width:50px;height:48px;margin-bottom:6px}#resC #resF,#resBd{display:none}#resB{margin-top:6px}#resG{display:none}}
+/* a very short phone */
+@media (max-height:620px) and (max-aspect-ratio:1/1){#resS{top:-84px}#resS i{width:58px;height:56px}#resS i:nth-child(2){width:72px;height:70px}}
+/* the last level: the title over the bay at night */
+#fin{position:fixed;inset:0;z-index:60;touch-action:none;transition:opacity .45s}
+#fin.out{opacity:0;pointer-events:none}
+#fin .tt{position:absolute;left:0;right:0;top:calc(4.5vh + var(--st));display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;visibility:hidden}
+#fin.on .tt{opacity:1;visibility:visible}
+#fin .tw{position:relative;width:158px;height:152px;display:flex;align-items:center;justify-content:center}
+#fin .tw img{position:absolute}
+#fin .tw img:first-child{width:158px}#fin .tw img:last-child{height:110px;top:12px;filter:drop-shadow(0 8px 12px rgba(4,8,20,.5))}
+#fin.on .tw img:first-child{animation:fnL .9s cubic-bezier(.2,1.3,.4,1) both}#fin.on .tw img:last-child{animation:fnT .8s cubic-bezier(.2,1.5,.4,1) .15s both}
+#fin h1{margin:12px 20px 8px;font:italic 700 clamp(34px,9.6vw,52px)/1.06 Playfair,Georgia,serif;color:#ffe3a1;text-shadow:0 2px 0 rgba(94,52,12,.75),0 4px 22px rgba(4,8,20,.7)}
+#fin p{margin:0;max-width:300px;font:700 15px/1.4 Nunito,system-ui,sans-serif;color:#f6ecd2;text-shadow:0 1px 3px rgba(4,8,20,.9),0 0 14px rgba(4,8,20,.7);text-wrap:balance}
+#fin.on h1{animation:cuT .6s cubic-bezier(.2,.9,.25,1) .4s both}#fin.on p{animation:cuT .6s cubic-bezier(.2,.9,.25,1) .6s both}
+#fin .sk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sb));font:700 13px/1 Nunito,system-ui,sans-serif;letter-spacing:.06em;color:rgba(255,246,226,.72);text-shadow:0 1px 4px rgba(4,8,20,.9)}
+@media (min-aspect-ratio:1/1){/* wide screens: one low line at the top, so that the fireworks and the town stay clear */
+#fin .tt{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:26px;text-align:left;top:calc(3.2vh + var(--st))}
+#fin .tw{grid-row:1/3;width:126px;height:121px}#fin .tw img:first-child{width:126px}#fin .tw img:last-child{height:88px;top:9px}
+#fin h1{margin:0 0 6px;align-self:end;font-size:clamp(34px,6.4vh,58px)}#fin p{align-self:start;max-width:none;font-size:clamp(14px,2.2vh,19px)}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px){#fin .tw{width:84px;height:81px}#fin .tw img:first-child{width:84px}#fin .tw img:last-child{height:58px;top:6px}#fin h1{font-size:30px;margin-bottom:3px}#fin p{font-size:13px}}
+@keyframes fnL{from{opacity:0;transform:scale(.6) rotate(-14deg)}to{opacity:1;transform:none}}@keyframes fnT{from{opacity:0;transform:translateY(26px) scale(.5)}to{opacity:1;transform:none}}

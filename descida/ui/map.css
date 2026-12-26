@@ -1,0 +1,44 @@
+/* The map: one long page of paper from the church at Monte down to the sea (route.js) */
+#pCrs{background:var(--k-paper)}
+#mpS{position:absolute;inset:0;z-index:0;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding-bottom:calc(112px + var(--sb));background:var(--k-paper)}#mpS::-webkit-scrollbar{display:none}
+#mpIn{position:relative;width:112%;margin:var(--st) 0 0 -6%}
+#mpIn section{position:absolute;left:0;width:100%;pointer-events:none}
+#mpIn .mp{position:absolute;left:0;top:0;width:100%;opacity:0;transition:opacity .4s;-webkit-mask-image:linear-gradient(transparent 1%,#000 11%,#000 90%,transparent 99%);mask-image:linear-gradient(transparent 1%,#000 11%,#000 90%,transparent 99%)}
+#mpIn section:last-of-type .mp{-webkit-mask-image:linear-gradient(transparent 1%,#000 11%);mask-image:linear-gradient(transparent 1%,#000 11%)}#mpIn .mp.in{opacity:1}#mpIn .shut .mp.in{opacity:.5}
+#mpIn section svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#mpIn path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#mpIn .r0{stroke:rgba(70,42,20,.3);stroke-width:12}#mpIn .r1{stroke:#fff9ea;stroke-width:5;stroke-dasharray:1 12.500}
+#mpIn .r2{stroke:#fff9ea;stroke-width:14}#mpIn .r3{stroke:#c4552d;stroke-width:7.500}
+/* the name of each part of town stands on the road where it begins */
+.nm{position:absolute;left:50%;transform:translate(-50%,-50%);padding:14px 34px;text-align:center;color:var(--k-ink);background:radial-gradient(closest-side,var(--k-paper) 62%,rgba(244,235,216,0));white-space:nowrap}
+.nm:empty{display:none}.nm h3{margin:0;font:900 27px/1.1 Playfair,Georgia,serif}.nm p{margin:5px 0 0;font:800 13.5px/1.2 Nunito,system-ui,sans-serif;color:var(--k-soft)}
+.st{display:inline-flex;align-items:center;gap:5px}.st:before{content:"";width:14px;height:14px;background:#c4552d;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat;margin-top:-1px}
+.enb{display:inline-flex;align-items:center;gap:8px;margin-top:9px;height:38px;padding:0 16px 0 13px;border:0;border-radius:19px;background:linear-gradient(#f3cf6e,#dfa437);box-shadow:0 0 0 2px #fff9ea,0 4px 9px rgba(80,44,10,.35);color:#3a2408;font:800 14px/1 Nunito,system-ui,sans-serif}
+.enb svg{width:26px;height:13px;overflow:visible}.enb path{fill:none;stroke:#3a2408!important;stroke-width:4!important}.enb.on{box-shadow:0 0 0 2.5px #fff9ea,0 0 0 5px #1d2d50}
+/* the stops */
+.pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;color:var(--k-cream);z-index:1}
+.pin b{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;display:grid;place-items:center;font:900 14.5px/1 Nunito,system-ui,sans-serif;font-variant-numeric:lining-nums;background:#c4552d;box-shadow:0 0 0 2.5px #fff9ea,0 3px 7px rgba(60,30,10,.45);transition:transform .3s var(--k-sp),box-shadow .2s}
+.pin i{position:absolute;left:50%;top:37px;height:13px;width:calc(var(--n)*13px);transform:translateX(-50%);z-index:1;background:var(--star3) 0 0/13px 13px repeat-x}
+.pin.op b{background:#1d2d50}.pin.lk b{width:27px;height:27px;margin:-13.500px 0 0 -13.500px;font-size:12.500px;background:#efe4cb;color:#85745a;box-shadow:0 0 0 1.5px #cbb893,0 2px 4px rgba(60,30,10,.22)}
+/* a night festa carries a moon */
+.pin.nt:after{content:"";position:absolute;right:0;top:0;width:15px;height:15px;border-radius:50%;background:#1d2d50 var(--moon) center/9px 9px no-repeat;box-shadow:0 0 0 1.5px #fff9ea}.pin.nt.lk:after{right:3px;top:3px;opacity:.6}
+.pin.on{z-index:2}.pin.on b{transform:scale(1.3);box-shadow:0 0 0 2.5px #f2c75c,0 5px 10px rgba(60,30,10,.5)}.pin.on i{top:43px}.pin:active b{transform:scale(1.12)}
+.pin.end b{width:44px;height:44px;margin:-22px 0 0 -22px;background:radial-gradient(circle at 38% 30%,#f9df92,#dea338 62%,#b97a17);color:#4a2c06;font-size:17px;box-shadow:0 0 0 3px #fff9ea,0 5px 11px rgba(60,30,10,.5)}.pin.end.lk b{background:#efe4cb;color:#85745a;font-size:15px;box-shadow:0 0 0 2.5px #dcb765,0 2px 4px rgba(60,30,10,.22)}.pin.end i{top:46px}
+:root{--star3:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 26'%3E%3Cpath d='M12 1.800l3.050 6.600 7.150.85-5.300 4.900 1.420 7.100L12 17.700l-6.320 3.550 1.420-7.100-5.300-4.900 7.150-.85z' fill='%23f0b02a' stroke='%23fff9ea' stroke-width='3.600' stroke-linejoin='round' paint-order='stroke'/%3E%3C/svg%3E");--moon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 14.500A9 9 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z' fill='%23ffdf8c'/%3E%3C/svg%3E")}
+#lvRg{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:2.5px solid #1d2d50;opacity:0;pointer-events:none}#lvRg.go{animation:rgP 1.9s ease-out infinite}@keyframes rgP{0%{transform:scale(.82);opacity:.75}75%,100%{transform:scale(1.5);opacity:0}}
+#lvTk{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}
+#lvTk img{position:absolute;left:-34px;top:-76px;width:68px;filter:drop-shadow(0 4px 3px rgba(40,20,5,.45));animation:tkB 2.4s ease-in-out infinite}#lvTk.run img{animation:tkR .22s linear infinite}
+@keyframes tkB{50%{margin-top:-4px}}@keyframes tkR{50%{margin-top:-2px}}
+/* what the page is about, and what to press */
+#pCrs .ph{color:var(--k-ink);padding-bottom:24px;background:linear-gradient(var(--k-paper) 62%,rgba(244,235,216,0));pointer-events:none}#pCrs .ph>*{pointer-events:auto}
+#pCrs .ib,#pCrs .coin{color:var(--k-ink);text-shadow:none;filter:none}
+#pCrs .hd{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}#pCrs .hd h2{position:static;transform:none;font-size:25px;line-height:27px;color:var(--k-ink);text-shadow:none}#pCrs .hd p{margin:1px 0 0;font:800 13px/1.2 Nunito,system-ui,sans-serif;color:var(--k-soft)}
+#lvC{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--sb));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:17px 14px 17px 20px;transform:translateY(40px);transition:transform .5s var(--k-out)}
+#hm[data-sec=crs] #lvC{transform:none}
+#lvC .tx{flex:1;min-width:0}#lvC h3{margin:0;font:900 22px/1.15 Playfair,Georgia,serif;font-variant-numeric:lining-nums;color:var(--k-ink)}
+#lvC p{margin:3px 0 0;font:700 13.5px/1.35 Nunito,system-ui,sans-serif;color:var(--k-soft)}
+#lvC ul{list-style:none;margin:9px 0 0;padding:0}#lvC li{position:relative;padding-left:23px;font:700 13.5px/1.5 Nunito,system-ui,sans-serif;color:#4c4536}
+#lvC li:before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;background:#d3c19b;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}#lvC li.ok:before{background:linear-gradient(#f4c24a,#d18f14)}
+#lvPlay{flex:none;width:142px}#lvC.chg .tx{animation:hmB .32s var(--k-out)}
+/* wide screens: the map in the middle of the free part, the card on the right */
+@media (min-aspect-ratio:1/1){#mpS{right:min(38vw,440px);padding-bottom:60px}#mpIn{width:min(100%,620px);margin:0 auto}#lvC{left:auto;right:max(3vw,calc(20px + var(--sr)));bottom:auto;top:50%;width:min(34vw,380px);margin:0;flex-direction:column;align-items:stretch;gap:18px;padding:24px;transform:translateY(-50%)}#hm[data-sec=crs] #lvC{transform:translateY(-50%)}#lvPlay{width:100%}#pCrs .hd{left:calc((100% - min(38vw,440px))/2)}}

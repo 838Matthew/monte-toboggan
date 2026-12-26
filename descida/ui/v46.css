@@ -20,7 +20,6 @@ img.si{height:1.25em;width:auto;vertical-align:-.25em;margin:0 1px;display:inlin
 #lvC li u{display:inline-block;width:14px;height:14px;background:url(l46_star0.webp) center/contain no-repeat;color:transparent!important;vertical-align:-2px}
 #lvC li.ok u{background-image:url(l46_star1.webp)}
 #lvMap:after{background:linear-gradient(rgba(13,21,36,.85) 0,rgba(13,21,36,0) 7%,rgba(13,21,36,0) 90%,#0d1524 100%)!important}
-#lvMapIn img.mp{object-position:50% 40%!important}
 
 #hmMain{gap:22px!important}
 #hmMain,#hmTop,#hm>button{z-index:3}

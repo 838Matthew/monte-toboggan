@@ -2930,15 +2930,7 @@ window.__psh = pushers.map((q) => q.g); window.__g = { S, start, at, scene, zone
   body.home #prog,body.home #enw,body.home #hpw,body.home #hud{opacity:0!important;pointer-events:none}
   #pCrs{background:#0d1524!important}
   #lvMap{flex:1;position:relative;overflow:hidden;min-height:0}
-  #lvMapIn{position:absolute;left:0;top:0;width:100%;transition:transform 1s cubic-bezier(.22,1,.36,1);will-change:transform}
-  #lvMapIn{height:100%}#lvMapIn img.mp{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:opacity .18s}
-  #lvMap:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0d1524 0,rgba(13,21,36,0) 16%,rgba(13,21,36,0) 80%,#0d1524 100%)}
-  .lvPin{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-  .lvPin b{width:38px;height:38px;border-radius:50%;background:#f6e7c4;color:#1a1408;font:800 17px Nunito,system-ui;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.5)}
-  .lvPin span{font:800 11px Nunito,system-ui;color:#fff;background:rgba(13,21,36,.82);padding:3px 8px;border-radius:9px;white-space:nowrap}
-  .lvPin.on{transform:translate(-50%,-50%) scale(1.22);z-index:2}.lvPin.on b{background:#ffb93a;animation:lvPulse 1.6s ease-in-out infinite}
-  .lvPin.lock b{background:#56607a;color:#c9d0e2;border-color:#8a93ab}
-  @keyframes lvPulse{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 0 0 rgba(255,185,58,.7)}50%{box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 0 12px rgba(255,185,58,0)}}
+  #lvMap:after{content:"";position:absolute;inset:0;pointer-events:none}
   #lvSheet{background:linear-gradient(180deg,rgba(20,30,50,.96),#0d1524);border-top:1px solid rgba(255,255,255,.16);border-radius:26px 26px 0 0;padding:12px 0 calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.45);margin-top:-22px;position:relative;z-index:2}
   #lvD{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}#lvD::-webkit-scrollbar{display:none}
   #lvD button{flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#d5dbea;font:700 13px Nunito,system-ui;padding:8px 12px;border-radius:14px;transition:background .2s,transform .2s}
@@ -2986,34 +2978,34 @@ window.__psh = pushers.map((q) => q.g); window.__g = { S, start, at, scene, zone
   window.__lvStars = () => { const g = goals(CI); let mask = 0; g.forEach((q, k) => { if (q[1]()) mask |= 1 << k; }); const old = LS('mtG' + CI), nm = mask | old; LS('mtG' + CI, nm); const bonus = (pop(nm) - pop(old)) * 10 + (CRS[CI][4].k === 'F' ? G.coins : 0); if (bonus) LS('mtCoins', LS('mtCoins') + bonus); return { mask, n: pop(mask), best: pop(nm), bonus }; };
   // ---- map screen ----
   const pc = $('pCrs'); pc.querySelector('h2').textContent = 'Route map';
-  const mp = document.createElement('div'); mp.id = 'lvMap'; mp.innerHTML = '<div id="lvMapIn"><img class="mp" src="textures/dmap' + DI + '.jpg">' + [].map((p, d) => '<button class="lvPin tap" data-d="' + d + '" style="left:' + p[0] * 100 + '%;top:' + p[1] * 100 + '%"><b>' + (d + 1) + '</b><span>' + D[d] + '</span></button>').join('') + '</div>';
+  const mp = document.createElement('div'); mp.id = 'lvMap'; mp.innerHTML = '<div id="lvMapIn"></div>';
   const sh = document.createElement('div'); sh.id = 'lvSheet'; sh.className = 'zk'; sh.innerHTML = '<div id="lvD"></div><div id="lvG"></div><div id="lvC"><div class="tx"><h3></h3><p></p><ul></ul></div><button id="lvPlay" class="tap">PLAY</button></div>';
   pc.appendChild(mp); pc.appendChild(sh);
   let dSel = 0, lSel = 0, eSel = false;
   const dOf = (i) => CRS[i][4].d, first = (d) => CRS.findIndex((c) => c[4].d === d), starsOf = (i) => pop(LS('mtG' + i)) || LS('mtS' + i);
-  function draw() { const u = UNL(), ur = LS('mtUnl');
+  function draw(from) { const u = UNL(), ur = LS('mtUnl');
     $('lvD').innerHTML = D.map((n, d) => { let s = 0, t = 0; CRS.forEach((c, i) => { if (c[4].d === d) { s += starsOf(i); t += 3; } }); return '<button class="tap' + (d === dSel ? ' on' : '') + (first(d) > u ? ' lock' : '') + '" data-d="' + d + '">' + n + '<small>★ ' + s + '/' + t + '</small></button>'; }).join('');
     $('lvG').innerHTML = CRS.map((c, i) => { if (c[4].d !== dSel) return ''; const s = starsOf(i), lock = i > u; return '<button class="lvB' + (lock ? ' lock' : s ? ' done' : '') + (c[4].k === 'F' ? ' festa' : '') + (i === lSel ? ' sel' : '') + (i > ur && !lock ? ' ez' : '') + '" data-i="' + i + '"><b>' + (lock ? '<img src="textures/ic_lock.webp" style="width:14px;opacity:.5">' : c[4].k === 'F' ? '☾' : i + 1) + '</b><i>' + (lock ? '' : SI(s)) + '</i></button>'; }).join('') + '<button class="lvB lvE' + (EN.open() ? (EN.best(dSel) ? ' done' : '') : ' lock') + (eSel ? ' sel' : '') + '" data-i="e"><b>' + (EN.open() ? '<svg viewBox="0 0 44 22"><path d="M22 11C18 4 14 2 10.500 2a9 9 0 0 0 0 18C14 20 18 18 22 11S30 2 33.500 2a9 9 0 0 1 0 18C30 20 26 18 22 11Z"/></svg>' : '<img src="textures/ic_lock.webp" style="width:14px;opacity:.5">') + '</b><i>' + (EN.open() ? SI(EN.stars(EN.best(dSel))) : '') + '</i></button>'; if (eSel) $('lvG').querySelectorAll('.sel:not(.lvE)').forEach((b) => b.classList.remove('sel'));
-    mp.querySelectorAll('.lvPin').forEach((p) => { const d = +p.dataset.d; p.classList.toggle('on', d === dSel); p.classList.toggle('lock', first(d) > u); });
     const c = CRS[lSel], m = c[4], g = goals(lSel), mk = LS('mtG' + lSel), t = LS('mtT' + lSel), lock = lSel > u;
     $('lvC').querySelector('h3').textContent = 'Level ' + (lSel + 1) + ' · ' + KN[m.k]; $('lvC').querySelector('p').textContent = c[0] + ' · ' + (c[2] - c[1]) + ' m' + (window.__wetOf(lSel) ? ' · after the rain' : '') + (t ? ' · best ' + fmt(t) : '');
     $('lvC').querySelector('ul').innerHTML = g.map((q, k) => '<li class="' + ((mk >> k) & 1 ? 'ok' : '') + '"><u>★</u>' + q[0] + '</li>').join('');
     const pb = $('lvPlay'); pb.className = 'tap' + (lock ? ' lock' : ''); pb.textContent = lock ? 'Locked' : 'PLAY';
-    { const im = $('lvMapIn').querySelector('img'), sr = 'textures/dmap' + dSel + '.jpg'; if (im.getAttribute('src') !== sr) { im.style.opacity = 0; setTimeout(() => { im.src = sr; im.onload = () => { im.style.opacity = 1; }; }, 180); } }
+    { const L = []; CRS.forEach((c, i) => { if (c[4].d === dSel) L.push({ i, no: i + 1, s: starsOf(i), lock: i > u, night: c[4].k === 'F' }); }); let op = -1; L.forEach((q, k) => { if (!q.lock) op = k; }); if (UI.sec === 'crs' || __route.on) { __route.on = 1; __route({ d: dSel, list: L, k: eSel ? L.length - 1 : L.findIndex((q) => q.i === lSel), open: op, from }); } }
     if (lock) { const g = GATE(), el = $('lvC').querySelector('p'); if (g && lSel > g.last && LS('mtUnl') > g.last) el.textContent = 'Locked: ' + (g.need - g.s) + ' more ★ needed in ' + D[g.d] + ' (' + g.s + ' of ' + g.need + ')'; else if (g && lSel > g.last) el.textContent = 'Locked: finish every ' + D[g.d] + ' level and earn ' + g.need + ' ★ there (' + g.s + ' so far)'; else el.textContent = 'Locked: finish level ' + lSel + ' first'; }
     if (eSel) { const o = EN.open(), b = EN.best(dSel); $('lvC').querySelector('h3').textContent = 'Endless run'; $('lvC').querySelector('p').textContent = !o ? 'Opens when you finish level 100' : D[dSel] + (b ? ' · your best ' + EN.m(b) : ' · how far can you go?'); $('lvC').querySelector('ul').innerHTML = EN.STAR.map((q) => '<li class="' + (b >= q ? 'ok' : '') + '"><u>★</u>Travel ' + q / 1000 + ' km</li>').join(''); pb.className = 'tap' + (o ? '' : ' lock'); pb.textContent = o ? 'PLAY' : 'Locked'; }
     const on = $('lvD').querySelector('.on'); if (on && on.scrollIntoView) $('lvD').scrollLeft = Math.max(0, on.offsetLeft - 60); }
   if (!LS('mtGift')) { LS('mtGift', 1); if (LS('mtCoins') < 100) LS('mtCoins', LS('mtCoins') + 100); }
-  window.__lvRender = () => { eSel = !!S.en; lSel = CI; dSel = dOf(CI); draw(); setTimeout(draw, 350); };
+  let justDone = -1, slid = false; /* the level just finished: back on the map, the toboggan slides from it to the next one */
+  window.__lvRender = () => { eSel = !!S.en; lSel = CI; const nx = CI + 1; let from; if (!eSel && justDone === CI && nx < CRS.length && nx <= UNL() && !starsOf(nx)) { lSel = nx; if (UI.sec === 'crs') { if (dOf(nx) === dOf(CI) && !slid) from = CI - first(dOf(CI)); slid = true; } } dSel = dOf(lSel); draw(from); };
   const pickD = (d) => { eSel = false; dSel = d; const u = UNL(); let i = first(d); for (let k = i; k < CRS.length && CRS[k][4].d === d; k++) if (k <= u) i = k; lSel = i; blip(560, 0.1, 0.1, 'triangle'); draw(); };
   $('lvD').onclick = (e) => { const b = e.target.closest('button'); if (b) pickD(+b.dataset.d); };
-  mp.onclick = (e) => { const b = e.target.closest('.lvPin'); if (b) pickD(+b.dataset.d); };
-  $('lvG').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'e') { eSel = true; blip(EN.open() ? 880 : 200, 0.12, 0.1, 'triangle'); draw(); return; } eSel = false; lSel = +b.dataset.i; blip(lSel > UNL() ? 200 : 700, 0.1, 0.1, 'triangle'); draw(); };
+  $('lvG').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'e') { eSel = true; blip(EN.open() ? 880 : 200, 0.12, 0.1, 'triangle'); draw(); return; } pickL(+b.dataset.i); };
+  const pickL = window.__routeTap = (i) => { eSel = false; lSel = i; blip(i > UNL() ? 200 : 700, 0.1, 0.1, 'triangle'); draw(); };
   $('lvPlay').onclick = () => { if (eSel) { if (EN.open()) EN.play(dSel); else deny(); return; } if (lSel > UNL()) { deny(); return; } window.__play(lSel); };
   // ---- results card ----
   const rp = document.createElement('div'); rp.id = 'resP'; rp.innerHTML = '<div id="resC" class="zk"><small></small><h2></h2><div id="resS"><i>★</i><i>★</i><i>★</i></div><div id="resG"></div><div id="resN"></div><div id="resX"></div><div id="resB"><button data-a="home" class="tap">Home</button><button data-a="map" class="tap">Map</button><button data-a="again" class="tap">Again</button><button data-a="next" class="tap pri">Next level</button></div></div>';
   document.body.appendChild(rp); for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) rp.addEventListener(ev, (e) => e.stopPropagation());
-  window.__lvResult = (r) => { S.resT = S.finT; if (r.n >= 3) confettiStart(); const c = CRS[CI], g = r.en ? EN.goals() : goals(CI); rp.querySelector('small').textContent = D[c[4].d] + ' · ' + (r.en ? 'Endless run' : KN[c[4].k]); rp.querySelector('h2').textContent = r.en ? EN.m(r.d) : 'Level ' + (CI + 1) + ' complete'; rp.classList.toggle('en', !!r.en);
+  window.__lvResult = (r) => { S.resT = S.finT; justDone = r.en ? -1 : CI; slid = false; if (r.n >= 3) confettiStart(); const c = CRS[CI], g = r.en ? EN.goals() : goals(CI); rp.querySelector('small').textContent = D[c[4].d] + ' · ' + (r.en ? 'Endless run' : KN[c[4].k]); rp.querySelector('h2').textContent = r.en ? EN.m(r.d) : 'Level ' + (CI + 1) + ' complete'; rp.classList.toggle('en', !!r.en);
     $('resG').innerHTML = g.map((q, k) => '<div class="' + ((r.mask >> k) & 1 ? 'ok' : '') + '"><u>★</u>' + q[0] + '</div>').join('');
     $('resN').innerHTML = '<div><b>' + (r.en ? EN.lap : fmt(S.time)) + '</b>' + (r.en ? 'Lap' : 'Time') + '</div><div><b>' + (G.coins + (r.bonus || 0) > 0 ? '+' : '') + (G.coins + (r.bonus || 0)) + '</b>Coins</div><div><b>' + G.score + '</b>Score</div>'; $('resX').textContent = [r.bonus && !r.en ? (CRS[CI][4].k === 'F' ? 'Festa: coins doubled' : 'Star bonus +' + r.bonus + ' coins') : '', r.extra || ''].filter(Boolean).join(' · ');
     const last = CI + 1 >= CRS.length; { const nx = rp.querySelector('[data-a=next]'); nx.textContent = r.en ? 'Go again' : last ? 'Endless run' : 'Next level'; rp.querySelector('[data-a=again]').style.display = r.en ? 'none' : ''; }

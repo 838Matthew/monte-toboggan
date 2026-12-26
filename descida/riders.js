@@ -6,7 +6,7 @@ window.RIDERS = (THREE, LB, X) => { // X: { S }: the state of the ride
   window.__cheer = (d) => { for (const r of all) r.ch = Math.max(r.ch, d || 1.6); };
   // the skin of a rider: clean colour where nobody saw them before is kept in the points themselves, and must tint their own light as well
   const skin = (m) => { m.skinning = true; m.vertexColors = true; m.userData.lin = 'rd'; m.customProgramCacheKey = () => 'rider'; m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n totalEmissiveRadiance *= vColor;\n#endif'); }; return m; };
-  const make = (nm, i, mesh, G) => { const B = {}; mesh.skeleton.bones.forEach((b) => { B[b.name] = b; }); const lm = new LB.Limbs(G, B, 'rider'); lm.skirt = SKIRT[nm]; const pose = {}, tmp = {}; let t = i * 1.7 + 0.4, pn = 0;
+  const make = (nm, i, mesh, G) => { const B = {}; mesh.skeleton.bones.forEach((b) => { B[b.name] = b; }); const lm = new LB.Limbs(G, B, 'rider'); lm.skirt = SKIRT[nm]; const pose = {}, tmp = {}, dz = {}; let t = i * 1.7 + 0.4, pn = 0;
     // the head carries hat and mask
     const hat = new THREE.Group(), hpv = new THREE.Group(), hM = new THREE.Matrix4(); hpv.matrixAutoUpdate = false; hpv.add(hat); G.add(hpv); let hM0 = null; const follow = () => { G.updateWorldMatrix(true, false); B.head.updateWorldMatrix(true, false); hM.copy(G.matrixWorld).invert().multiply(B.head.matrixWorld); if (!hM0) hM0 = hM.clone().invert(); hpv.matrix.copy(hM).multiply(hM0); hpv.matrixWorldNeedsUpdate = true; }; follow();
     const add = (k, x, y, z) => { const v = pose[k] || (pose[k] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };
@@ -14,7 +14,7 @@ window.RIDERS = (THREE, LB, X) => { // X: { S }: the state of the ride
       fall(r) { this.on = 1; this.r = r || null; this.ft = 0; }, sit() { this.on = 0; this.r = null; this.act = null; lm.home(); follow(); },
       tick(dt) { if (!G.parent) return; const n = performance.now(); if (!(dt > 0)) dt = pn ? Math.min(0.05, (n - pn) / 1000) : 0.016; /* the picture is held, they are not */ pn = n; t += dt; this.ch = Math.max(0, this.ch - dt);
         if (this.act) { const a = this.act; LB.mix(a.p, a.p, 0, pose, lm.restPose); if (a.f) a.f(pose, t, dt, add); lm.to(pose, a.k ? ease(dt, a.k) : 1); follow(); return; }
-        if (this.on) { this.ft += dt; const r = this.r, down = r && !r.pre && r.t > 0.35 && Math.abs(r.vh) < 0.4 && r.bn > 0; this.dn = (this.dn || 0) + ((down ? 1 : 0) - (this.dn || 0)) * ease(dt, 6); LB.flail(t, tmp); LB.mix(tmp, P.lie, this.dn, pose, lm.restPose); lm.to(pose, ease(dt, 16)); follow(); return; } this.dn = 0;
+        if (this.on) { this.ft += dt; const r = this.r, down = r && !r.pre && r.t > 0.35 && Math.abs(r.vh) < 0.4 && r.bn > 0; this.dn = (this.dn || 0) + ((down ? 1 : 0) - (this.dn || 0)) * ease(dt, 6); LB.flail(t, tmp); LB.mix(tmp, P.lie, this.dn, pose, lm.restPose); if (r && r.su > 0) { LB.dazed(t, r.st, r.md, lm.restPose, lm.skirt, dz); LB.mix(pose, dz, ss(r.su), pose, lm.restPose); } lm.to(pose, ease(dt, r && r.su > 0 ? 9 : 16)); follow(); return; } this.dn = 0;
         const run = S.state === 'run', side = this.seat ? -1 : 1; /* the outer side of this seat: 1 left, -1 right */
         // how high the hands go: over a ramp, and when there is something to cheer about
         const air = run && S.jy > 0.22, want = air || this.ch > 0 ? 1 : 0; this.up += (want - this.up) * ease(dt, want ? 9 : 5); this.lift += ((air ? cl(S.jy / 1.2, 0, 1) : 0) - this.lift) * ease(dt, 7);

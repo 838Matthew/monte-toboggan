@@ -303,7 +303,9 @@ const GSUN = { value: 1 }, GSX = (() => { const l = Math.hypot(SUN_LOW.x, SUN_LO
 /* v63: cars, awnings and roadside things that pass close to the lens melt away in fine grain instead of filling a corner of the picture. nearF(material) switches it on */
 THREE.ShaderChunk.clipping_planes_fragment += `
 #ifdef NEARF
-  { float nz = 1.0 / gl_FragCoord.w; if (nz < 3.4 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= smoothstep(1.5, 3.4, nz)) discard; }
+  { float nz = 1.0 / gl_FragCoord.w; if (nz < 5.2) { /* the grain changes with every step of the camera, so it reads as thin air and not as a pattern of dots; the far side of a hollow thing goes first, or its black inside shows between the grains */
+      float nj = 5.588238 * floor(64.0 * fract(dot(viewMatrix[3].xyz, vec3(7.31, 3.17, 5.73)))), far = 3.4; if (!gl_FrontFacing) far = 5.2;
+      if (nz < far && fract(52.9829189 * fract(dot(gl_FragCoord.xy + nj, vec2(0.06711056, 0.00583715)))) >= smoothstep(far - 1.9, far, nz)) discard; } }
 #endif
 `;
 const nearF = (m) => { if (m) m.defines = Object.assign({}, m.defines, { NEARF: 1 }); return m; };
@@ -1828,8 +1830,12 @@ addEventListener('pointerdown', () => { if (S.state === 'intro' && S.introT > 0.
 function homeCam(t) { const d = 26 + Math.sin(t * 0.13) * 6; camera.position.set(CC.ax + CC.ux * d - CC.sx * 7, CC.ay + CC.uy * d + 1.5 + Math.sin(t * 0.4) * 0.3, CC.az + CC.uz * d - CC.sz * 7);
   pv.set(camera.position.x + CC.ux * 100 + CC.sx * (52 + Math.sin(t * 0.21) * 10), camera.position.y - 24, camera.position.z + CC.uz * 100 + CC.sz * (52 + Math.sin(t * 0.21) * 10)); camera.lookAt(pv); camera.fov = 78; camera.updateProjectionMatrix(); }
 /* v60: the countdown opens on your riders' faces, then the camera swings past the toboggan and settles behind it exactly where the run begins (it was a small nudge seen from behind) */
+/* v69: the camera looks a little higher while riding: more sky and sea, walls that stand straight, the toboggan lower in the picture, and the messages at the top stay off the road ahead */
+const HAND = { p: new THREE.Vector3(), q: new THREE.Quaternion(), k: 0 }; /* at VAI! the opening shot is handed to the riding camera over most of a second; it used to jump half a metre up and ten degrees round */
+function handOver(dt) { if (S.state !== 'run') { HAND.k = 0; return; } HAND.k = Math.max(0, HAND.k - dt / 0.85); const e = smooth(HAND.k); pv.copy(sled.position).add(HAND.p); camera.position.lerp(pv, e); camera.quaternion.slerp(HAND.q, e); }
+function LIFT() { return camera.aspect < 1 ? 0.09 : 0.05; }
 function introCam(p) { const e = smooth((S.introT - 0.75) / (TI - 0.8)), f = 5.0 - e * 9.7, e2 = smooth((S.introT - 1.75) / (TI - 1.8)), a = 7.4 * e2, lat = clamp(S.x + (S.inSd = S.introT < 0.1 || !S.inSd ? camSide(S.s, 7, 8) : S.inSd) * (Math.sin(e * Math.PI) * 1.9 + (1 - e) * 0.7), -2.15, 2.15);
-  camera.position.set(p.x + p.tx * f + p.tz * lat, p.y + 1.75 + e * 1.55 + Math.sin(e * Math.PI) * 0.45 - p.slope * Math.max(0, f) * 0.8, p.z + p.tz * f - p.tx * lat); pv.set(p.x + p.tz * S.x + p.tx * a, p.y + 0.95 * (1 - e2) - p.slope * a, p.z - p.tx * S.x + p.tz * a); camera.lookAt(pv); }
+  camera.position.set(p.x + p.tx * f + p.tz * lat, p.y + 1.75 + e * 1.55 + Math.sin(e * Math.PI) * 0.45 - p.slope * Math.max(0, f) * 0.8, p.z + p.tz * f - p.tx * lat); pv.set(p.x + p.tz * S.x + p.tx * a, p.y + 0.95 * (1 - e2) - p.slope * a, p.z - p.tx * S.x + p.tz * a); camera.lookAt(pv); HAND.p.copy(camera.position).sub(sled.position); HAND.q.copy(camera.quaternion); HAND.k = 1; }
 // unlocks: outfits after 5 finished runs, toboggan styles after 10
 
 const LS = (k, v) => { try { if (v === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, v); } catch (_) {} return 0; };
@@ -2111,8 +2117,8 @@ function updateCamera(dt) {
     const fxx = -Math.sin(S.yaw), fzz = -Math.cos(S.yaw), back = 4.7 * CAMK + Math.min(S.camV, 25) * 0.04 + S.camL + (S.camJ = (S.camJ || 0) + ((S.jy || 0) - (S.camJ || 0)) * Math.min(1, dt * 5)) * 0.55;
     camera.position.set(p.x + nx * S.x - fxx * back, p.y + 3.75 * (0.45 + 0.55 * CAMK) + (S.camJ || 0) * 0.42 - (S.landT > 0 ? Math.sin((0.38 - S.landT) / 0.38 * Math.PI) * 0.16 : 0) + S.bumpY * 0.04 + Math.sin(S.s * 0.9) * 0.007 * Math.min(S.v / 15, 1.5), p.z + nz * S.x - fzz * back);
     { const ty = camera.position.y; if (S.camY == null || Math.abs(ty - S.camY) > 3 || S.home || S.state === 'intro') S.camY = ty; else S.camY += (ty - S.camY) * Math.min(1, dt * 9); camera.position.y = S.camY + n2 * sh * 0.6; }
-    camera.rotation.set(S.pitch - 0.34, S.yaw, S.roll * 0.5 + n1 * S.shake * 0.008);
-    if (S.home) { if (!(window.__shopCam && window.__shopCam(p, dt))) homeCam(performance.now() / 1000); } else { if (S.state === 'intro') { introCam(p); coinsClear(); } else if (S.fin) finCam(p); else if (S.state === 'crash' || S.state === 'crashed') wipeCam(p, dt); else S.wc = null; if (!(window.__finale && window.__finale.on)) camClamp(S.state === 'crash' || S.state === 'crashed'); S.kck = S.state === 'run' ? FUT.cam(camera) : 0; }
+    camera.rotation.set(S.pitch - 0.34 + LIFT(), S.yaw, S.roll * 0.5 + n1 * S.shake * 0.008);
+    if (S.home) { if (!(window.__shopCam && window.__shopCam(p, dt))) homeCam(performance.now() / 1000); } else { if (HAND.k > 0 && S.state !== 'intro') handOver(dt); if (S.state === 'intro') { introCam(p); coinsClear(); } else if (S.fin) finCam(p); else if (S.state === 'crash' || S.state === 'crashed') wipeCam(p, dt); else S.wc = null; if (!(window.__finale && window.__finale.on)) camClamp(S.state === 'crash' || S.state === 'crashed'); S.kck = S.state === 'run' ? FUT.cam(camera) : 0; }
     if (/sidecam/.test(location.hash)) { const sd = S.x > 0 ? -1 : 1; camera.position.set(sled.position.x + nx * 2.3 * sd - p.tx * 2.2, p.y + 1.3, sled.position.z + nz * 2.3 * sd - p.tz * 2.2); camera.lookAt(sled.position.x - p.tx * 1.0, p.y + 0.9, sled.position.z - p.tz * 1.0); }
     if (window.__camO) { const o = window.__camO; camera.position.set(sled.position.x + nx * o[0] + p.tx * o[1], p.y + o[2], sled.position.z + nz * o[0] + p.tz * o[1]); camera.lookAt(sled.position.x, p.y + 0.8, sled.position.z); }
     const sl = document.getElementById('streaks'); if (sl) { const o = clamp((S.v - 17) / 12 * 0.6 + G.boost * 0.8, 0, 0.8); sl.style.opacity = o.toFixed(2); sl.style.visibility = o > 0.005 ? 'visible' : 'hidden'; }

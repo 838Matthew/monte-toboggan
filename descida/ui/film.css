@@ -19,3 +19,6 @@ body.film #ov,body.film #resP,body.film #np,body.film #hud,body.film #mini,body.
 #resC #resC #resF.play{--pl:42px;width:104px;top:-162px;left:-10px}
 #ovF.play:after,#resF.play:after{content:"";position:absolute;left:50%;top:44%;width:var(--pl);height:var(--pl);margin:calc(var(--pl)*-.5) 0 0 calc(var(--pl)*-.5);border-radius:50%;background:radial-gradient(circle at 50% 38%,#d9683b,#a43c1a);box-shadow:0 2px 0 #6e2a12,0 8px 18px rgba(20,8,4,.5),inset 0 1px 0 rgba(255,226,190,.55)}
 #ovF.play:before,#resF.play:before{content:"";position:absolute;z-index:1;left:50%;top:44%;margin:calc(var(--pl)*-.19) 0 0 calc(var(--pl)*-.12);border:solid transparent;border-width:calc(var(--pl)*.19) 0 calc(var(--pl)*.19) calc(var(--pl)*.31);border-left-color:#fff4dc}
+#film.au .fx svg{display:none}#film.au .fx{width:auto;padding:0 16px;font:800 14px Nunito,system-ui,sans-serif}#film.au .fx:after{content:"Skip"}
+#slam{position:fixed;left:0;top:calc(5vh + var(--st));width:100%;z-index:7;pointer-events:none;display:none}
+body.film #slam,body.home #slam{visibility:hidden}

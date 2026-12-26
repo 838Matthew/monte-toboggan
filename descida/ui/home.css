@@ -42,3 +42,5 @@ body.hm #hm[data-sec=home] #hmNav button{animation:hmB .6s var(--k-out) .58s bot
 #hmMain{left:5vw;right:auto;width:32vw;bottom:calc(11vh + var(--sb))}
 }
 @media (min-aspect-ratio:1/1) and (max-height:520px){#hmLg{top:calc(8vh + var(--st))}#hmMain{bottom:calc(5vh + var(--sb))}}
+/* the bar that shows the game being saved sits at the very foot: the three buttons move up to make room */
+#hmNav{transition:transform .5s var(--k-out)}body.sv #hmNav{transform:translateY(-14px)}

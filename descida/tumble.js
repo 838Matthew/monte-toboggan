@@ -29,7 +29,7 @@ window.TUMBLE = (THREE, X) => {
     /* how near and how far two points may come: the bending of the back, the sides, the neck, the elbows and knees; nothing goes through the trunk */
     B.lim = [[HL, SL, D(HL, SL) * 0.66, D(HL, SL) * 1.08], [HR, SR, D(HR, SR) * 0.66, D(HR, SR) * 1.08], [HL, SR, D(HL, SR) * 0.74, D(HL, SR) * 1.08], [HR, SL, D(HR, SL) * 0.74, D(HR, SL) * 1.08], [HD, WA, D(HD, WA) * 0.84, D(HD, WA) * 1.03],
       [SL, HL2, (ua + fa) * 0.36, 9], [SR, HR2, (ua + fa) * 0.36, 9], [HL, AL, (th + sn) * 0.4, 9], [HR, AR, (th + sn) * 0.4, 9], [KL, KR, 0.16 * u, B.skirt ? 0.3 * u : (th + th) * 0.95], [AL, AR, 0.13 * u, B.skirt ? 0.34 * u : (th + sn) * 1.5],
-      [EL, WA, 0.2 * u, 9], [ER, WA, 0.2 * u, 9], [HL2, WA, 0.2 * u, 9], [HR2, WA, 0.2 * u, 9], [HL2, HD, 0.17 * u, 9], [HR2, HD, 0.17 * u, 9], [KL, SL, 0.3 * t, 9], [KR, SR, 0.3 * t, 9], [KL, HD, 0.26 * u, 9], [KR, HD, 0.26 * u, 9], [KL, WA, 0.24 * u, 9], [KR, WA, 0.24 * u, 9], [EL, KL, 0.1 * u, 9], [ER, KR, 0.1 * u, 9]];
+      [EL, WA, 0.2 * u, 9], [ER, WA, 0.2 * u, 9], [HL2, WA, 0.2 * u, 9], [HR2, WA, 0.2 * u, 9], [HL2, HD, 0.25 * u, 9], [HR2, HD, 0.25 * u, 9] /* a hand is longer than its wrist */, [EL, HD, 0.21 * u, 9], [ER, HD, 0.21 * u, 9], [KL, SL, 0.3 * t, 9], [KR, SR, 0.3 * t, 9], [KL, HD, 0.26 * u, 9], [KR, HD, 0.26 * u, 9], [KL, WA, 0.24 * u, 9], [KR, WA, 0.24 * u, 9], [EL, KL, 0.1 * u, 9], [ER, KR, 0.1 * u, 9]];
     built.set(L, B); return B; }
 
   /* ---------- the street as it is just here ---------- */

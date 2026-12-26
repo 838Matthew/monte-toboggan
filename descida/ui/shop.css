@@ -41,9 +41,9 @@
 #shName>b{display:block;font:900 20px/1.2 Playfair,Georgia,serif;color:var(--k-ink)}
 #shName span{display:block;font:700 13px/1.32 Nunito,system-ui,sans-serif;color:var(--k-soft)}
 #shName .pip{justify-content:flex-start;margin:5px 0 4px}#shName .pip b{width:30px}
-#shAct{flex:none;border:0;background:none;padding:0 4px;font:800 14.5px/1.1 Nunito,system-ui,sans-serif;color:#9a3d1a;display:flex;align-items:center;gap:6px}
-#shAct.btn{box-sizing:border-box;min-width:148px;height:58px;border:26px solid transparent;border-image:url(pk_navy_n.webp) 80 fill/26px stretch;background:linear-gradient(#1d2d50,#1d2d50) center/calc(100% - 12px) calc(100% - 12px) no-repeat border-box;color:var(--k-cream);padding:0;font-size:16px}
-#shAct.btn.pri{border-image-source:url(pk_terra_n.webp);background-image:linear-gradient(#b84a24,#b84a24);font-size:17px;font-family:Nunito,system-ui,sans-serif;letter-spacing:.02em}
+#shAct{flex:none;gap:6px}
+#shAct:not(.btn){display:flex;align-items:center;border:0;background:none;padding:0 4px;font:800 14.5px/1.1 Nunito,system-ui,sans-serif;color:#9a3d1a}
+#shAct.btn{min-width:148px;height:58px;padding:0}#shAct.btn.pri{font:800 17px/0 Nunito,system-ui,sans-serif;letter-spacing:.02em}
 #shAct svg{width:16px;height:16px}#shAct.is{color:#2c7a4c}#shAct.no{color:#8a5a1c}
 #shAct.shake,#shWho .shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 #bub{position:fixed;left:50%;top:15%;transform:translate(-50%,0) scale(.4);opacity:0;z-index:9;background:#fffaf0;color:var(--k-ink);font:800 17px Nunito,system-ui,sans-serif;padding:11px 18px;border-radius:18px;box-shadow:0 0 0 1px rgba(150,110,48,.3),0 8px 22px rgba(40,16,6,.4);pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;white-space:nowrap}

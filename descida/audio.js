@@ -144,7 +144,7 @@ window.AUD = (() => {
     tap() { if (!ctx || ctx.state !== 'running' || !ctx.createMediaStreamDestination) return null; const c = ctx, l = N.lim, d = c.createMediaStreamDestination(); l.connect(d); return { stream: d.stream, off() { try { l.disconnect(d); } catch (_) {} } }; },
     /* how much the walls answer: a narrow street, a tiled market hall, nothing under water */
     room(v) { if (!ctx || Math.abs((N.room === undefined ? 0.22 : N.room) - v) < 0.01) return; N.room = v; ramp(N.send.gain, v, 0.3); },
-    note(n, v, o) { if (heard) heard('note', [n, v, o]); pluck(step(n), v, o); },
+    note(n, v, o) { if (heard) heard('note', [n, v, o]); if (!this.hush) pluck(step(n), v, o); },
     /* any pitch, moved to the nearest note that belongs to the song */
     tune(f, v, o) { pluck(near(f), v, o); },
     /* the part of town: its own songs. Coming back to the same part after a reload, the song goes on from the same second */

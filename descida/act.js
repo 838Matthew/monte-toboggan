@@ -80,7 +80,7 @@ window.STAGED = (THREE, X) => {
   const sledAt = (t, pos, q) => { const s = S.s, a = val(TILT, t); down(s, 1, q); spot(s + NOSE, A.x0, 0.03, pos); q2.setFromEuler(e1.set(a, 0, val([[0, A.yaw || 0], [0.25, 0, 'out']], t) * 0.4, 'YXZ')); q.multiply(q2); v1.set(0, 0.03, NOSE).applyQuaternion(q); pos.sub(v1); };
   const ps = V(), qs = Q(), one = V().set(1, 1, 1), M = new THREE.Matrix4(), tmpP = {};
 
-  function begin(cast) { const men = [], two = []; A.x0 = S.x; { const [a, b] = X.limits(S.s); A.x0 = cl(S.x, a, b); } A.t = 0; A.cue = 0; A.on = 1; A.done = 0; const P = A.pl = place(); if (!P || P.v > 6) { A.on = 0; return false; } X.sled.updateMatrixWorld(true); const inv = M.copy(X.sled.matrixWorld).invert().clone(), sk = X.sled.scale.x; A.ks = sk;
+  function begin(cast) { const men = [], two = []; A.x0 = S.x; { const [a, b] = X.limits(S.s); A.x0 = cl(S.x, a, b); } A.t = 0; A.cue = 0; A.on = 1; A.fast = false; A.done = 0; const P = A.pl = place(); if (!P || P.v > 6) { A.on = 0; return false; } X.sled.updateMatrixWorld(true); const inv = M.copy(X.sled.matrixWorld).invert().clone(), sk = X.sled.scale.x; A.ks = sk;
     for (const q of cast) { const L = q.seat ? (X.rig(q) || {}).lm : q.lm; if (!L) { A.on = 0; return false; } const r = q.rd = { q, o: q.g, full: true, act: 1, tb: { sh: new Float32Array(SH.length * 3) }, tp: null, t: 0, bn: 0, su: 0, pre: 0, vs: 0, vx: 0, vh: 0, h: 0, s: S.s, x: S.x, k0: q.g.scale.x || 1 }; L.root.updateWorldMatrix(true, true); const k = L.root.getWorldScale(sc1).x, a = { r, q, L, B: build(L, k), p: {}, rel: new THREE.Matrix4().copy(L.root.matrixWorld).invert().multiply(q.g.matrixWorld), in: null, rg: q.seat ? X.rig(q) : null };
       /* where his hips are in the basket */ v1.setFromMatrixPosition(L.B.pelvis.matrixWorld).applyMatrix4(inv); a.in = v1.clone(); r.a = a; X.list.push(r); (q.seat ? two : men).push(a); }
     two.sort((a, b) => b.in.x - a.in.x); /* who comes down first and ends up underneath: a man, if there is one */ let u = two[0].B.skirt && !two[1].B.skirt ? 1 : !two[0].B.skirt && two[1].B.skirt ? 0 : Math.random() < 0.5 ? 0 : 1; A.a = two[u]; A.b = two[1 - u]; men.sort((a, b) => b.in.x - a.in.x); A.men = men; for (const a of [A.a, A.b]) { a.rg.on = 1; a.rg.r = a.r; a.rg.act = null; X.scene.attach(a.q.g); } for (const m of men) X.scene.attach(m.q.g);
@@ -132,7 +132,7 @@ window.STAGED = (THREE, X) => {
   /* what is heard, and the dust */
   const CUES = [[0.02, 'stop'], [T.look, 'look'], [T.dip, 'creak'], [T.go, 'go'], [T.thud, 'thud'], [T.one - 0.5, 'fall'], [T.one, 'one'], [T.ta - 0.15, 'tada'], [T.uh, 'uh'], [T.two - 0.55, 'fall'], [T.two, 'two'], [T.two + 0.33, 'pat'], [T.left, 'eye'], [T.right, 'eye'], [T.hat, 'hat']];
   function tick(dt) { if (!A.on) return; A.t += dt; while (A.cue < CUES.length && A.t >= CUES[A.cue][0]) { X.cue(CUES[A.cue][1], A); A.cue++; } sample(A.t); }
-  /* straight to the last picture */
-  function skip() { if (!A.on || A.t > T.end - 0.4) return false; A.cue = CUES.length; A.t = T.end - 0.02; return true; }
+  /* a tap winds it on like an old film, eight times as fast (game.js, updateRag) */
+  function skip() { if (!A.on || A.fast || A.t > T.end - 0.4) return false; A.fast = true; return true; }
   Object.assign(A, { skip, shot, shade, begin, end, tick, sample, cam, hatAt: hat, place, TILT, POSE, MAN }); return A;
 };

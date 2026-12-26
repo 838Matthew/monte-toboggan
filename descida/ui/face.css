@@ -6,7 +6,7 @@
 #fcBox{flex:1;min-height:0;position:relative}
 #fcBox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #face.held canvas{cursor:grabbing}
-#fcFoot{flex:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 22px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:520px;margin:0 auto;box-sizing:border-box}
+#fcFoot{flex:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 22px calc(22px + var(--sb));width:100%;max-width:520px;margin:0 auto;box-sizing:border-box}
 #fcFoot p{margin:0;font:700 14px/1.4 Nunito,system-ui;color:#f6ead0;text-align:center}
 #fcFoot label{display:flex;align-items:center;gap:12px;width:100%}
 #fcFoot svg{width:22px;height:22px;flex:none;fill:none;stroke:#e3b757;stroke-width:2}

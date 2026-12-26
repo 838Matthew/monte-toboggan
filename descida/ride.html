@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monte Toboggan Run</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+/* The game. It runs inside the outer page (index.html, ui/shell.js), which keeps the sound, the travel card and the saving. Opened by itself it goes to the outer page; with something after a # it runs alone, which is how it is tested */
+var SHELL=null; try{ SHELL=parent!==self&&parent.SHELL||null }catch(e){}
+if(SHELL){ SHELL.hello(window); window.AUD=parent.AUD; window.__ld=SHELL.ld; window.MT_V=SHELL.v; Object.defineProperty(window,'__keep',{get:function(){ return parent.__keep }}); window.__travGo=function(t){ SHELL.travel(t) }; window.__travHold=function(t,go){ SHELL.arrive(t,go) } }
+else if(!location.hash) location.replace('./');
+else { document.write('<script src="offline.js?v=mo-v72"><\/script><script src="audio.js?v=mo-v72"><\/script>'); window.__travGo=function(){ location.hash='again'; location.reload() } }
+</script>
+<style>
+  html,body{margin:0;height:100%;background:#0c1424;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#fff}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .pad{position:fixed;top:0;bottom:0;width:50%;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #padL{left:0}#padR{right:0}
+  .pad i{position:absolute;bottom:calc(34px + var(--sb));font-style:normal;font-size:44px;width:84px;height:84px;border-radius:42px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);transition:background .12s,transform .12s;pointer-events:none}
+  #padL i{left:calc(28px + var(--sl))}#padR i{right:calc(28px + var(--sr))}
+  .pad.on i{background:rgba(255,255,255,.34);transform:scale(.94)}
+  
+  .edge{position:fixed;top:0;bottom:0;left:0;width:7%;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,70,40,.32),rgba(255,70,40,0));z-index:2;transition:opacity .25s}
+  .edge.r{left:auto;right:0;background:linear-gradient(270deg,rgba(255,70,40,.32),rgba(255,70,40,0))}
+  #enw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sb));width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;pointer-events:none}#en{height:100%;width:100%;background:#7fe0a0}
+  
+  .pad i{display:none}
+  #hpw{position:fixed;left:calc(18px + var(--sl));top:calc(54px + var(--st));width:130px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;pointer-events:none}#hpf{height:100%;width:100%;background:#fff}
+
+  #hud{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--st)) calc(18px + var(--sr)) 0 calc(18px + var(--sl));display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+  #time{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+  #kmh{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+  .u{font-size:12px;opacity:.75;margin-left:4px;letter-spacing:.06em}
+  #prog{position:fixed;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.2)}
+  #bar{height:100%;width:0;background:#fff}
+  body.home #hud,body.home #hpw,body.home #enw,body.home #prog{display:none}
+  #hpw{width:150px;height:10px;transition:transform .15s,box-shadow .15s;transform-origin:left center}#hpf{transition:width .2s}
+  /* coins that fall when something is bought */
+  .cfly{position:absolute;top:8%;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc23a 55%,#b9770a);z-index:9;pointer-events:none;animation:cfl 1.1s cubic-bezier(.3,.1,.6,1) both}@keyframes cfl{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),70vh) scale(1.1) rotate(540deg);opacity:0}}
+</style>
+<link rel="stylesheet" href="ui/kit.css?v=mo-v72"><link rel="stylesheet" href="ui/hud.css?v=mo-v72"><link rel="stylesheet" href="ui/home.css?v=mo-v72"><link rel="stylesheet" href="ui/map.css?v=mo-v72"><link rel="stylesheet" href="ui/shop.css?v=mo-v72"><link rel="stylesheet" href="ui/cards.css?v=mo-v72"><link rel="stylesheet" href="ui/settings.css?v=mo-v72"><link rel="stylesheet" href="ui/face.css?v=mo-v72"><link rel="stylesheet" href="ui/film.css?v=mo-v72">
+</head>
+<body>
+<i id="load" hidden></i>
+<canvas id="c"></canvas>
+<div id="padL" class="pad"><i>◀</i></div>
+<div id="padR" class="pad"><i>▶</i></div>
+<div id="edgeL" class="edge"></div><div id="edgeR" class="edge r"></div>
+<div id="streaks"></div><div id="enw"><div id="en"></div></div>
+<div id="prog"><div id="bar"></div></div>
+<div id="hud"><div><span id="time">0:00.0</span></div><div><span id="kmh">0</span><span class="u">KM/H</span></div></div>
+<div id="hpw"><div id="hpf"></div></div>
+<div id="ov" class="hide"><div id="ovC" class="paper zk"><h2 id="ovTitle"></h2><div id="ovBody"></div><div id="ovB"><button id="toHome" class="btn tap">Home</button><button id="go" class="btn pri tap">Carry on</button></div></div></div>
+<script src="three.min.js?v=mo-v72"></script>
+<script src="GLTFLoader.js?v=mo-v72"></script>
+<script src="food.js?v=mo-v72"></script>
+<script src="futebol.js?v=mo-v72"></script>
+<script src="people.js?v=mo-v72"></script>
+<script src="beasts.js?v=mo-v72"></script>
+<script src="hens.js?v=mo-v72"></script>
+<script src="props.js?v=mo-v72"></script>
+<script src="limbs.js?v=mo-v72"></script>
+<script src="riders.js?v=mo-v72"></script>
+<script src="hats.js?v=mo-v72"></script>
+<script src="face.js?v=mo-v72"></script>
+<script src="splash.js?v=mo-v72"></script>
+<script src="deep.js?v=mo-v72"></script>
+<script src="bay.js?v=mo-v72"></script>
+<script src="final.js?v=mo-v72"></script>
+<script src="simplify.js?v=mo-v72"></script>
+<script src="path.js?v=mo-v72"></script>
+<script src="ui/roads.js?v=mo-v72"></script>
+<script src="ui/route.js?v=mo-v72"></script>
+<script src="film.js?v=mo-v72"></script>
+<script src="game.js?v=mo-v72"></script>
+</body>
+</html>

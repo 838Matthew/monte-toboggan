@@ -2633,7 +2633,7 @@ function slimStreet(last) { /* called twice: early, while there is room to work 
   if (last) for (const [g, , o] of SR.L) if (!/\/(g_|road)[^/]*$/.test((o.material.map && o.material.map.image && o.material.map.image.src) || '')) { for (const a of [...Object.values(g.attributes), g.index]) { a.drop = 1; if (a.up) a.array = null; } } /* the paving stays readable: things are set down on it by a ray */
 }
 slimStreet(); const pC = loadWorld();
-{ const done = () => { const el = document.getElementById('load'); if (!el || el.dataset.done) return; el.dataset.done = 1; const b = document.getElementById('ldb'); if (b) b.style.width = '100%'; if (window.__ld) __ld.v = 100; el.style.opacity = 0; setTimeout(() => el.remove(), 450); musicScene(); AUD.ready(); };
+{ const done = () => { const el = document.getElementById('load'); if (!el || el.dataset.done) return; el.dataset.done = 1; try { localStorage.setItem('mtLoadT', (performance.now() / 1000).toFixed(1)); } catch (_) {} const b = document.getElementById('ldb'); if (b) b.style.width = '100%'; if (window.__ld) __ld.v = 100; el.style.opacity = 0; setTimeout(() => el.remove(), 450); musicScene(); AUD.ready(); };
   let ppl = 0; Promise.all([pB, pC]).then(() => { ppl = 1; }, () => { ppl = 1; }); /* v60: on a slow connection the game used to open after 90 seconds whatever had arrived, with plain stand-in figures pushing the sled. It now waits for the real people, the ramps and the animals */ const t0 = performance.now(), wait = () => { const idle = !LD.tex && !(window.__pend > 0); wait.ok = idle ? (wait.ok || 0) + 1 : 0; if (wait.ok >= 6 || performance.now() - t0 > 60000) { if (window.__texSweep) window.__texSweep(); softCutAll(); fairMovers(); slimStreet(1); (window.__T = []).push(['pre', performance.now(), renderer.info.programs.length]); renderer.compile(scene, camera); __T.push(['compiled', performance.now(), renderer.info.programs.length]); warmUp(() => setTimeout(done, 150)); } else setTimeout(wait, 120); };
   Promise.all([pA, pB, pC]).then(() => setTimeout(wait, 200), done); const cut = () => { if (ppl || performance.now() - t0 > 420000) done(); else setTimeout(cut, 1000); }; setTimeout(cut, 90000); }
 // ---------- loop ----------
@@ -2906,6 +2906,9 @@ function sharpStep(ms, pr, fxOn) { /* returns what to do: a new ratio, 'fxoff', 
     if (fxOn) { Q.fx = true; return 'fxoff'; }
     if (Q.base < 20 && ms > 31 && ms < 36 && ms > Q.ms0 * 0.9) { Q.base = 33.4; Q.top = Q.hi; Q.wait = 0; Q.ms0 = 0; return Q.fx ? 'fxon' : Math.min(Q.hi, 1.75); } return null; }
   if (ms < Q.base * 1.08) { Q.ms0 = 0; if (Q.base > 20 && ms < 20) Q.base = 16.7; if (++Q.good >= 2 && pr < Math.min(Q.hi, Q.top) - 0.02) { Q.good = 0; return Math.min(Q.hi, Q.top, pr + 0.15); } } else Q.good = 0; return null; }
+/* how each ride ran on this phone: [level, pictures, ms, late ones, very late ones, longest, sharpness]; the last 12 rides are kept and shown in Settings */
+window.__rep = (() => { let r = null, t0 = 0; const list = () => { try { return JSON.parse(localStorage.getItem('mtRep') || '[]'); } catch (_) { return []; } }, end = () => { const q = r; r = null; if (!q || q[1] < 240) return; q[2] = Math.round(q[2]); q[5] = Math.round(q[5]); q[6] = +renderer.getPixelRatio().toFixed(2); try { localStorage.setItem('mtRep', JSON.stringify([q, ...list()].slice(0, 12))); } catch (_) {} };
+  return { list, tick() { const t = performance.now(), d = t - t0; t0 = t; if (S.state !== 'run' || S.home) { if (r) end(); return; } if (!r) { r = [S.en ? 'Endless' : CI + 1, 0, 0, 0, 0, 0, 0]; return; } if (d > 900 || document.hidden) return; r[1]++; r[2] += d; if (d > SHARP.base * 1.55) r[3]++; if (d > 50) r[4]++; if (d > r[5]) r[5] = d; } }; })();
 const PRFIX = +(location.hash.match(/[#,]pr=([\d.]+)/) || [0, 0])[1]; if (PRFIX) renderer.setPixelRatio(PRFIX); /* test hook: hold the sharpness still for pictures */
 function sharpTick(dt) { const Q = SHARP; if (PRFIX) return; if (S.home || document.hidden) { Q.t = Q.n = 0; Q.skip = 1; return; } Q.t += dt; Q.n++; if (Q.t < 2.5) return; const ms = Q.t / Q.n * 1000; Q.t = Q.n = 0; if (Q.skip) { Q.skip = 0; return; }
   const r = sharpStep(ms, renderer.getPixelRatio(), !!(FX.on && FX.ok)); if (r === 'fxoff') FX.on = false; else if (r === 'fxon') { FX.on = true; Q.fx = false; renderer.setPixelRatio(Math.min(Q.hi, 1.75)); resize(); } else if (r) { renderer.setPixelRatio(r); resize(); LS('mtSharp', r.toFixed(2)); } window.__pr = renderer.getPixelRatio(); }
@@ -2936,6 +2939,7 @@ function frame(now) {
   if (window.__flyT) window.__flyT(dtS);
   if (window.__souv) window.__souv();
   GLIDE.step(dt); if (!covered() && !window.__nodraw) drawFrame(); if (window.__cap) window.__paused = true;
+  window.__rep.tick();
   fpsAcc += dt; fpsN++; if (fpsAcc > 1) { window.__fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
 }
 requestAnimationFrame(frame);
@@ -3075,38 +3079,27 @@ window.__psh = pushers.map((q) => q.g); window.__g = { S, start, at, scene, zone
     fg.attributes.position.needsUpdate = true; fg.attributes.color.needsUpdate = true; fw.material.size = S.fin ? 1.7 : 2.2; };
 }
 
-// ================= v32: Settings =================
+// ================= Settings (looks: ui/settings.css) =================
 {
-  const $ = (i) => document.getElementById(i);
-  const st = document.createElement('style'); st.textContent = `
-  #setBtn{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(13,21,36,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:9px;z-index:8;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .3s}
-  #setBtn img{width:100%;height:100%;object-fit:contain;display:block}#setBtn:active{transform:rotate(60deg) scale(.92)}
-  #hm:not([data-sec=home]) #setBtn{opacity:0;pointer-events:none}
-  #setP{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,13,24,.55);opacity:0;pointer-events:none;transition:opacity .3s}
-  #setP.on{opacity:1;pointer-events:auto}
-  #setC{width:min(100vw,460px);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#1d2c4a,#0f1830);border:1px solid rgba(255,255,255,.18);border-bottom:0;border-radius:26px 26px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));color:#fff;transform:translateY(100%);transition:transform .5s cubic-bezier(.22,1,.36,1);box-shadow:0 -20px 50px rgba(0,0,0,.5)}
-  #setP.on #setC{transform:none}
-  #setC h2{margin:0 0 12px;font:700 24px Playfair,Georgia,serif;color:#f6e7c4;display:flex;justify-content:space-between;align-items:center}
-  #setC h2 button{border:0;background:rgba(255,255,255,.12);color:#fff;width:36px;height:36px;border-radius:50%;font:400 20px Nunito,system-ui}
-  .setR{margin:0 0 12px}.setR label{display:block;font:700 12px Nunito,system-ui;letter-spacing:.1em;text-transform:uppercase;color:#9fb0d0;margin:0 0 6px 2px}
-  .setR p{margin:6px 2px 0;font:500 12px Nunito,system-ui;color:#8fa0c2}
-  .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08)}
-  .seg button{flex:1;border:0;border-radius:11px;padding:11px 4px;background:transparent;color:#fff;font:700 14px Nunito,system-ui;opacity:.7;transition:background .2s,opacity .2s,transform .15s}
-  .seg button.on{background:#f6e7c4;color:#1a1408;opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.35)}.seg button:active{transform:scale(.95)}
-  #setReset{width:100%;border:1px solid rgba(255,120,110,.5);background:transparent;color:#ff9b90;font:700 14px Nunito,system-ui;padding:12px;border-radius:14px;margin-top:4px}
-  `; document.head.appendChild(st);
-  const DEF = [['mtSC', 'Camera distance', [['Near', 1], ['Normal', 0], ['Far', 2]], ''], ['mtSJ', 'Steering', [['Touch anywhere', 0], ['Fixed joystick', 1]], 'Drag left or right to steer, up to push, down to brake.'], ['mtSD', 'Play style', [['Standard', 0], ['Relaxed', 1]], 'Relaxed takes 40% less damage from knocks.'], ['mtSM', 'Music', [['On', 0], ['Off', 1]], ''], ['mtSF', 'Sound effects', [['On', 0], ['Off', 1]], ''], ['mtFx', 'Glow', [['On', 0], ['Off', 1]], 'Soft film-style glow round the sun, lamps and sea. Turn it off if the game ever feels less smooth.'], ['mtCheat', 'Cheat sheet', [['Off', 0], ['On', 1]], 'For testing. Opens every level, rider, outfit and toboggan, each stamped EASY UNLOCK so nobody can pretend they earned it. Upgrades still cost coins.']];
-  const b = document.createElement('button'); b.id = 'setBtn'; b.className = 'tap'; b.innerHTML = '<img src="textures/ic_cog.webp" alt="Settings">'; document.getElementById('hm').appendChild(b);
-  const sp = document.createElement('div'); sp.id = 'setP'; sp.innerHTML = '<div id="setC" class="zk"><h2>Settings<button class="tap">×</button></h2><div id="setRows"></div><button id="setReset" class="tap">Reset all progress</button></div>'; document.body.appendChild(sp);
-  for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) sp.addEventListener(ev, (e) => e.stopPropagation());
+  const $ = (i) => document.getElementById(i), IC = (d) => '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>', X = IC('M6 6l12 12M18 6L6 18'), BK = IC('M14.5 5.500L8 12l6.500 6.500'), GO = '<svg class="go" viewBox="0 0 24 24"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg>';
+  /* kept name, title, note, then the choices [word, value]; a switch has two values only: [value when off, value when on] */
+  const DEF = [['mtSC', 'Camera', '', [['Near', 1], ['Normal', 0], ['Far', 2]]], ['mtSJ', 'Steering', 'Up to push, down to brake', [['Touch', 0], ['Joystick', 1]]], ['mtSD', 'Relaxed ride', 'Knocks do 40% less damage', null, [0, 1]], ['mtSM', 'Music', '', null, [1, 0]], ['mtSF', 'Sound effects', '', null, [1, 0]], ['mtFx', 'Glow', 'Turn it off if the ride ever feels slow', null, [1, 0]], ['mtCheat', 'Cheat sheet', 'Opens every level, rider and outfit, stamped as an easy unlock', null, [0, 1]]];
+  const b = document.createElement('button'); b.id = 'setBtn'; b.className = 'tap'; b.innerHTML = '<img src="textures/ic_cog.webp" alt="Settings">'; $('hm').appendChild(b);
+  const sp = document.createElement('div'); sp.id = 'setP'; sp.innerHTML = '<div id="setC"><header><button id="setBk" class="tap ib" aria-label="Back">' + BK + '</button><h2></h2><button id="setX" class="tap ib" aria-label="Close">' + X + '</button></header><div id="setRows"></div><button id="setReset" class="tap"></button></div>'; document.body.appendChild(sp);
+  for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'touchmove', 'pointermove']) sp.addEventListener(ev, (e) => e.stopPropagation());
   function apply() { CAMK = [1, 0.8, 1.28][LS('mtSC')] || 1; window.__fixJ = !!LS('mtSJ'); window.__dmK = LS('mtSD') ? 0.6 : 1; window.__sfxOff = !!LS('mtSF'); FX.on = !LS('mtFx'); AUD.sfx(!LS('mtSF')); AUD.music(!LS('mtSM')); }
-  function draw() { $('setRows').innerHTML = DEF.map(([k, lab, opts, note]) => '<div class="setR"><label>' + lab + '</label><div class="seg">' + opts.map(([n, v]) => '<button class="tap' + (LS(k) === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '">' + n + '</button>').join('') + '</div>' + (note ? '<p>' + note + '</p>' : '') + '</div>').join('') + offRow(); }
-  function offRow() { const K = window.__keep; if (!K) return ''; const row = (l, q, t) => '<div class="setR"><label>' + l + '</label>' + q + '<p>' + t + '</p></div>';
-    if (K.app) return row('Offline play', '', K.st.done ? 'Ready. The whole game is on this device and plays with no signal.' : K.st.msg ? K.st.msg + '.' : 'Saving now, ' + Math.floor(K.st.p * 100) + '% done. Keep the game open.');
-    return row('Home Screen app', '<div class="seg"><button class="tap" data-how="1">Show me how</button></div>', 'Opens full screen like any other app, and plays with no signal.'); }
-  b.onclick = (e) => { e.stopPropagation(); AUD.kick(); draw(); sp.classList.add('on'); blip(620, 0.1, 0.1, 'triangle'); };
-  sp.querySelector('h2 button').onclick = () => sp.classList.remove('on'); sp.onclick = (e) => { if (e.target === sp) sp.classList.remove('on'); };
-  $('setRows').onclick = (e) => { const t = e.target.closest('button'); if (!t) return; if (t.dataset.how) { blip(620, 0.1, 0.1, 'triangle'); return window.__keep.guide(); } LS(t.dataset.k, +t.dataset.v); apply(); draw(); blip(760, 0.08, 0.1, 'triangle'); };
+  const tx = (l, n) => '<span><b>' + l + '</b>' + (n ? '<small>' + n + '</small>' : '') + '</span>', link = (l, n, k) => '<button class="tap sr" data-to="' + k + '">' + tx(l, n) + GO + '</button>';
+  function draw() { $('setC').classList.remove('sub'); sp.querySelector('h2').textContent = 'Settings'; $('setReset').textContent = 'Reset all progress'; rs = 0;
+    const K = window.__keep; $('setRows').innerHTML = DEF.map(([k, l, n, o, w]) => o ? '<div class="sr">' + tx(l, n) + '<div class="sg">' + o.map(([t, v]) => '<button class="tap' + (LS(k) === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + v + '">' + t + '</button>').join('') + '</div></div>' : '<button class="tap sr" role="switch" aria-checked="' + (LS(k) === w[1]) + '" data-k="' + k + '" data-w="' + w + '">' + tx(l, n) + '<i class="sw"></i></button>').join('') +
+      (!K ? '' : K.app ? '<div class="sr">' + tx('Offline play', K.st.done ? 'Ready. The whole game is on this device' : K.st.msg ? K.st.msg : 'Saving now, ' + Math.floor(K.st.p * 100) + '% done. Keep the game open') + '</div>' : link('Put it on your Home Screen', 'Full screen, and plays with no signal', 'how')) + link('How it runs here', '', 'rep'); }
+  /* what this phone really manages, ride by ride: the only way to know from far away why something felt slow */
+  function report() { const L = window.__rep.list(), n = L.reduce((a, r) => a + r[1], 0), ms = L.reduce((a, r) => a + r[2], 0), sl = L.reduce((a, r) => a + r[3], 0), hz = (f, t) => t ? Math.round(f / t * 1000) : 0, ld = +(localStorage.getItem('mtLoadT') || 0), dpr = window.devicePixelRatio || 1, box = (v, t) => '<div><b>' + v + '</b><small>' + t + '</small></div>';
+    $('setC').classList.add('sub'); sp.querySelector('h2').textContent = 'How it runs here'; $('setRows').scrollTop = 0;
+    $('setRows').innerHTML = !n ? '<p class="rn">Ride one level, then look here again.</p>' : '<div class="rp">' + box(hz(n, ms), 'frames a second') + box((100 - sl / n * 100).toFixed(1) + '%', 'of them smooth') + box(L[0][6].toFixed(2) + '<small style="display:inline;margin:0"> of ' + dpr.toFixed(0) + '</small>', 'sharpness') + box(ld ? ld.toFixed(1) + ' s' : '-', 'to open the game') + '</div><table class="rl"><tr><th>LEVEL</th><th>PER SECOND</th><th>SLOW</th><th>LONGEST</th></tr>' + L.slice(0, 6).map((r) => '<tr><td>' + r[0] + '</td><td>' + hz(r[1], r[2]) + '</td><td>' + r[3] + '</td><td>' + r[5] + ' ms</td></tr>').join('') + '</table><p class="rn">Version ' + String(window.MT_V || self.MT_V || '').replace('mo-', '') + ', screen ' + innerWidth + ' x ' + innerHeight + (EASY ? ', easy mode ' + EASY : LITE ? ', light mode' : '') + '. If a ride ever feels slow, a screenshot of this card shows why.</p>'; }
+  b.onclick = (e) => { e.stopPropagation(); AUD.kick(); draw(); $('setRows').scrollTop = 0; sp.classList.add('on'); blip(620, 0.1, 0.1, 'triangle'); };
+  const shut = () => sp.classList.remove('on'); $('setX').onclick = shut; $('setBk').onclick = () => { draw(); blip(560, 0.08, 0.1, 'triangle'); }; sp.onclick = (e) => { if (e.target === sp) shut(); };
+  $('setRows').onclick = (e) => { const t = e.target.closest('button'); if (!t) return; if (t.dataset.to) { blip(620, 0.1, 0.1, 'triangle'); return t.dataset.to === 'how' ? window.__keep.guide() : report(); }
+    const k = t.dataset.k; if (t.dataset.w) { const w = t.dataset.w.split(','), on = t.getAttribute('aria-checked') !== 'true'; LS(k, +w[on ? 1 : 0]); t.setAttribute('aria-checked', on); } else { LS(k, +t.dataset.v); for (const q of t.parentNode.children) q.classList.toggle('on', q === t); } apply(); blip(760, 0.08, 0.1, 'triangle'); };
   let rs = 0; $('setReset').onclick = () => { if (!rs) { rs = 1; $('setReset').textContent = 'Tap again to erase stars, coins and unlocks'; setTimeout(() => { rs = 0; $('setReset').textContent = 'Reset all progress'; }, 4000); return; } try { Object.keys(localStorage).filter((k) => /^mt/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (_) {} location.reload(); };
   apply();
   let shown = false; window.__setStep = () => { const want = !!window.__fixJ && S.state === 'run' && !S.home; if (want !== shown && !inp.act) { shown = want; if (want) { stick.style.left = '50%'; stick.style.top = (innerHeight - 150) + 'px'; knob.style.transform = ''; } stick.style.display = want ? 'block' : 'none'; stick.style.opacity = want ? 0.75 : 1; } };

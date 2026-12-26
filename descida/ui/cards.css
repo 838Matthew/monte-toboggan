@@ -15,8 +15,8 @@
 #ovBody{position:relative;min-height:0;margin:8px 0 10px;text-align:center;text-wrap:balance}
 #ovBody q{display:block;margin:0 0 7px;quotes:none;font:italic 700 18.5px/1.28 Playfair,Georgia,serif;color:#8d3a18}
 #ovBody span{display:block;font:700 13.5px/1.4 Nunito,system-ui;color:var(--k-soft)}
-#ovBody.pic{min-height:132px;padding-left:128px;display:flex;flex-direction:column;justify-content:center;text-align:left;text-wrap:wrap}
-#ovF{position:absolute;left:0;top:50%;width:112px;margin:-68px 0 0;padding:0;border:0;background:none;border-radius:2px;transform:rotate(-4deg);box-shadow:0 1px 1px rgba(60,30,8,.4),0 8px 18px rgba(60,30,8,.4);animation:ovF .5s var(--k-sp) both}
+#ovBody.pic{min-height:148px;padding-left:137px;display:flex;flex-direction:column;justify-content:center;text-align:left;text-wrap:wrap}
+#ovF{position:absolute;left:0;top:50%;width:121px;margin:-78px 0 0;padding:0;border:0;background:none;border-radius:2px;transform:rotate(-4deg);box-shadow:0 1px 1px rgba(60,30,8,.4),0 8px 18px rgba(60,30,8,.4);animation:ovF .5s var(--k-sp) both}
 #ovF img{display:block;width:100%;border-radius:2px}@keyframes ovF{0%{opacity:0;transform:translateY(-26px) rotate(6deg) scale(1.15)}}
 #ovB{display:flex;gap:8px}#ovB .btn{flex:1}#ovB #go{flex:2.2}#ovB #toHome{height:66px}
 /* the result */

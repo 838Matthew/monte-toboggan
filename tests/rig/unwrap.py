@@ -1,7 +1,7 @@
 # unwrap.py RIGGED_DIR MAP_DIR OUT_DIR [names] : after fills.py, before hems.py.
 # The surfaces that rig.py made (under the arms, between the legs, round the hands) had no picture of their own: each took its colour from one single spot, so a patterned shirt had plain patches there.
 # Here they are cut into pieces that lie nearly flat, laid out upright and at the same scale as the rest, and packed into the empty parts of the rider's own picture. hems.py then paints them.
-import sys,struct,json,io,os,numpy as np,cv2
+import sys,struct,json,io,os,shutil,numpy as np,cv2
 from PIL import Image
 from scipy import ndimage as nd
 from scipy.signal import fftconvolve
@@ -92,4 +92,5 @@ for n in NAMES:
     while len(B)%4: B+=b'\0'
     J['buffers'][0]['byteLength']=len(B); js=json.dumps(J,separators=(',',':')).encode(); js+=b' '*(-len(js)%4); open(f'{OUT}/r_{n}.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(js)+len(B))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(B),b'BIN\0')+bytes(B))
     Image.fromarray((m2*60).astype(np.uint8)).save(f'{OUT}/rm_{n}.webp',lossless=True); np.savez_compressed(f'{OUT}/made_{n}.npz',made=flat,shade=shade[al])
+    if os.path.exists(f'{SRC}/sleeve_{n}.npz'): shutil.copy(f'{SRC}/sleeve_{n}.npz',OUT)
     got=(occ>0).mean(); print(f'{n}: {len(fl)} triangles ({int(thread.sum())} threads) in {K} pieces, cut into {len(put)}, scale {sc:.2f}, picture now {got*100:.0f}% full, corners {len(P)} -> {len(al)}, laid over itself {100*lap/al_:.1f}%')

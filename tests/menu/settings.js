@@ -11,7 +11,7 @@ async function fits(p, w, h) { /* nothing outside the screen, no word cut off */
     for (const e of document.querySelectorAll('#setC b,#setC small,#setC h2,#setC .sg button')) if (e.scrollWidth > e.clientWidth + 1) o.push(w + ' x ' + h + ': cut off: ' + e.textContent);
     return o; }, [w, h])); }
 
-async function tapAll(p) { for (const k of ['mtSC', 'mtSJ', 'mtSD', 'mtSM', 'mtSF', 'mtFx', 'mtCheat']) {
+async function tapAll(p) { for (const k of ['mtSC', 'mtSJ', 'mtSD', 'mtSM', 'mtSF', 'mtFx', 'mtRp', 'mtCheat']) {
   const get = () => p.evaluate((k) => localStorage.getItem(k) || '0', k), a = await get(), sw = await p.$('.sr[data-k=' + k + ']');
   if (sw) { const s0 = await sw.getAttribute('aria-checked'); await sw.tap(); const v1 = await get(), s1 = await sw.getAttribute('aria-checked'); await sw.tap(); const v2 = await get(); n += 2; if (v1 === a || v2 !== a || s1 === s0) bad.push(k + ': ' + [a, v1, v2, s0, s1]); continue; }
   const q = await p.$$('.sg button[data-k=' + k + ']'), on = await p.$('.sg button.on[data-k=' + k + ']');

@@ -63,7 +63,7 @@ html body #en{background:linear-gradient(90deg,#d4af37,#f6dd8c)!important;border
 /* tablets: a little larger, further from the edges */
 @media (min-width:700px) and (min-height:700px){html body{--h-t:calc(18px + var(--st));--h-l:calc(22px + var(--sl));--h-r:calc(22px + var(--sr))}html body #gsv{font-size:44px!important}html body #kmh{font-size:68px!important}html body #hud>div:last-child{left:calc(28px + var(--sl))!important;bottom:calc(40px + var(--sb))!important}html body #hud>div:last-child .u{font-size:15px!important}
 /* v60: on an iPad the whole top display is 1.4 times larger (it was phone-sized on a big screen) */
-html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,html body #gs,html body #enw,html body #mini,html body #pbtn,#say{zoom:1.4}}
+html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,html body #gs,html body #enw,html body #mini,html body #pbtn,#rgoal,#say{zoom:1.4}}
 
 /* Speed streaks. Soft, uneven shafts at the screen edges only, and only when really moving (above about 60 km/h, or on a boost).
    Before: hair-thin white lines every 9 degrees over the whole screen from walking pace, which read as scratches on the picture. */
@@ -101,6 +101,8 @@ html body #hpw,html body #hph,html body #rgap,html body #hud>div:first-child,htm
 #coach.ok .g i{animation:none;transform:none;background:#4fc37a;border-color:#2e8b52}#coach.ok .g i:after{content:'';position:absolute;left:7.5px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}#coach.ok .g b{opacity:0}
 
 /* while the wipeout card is up, the dials step aside */
+/* the close-up at the top of a big jump: a picture without dials, cut in and cut out again */
+body.cine #hud,body.cine #hpw,body.cine #hph,body.cine #gs,body.cine #rgap,body.cine #mini,body.cine #pbtn,body.cine #enw,body.cine #prog{opacity:0!important;transition:none!important}
 body.wiped #rgoal,body.wiped #rgap,body.home #rgap,body.wiped #gs,body.wiped #hud,body.wiped #hpw,body.wiped #hph,body.wiped #mini,body.wiped #pbtn,body.wiped #enw,body.wiped #prog,body.wiped #stick{opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 
 /* the song name: low and out of the way of the messages */

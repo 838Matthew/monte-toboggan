@@ -90,11 +90,11 @@ window.STAGED = (THREE, X) => {
     /* how his hips are being thrown about: his arms and his head will feel it */
     if (dt > 0) { if (!M.n || o.cut || M.p.distanceToSquared(a.pel) > 9) { M.pv.set(0, 0, 0); M.ac.set(0, 0, 0); M.n = 1; } else { v1.copy(a.pel).sub(M.p).divideScalar(dt); if (M.n < 2) { M.pv.copy(v1); M.n = 2; } v2.copy(v1).sub(M.pv).divideScalar(dt); if (v2.lengthSq() > 8100) v2.setLength(90); M.ac.lerp(v2, 1 - Math.exp(-dt * 34)); M.pv.copy(v1); } M.p.copy(a.pel); }
     if (o.ax === 'z') sc1.set(w, w, sq); else sc1.set(w, sq, w); v1.copy(B.pel).multiply(sc1).applyQuaternion(q1); v2.copy(a.pel).sub(v1); m1.compose(v2, q1, sc1.multiplyScalar(B.k)).multiply(a.rel); m1.decompose(r.o.position, r.o.quaternion, r.o.scale);
-    r.tp = p; r.s = o.s; r.x = o.x; r.h = Math.max(0, o.h || 0); r._gy = g.y; shades(a, sl, g); }
+    r.tp = p; r.s = o.s; r.x = o.x; r.h = Math.max(0, o.h || 0); r._gy = g.y + (o.gy || 0); a.gy = o.gy || 0; shades(a, sl, g); }
   const lat = V(), q5v = (yaw, g) => lat.set(g.tz, 0, -g.tx).applyAxisAngle(v7.set(0, 1, 0), yaw);
   /* the dark patches under them: where, and how high above the road */
   const SH = [[HL, HR], [SL, SR], [HL, SR], [HD, HD], [KL, KL], [KR, KR], [AL, AL], [AR, AR], [EL, EL], [ER, ER], [HL2, HL2], [HR2, HR2]];
-  function shades(a, sl, g) { const c = a.r.tb.sh; for (let i = 0; i < SH.length; i++) { const u = J[SH[i][0]], w = J[SH[i][1]], x = (u.x + w.x) / 2, y = (u.y + w.y) / 2, z = (u.z + w.z) / 2; c[i * 3] = a.pel.x + x; c[i * 3 + 1] = a.pel.z + z; c[i * 3 + 2] = Math.max(0, a.pel.y + y - g.y - sl * (x * g.tx + z * g.tz) - a.B.rad[SH[i][0]]); } }
+  function shades(a, sl, g) { const c = a.r.tb.sh; for (let i = 0; i < SH.length; i++) { const u = J[SH[i][0]], w = J[SH[i][1]], x = (u.x + w.x) / 2, y = (u.y + w.y) / 2, z = (u.z + w.z) / 2; c[i * 3] = a.pel.x + x; c[i * 3 + 1] = a.pel.z + z; c[i * 3 + 2] = Math.max(0, a.pel.y + y - g.y - a.gy - sl * (x * g.tx + z * g.tz) - a.B.rad[SH[i][0]]); } }
 
   /* ---------- where it is played ----------
      The toboggan has stopped dead at S.s. A few metres further down there has to be a free piece of road for the actors, and beyond that a place for the camera from which you see both */
@@ -110,13 +110,13 @@ window.STAGED = (THREE, X) => {
   /* which sketch: one that this spot has room for and that fits the crash; not one of the last few */
   const lately = [];
   function choose() { const want = window.__fall, L = A.list.map((k) => [k, k.fits ? k.fits(A) : 1]).filter((q) => q[1] > 0); if (want) { const q = A.list.find((k) => k.name === want); if (q) return q; } if (!L.length) return null; let best = null, bv = -1; for (const [k, w] of L) { const i = lately.lastIndexOf(k.name), age = i < 0 ? 9 : lately.length - i, v = w * Math.min(1, (age - 1) / 4) * (0.6 + 0.4 * Math.random()) + (age === 1 ? 0 : 0.01); if (v > bv) { bv = v; best = k; } } return best; }
-  function begin(cast) { const men = [], two = []; A.x0 = S.x; { const [a, b] = X.limits(S.s); A.x0 = cl(S.x, a, b); } A.t = 0; A.cue = 0; A.on = 1; A.fast = false; A.kept = null; X.sled.updateMatrixWorld(true); const inv = M.copy(X.sled.matrixWorld).invert().clone(), sk = X.sled.scale.x; A.ks = sk;
+  function begin(cast) { const men = [], two = []; A.x0 = S.x; { const [a, b] = X.limits(S.s); A.x0 = cl(S.x, a, b); } A.t = 0; A.gs = undefined; A.cue = 0; A.on = 1; A.fast = false; A.kept = null; X.sled.updateMatrixWorld(true); const inv = M.copy(X.sled.matrixWorld).invert().clone(), sk = X.sled.scale.x; A.ks = sk;
     /* what it ran into */ A.car = null; for (const c of X.cars) if (!c.dead && !c.pier && c.s - c.half > S.s && c.s - c.half < S.s + 4 && Math.abs(c.side * (W - c.w / 2) - A.x0) < c.w / 2 + 0.9) A.car = c;
     const pl = place(); A.pl = pl; A.skirts = cast.filter((q) => q.seat).every((q) => (((X.rig(q) || {}).lm) || {}).skirt); /* nobody in a skirt with her legs in the air */ A.sk = choose(); if (!A.sk || !pl || (pl.v > 6 && !A.sk.anywhere)) { A.on = 0; return false; }
     for (const q of cast) { const L = q.seat ? (X.rig(q) || {}).lm : q.lm; if (!L) { A.on = 0; return false; } const r = q.rd = { q, o: q.g, full: true, act: 1, tb: { sh: new Float32Array(SH.length * 3) }, tp: null, t: 0, bn: 0, su: 0, pre: 0, vs: 0, vx: 0, vh: 0, h: 0, s: S.s, x: S.x, k0: q.g.scale.x || 1 }; L.root.updateWorldMatrix(true, true); const k = L.root.getWorldScale(sc1).x, a = { r, q, L, B: build(L, k), p: {}, M: fresh(), men: !q.seat, rel: new THREE.Matrix4().copy(L.root.matrixWorld).invert().multiply(q.g.matrixWorld), in: null, rg: q.seat ? X.rig(q) : null };
       /* where his hips are in the basket */ v1.setFromMatrixPosition(L.B.pelvis.matrixWorld).applyMatrix4(inv); a.in = v1.clone(); r.a = a; X.list.push(r); (q.seat ? two : men).push(a); }
     two.sort((a, b) => b.in.x - a.in.x); /* a comes down first and ends up underneath: a man, if there is one */ let u = two[0].B.skirt && !two[1].B.skirt ? 1 : !two[0].B.skirt && two[1].B.skirt ? 0 : Math.random() < 0.5 ? 0 : 1; A.a = two[u]; A.b = two[1 - u]; A.sa = A.a.in.x > A.b.in.x ? 1 : -1; /* on which side he sat (+1: the left) */ men.sort((a, b) => b.in.x - a.in.x); A.men = men; for (const a of [A.a, A.b]) { a.rg.on = 1; a.rg.r = a.r; a.rg.act = null; X.scene.attach(a.q.g); } for (const m of men) X.scene.attach(m.q.g);
-    lately.push(A.sk.name); if (lately.length > 8) lately.shift(); A.hidden = []; A.props = []; A.T = A.sk.T; A.sk.begin(A); clear(S.s - 5, A.sk.far ? A.sk.far(A) : pl.c + 1.5); sample(0); return true; }
+    lately.push(A.sk.name); if (lately.length > 8) lately.shift(); A.hidden = []; A.props = []; A.T = A.sk.T; A.sk.begin(A); clear(S.s - 10, A.sk.far ? A.sk.far(A) : pl.c + 1.5); sample(0); return true; }
   /* the stage is swept: nobody else is there, and nothing glitters behind the actors */
   function clear(s0, s1) { A.z0 = s0; A.z1 = s1; for (const L of [X.cars, X.ramps]) for (const q of L) { const g = q.g || q.g0; if (g && g.visible && !q.dead && !q.off && q.s > s0 && q.s < s1 && away(q)) { g.visible = false; A.hidden.push(g); } } for (const L of [X.movers, X.standers]) for (const m of L) if (m.g && m.g.visible && m.s > s0 && m.s < s1) { m.g.visible = false; A.hidden.push(m.g); } if (X.coins && X.coins.visible) { X.coins.visible = false; A.hidden.push(X.coins); } }
   function end() { if (!A.on) return; A.on = 0; if (A.sk && A.sk.end) A.sk.end(A); for (const o of A.props || []) X.scene.remove(o); A.props = []; for (const g of A.hidden || []) g.visible = true; A.hidden = []; for (const a of [A.a, A.b]) if (a && a.rg) a.rg.fx = null; X.sled.scale.setScalar(A.ks); X.sled.visible = true; }
@@ -154,7 +154,7 @@ window.STAGED = (THREE, X) => {
 
   /* the dark patches on the road. put(x, z, s, across, along, how dark) */
   const WD = [0.62, 0.66, 0.6, 0.42, 0.32, 0.32, 0.3, 0.3, 0.24, 0.24, 0.22, 0.22];
-  function shade(put) { for (const a of all()) { const c = a.r.tb.sh; for (let i = 0; i < WD.length; i++) { const e = 1 - cl(c[i * 3 + 2] / 0.55, 0, 1), w = WD[i] * (1.35 - 0.35 * e); if (e > 0.06) put(c[i * 3], c[i * 3 + 1], a.r.s, w, w, e * e * 0.85); } } if (A.sk.shade) A.sk.shade(A, A.t, put); }
+  function shade(put) { for (const a of all()) { const c = a.r.tb.sh; for (let i = 0; i < WD.length; i++) { const e = 1 - cl(c[i * 3 + 2] / 0.55, 0, 1), w = WD[i] * (1.35 - 0.35 * e); if (e > 0.06) put(c[i * 3], c[i * 3 + 1], a.r.s, w, w, e * e * 0.85, a.gy); } } if (A.sk.shade) A.sk.shade(A, A.t, put); }
 
   /* ---------- a straw hat that comes down on somebody ---------- */
   const hm = new THREE.Matrix4(), hq = Q(), hp = V(), hs = V();

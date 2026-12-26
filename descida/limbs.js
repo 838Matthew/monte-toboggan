@@ -57,15 +57,7 @@ window.LIMBS = (THREE) => {
     tuck: both({ spine: [0.32, 0, 0], chest: [0.26, 0, 0], head: [0.3, 0, 0], hair: [0.9, 0, 0], aLu: [0.5, -0.75, 0.6], aLf: [-0.5, -0.3, 0.85], lLu: [0.12, 0.35, 0.95], lLf: [0.05, -0.95, -0.3] }),
     tread: both({ spine: [0.04, 0, 0], head: [-0.12, 0, 0], hair: [0.25, 0, 0], aLu: [0.9, -0.38, 0.4], aLf: [0.5, 0.02, 0.9], lLu: [0.3, -0.8, 0.55], lLf: [0.05, -1, -0.4], footL: [0.4, 0, 0] }),
     cheer: { spine: [-0.06, 0, 0.05], chest: [-0.08, 0, 0.06], head: [-0.2, 0.1, 0], hair: [0.25, 0, 0], aLu: [0.42, 0.95, 0.15], aLf: [0.06, 1, 0.12], aRu: [-0.95, -0.2, 0.35], aRf: [-0.55, 0.1, 0.9], lLu: [0.3, -0.8, 0.55], lLf: [0.05, -1, -0.4], lRu: [-0.3, -0.8, 0.5], lRf: [-0.05, -1, -0.45] },
-    /* sitting in the road after a fall, legs out, propped on the hands */
-    daze: both({ pelvis: [-0.1, 0, 0], spine: [0.05, 0, 0], chest: [0.1, 0, 0], head: [0.08, 0, 0], aLu: [0.62, -0.74, -0.4], aLf: [0.16, -1, -0.1], lLu: [0.3, 0.02, 1], lLf: [0.2, -0.1, 1], footL: [-0.25, 0, 0] }),
-    sorehead: { aLu: [0.72, 0.1, 0.62], aLf: [-0.62, 0.9, -0.12] },
     lie: { spine: [-0.06, 0, 0.05], chest: [-0.05, 0.05, 0], head: [-0.1, 0.35, 0], aLu: [1, 0.25, 0.05], aLf: [0.7, 0.8, 0.12], aRu: [-1, -0.5, 0.1], aRf: [-0.8, -0.6, 0.25], lLu: [0.32, -1, 0.12], lLf: [0.2, -1, -0.12], lRu: [-0.3, -0.9, 0.42], lRf: [-0.05, -1, -0.35], footL: [0.3, 0, 0], footR: [0.4, 0, 0] } };
-  /* how somebody sits in the road when the world is still going round. z: the rest pose of that body, st: seconds since he sat up, md: what he does next (0: holds his head, 1: the same with the other hand, 2: just sways), skirt: knees stay together */
-  const dazed = (t, st, md, z, skirt, o) => { const e = (a) => { a = Math.max(0, Math.min(1, a)); return a * a * (3 - 2 * a); }; mix(P.daze, P.daze, 0, o, z); if (skirt) { o.lLu = z.lLu.slice(); o.lRu = z.lRu.slice(); o.lLf = [0.04, -0.12, 1]; o.lRf = [-0.02, -0.2, 1]; }
-    const k = Math.max(0.35, 1 - st * 0.3); o.spine[2] += 0.07 * Math.cos(t * 3.6) * k; o.chest[2] += 0.07 * Math.cos(t * 3.6 - 0.5) * k; o.head[0] += 0.16 * Math.sin(t * 3.6) * k; o.head[2] += 0.26 * Math.cos(t * 3.6 - 0.9) * k; o.head[1] += 0.12 * Math.sin(t * 1.7);
-    const a = e((st - 0.35) * 3.5); if (md === 0 && a > 0) for (const n of ['aLu', 'aLf']) for (let c = 0; c < 3; c++) o[n][c] += (P.sorehead[n][c] - o[n][c]) * a; if (md === 1 && a > 0) for (const [n, w] of [['aRu', 'aLu'], ['aRf', 'aLf']]) for (let c = 0; c < 3; c++) o[n][c] += (P.sorehead[w][c] * (c ? 1 : -1) - o[n][c]) * a;
-    return o; };
   // arms like windmills and running legs: the whole body protests on the way down. t: seconds
   const flail = (t, o, k) => { const a = t * 11, b = a + 2.3, c = t * 9; k = k == null ? 1 : k; o = o || {}; o.pelvis = [0, 0, 0]; o.spine = [-0.18 * k + 0.12 * Math.sin(c), 0.12 * Math.sin(c * 0.7), 0.16 * Math.sin(c * 0.9)]; o.chest = [-0.12 * k, 0.1 * Math.sin(c), 0]; o.head = [-0.15 + 0.22 * Math.sin(c * 1.1), 0.3 * Math.sin(c * 0.8), 0]; o.hair = [0.7 + 0.4 * Math.sin(c * 1.3), 0, 0];
     o.aLu = [0.72, 0.35 + 0.62 * Math.sin(a), 0.68 * Math.cos(a)]; o.aLf = [0.45, 0.45 + 0.75 * Math.sin(a - 0.6), 0.75 * Math.cos(a - 0.6)]; o.aRu = [-0.72, 0.35 + 0.62 * Math.sin(b), 0.68 * Math.cos(b)]; o.aRf = [-0.45, 0.45 + 0.75 * Math.sin(b - 0.6), 0.75 * Math.cos(b - 0.6)];
@@ -84,5 +76,5 @@ window.LIMBS = (THREE) => {
     for (const k in A) { const o = A[k], a = new o.array.constructor(o.array.length + add[k].length); a.set(o.array); a.set(add[k], o.array.length); g.setAttribute(k, new THREE.BufferAttribute(a, o.itemSize, o.normalized)); } const oi = g.index.array, ni = new (base > 65535 ? Uint32Array : oi.constructor)(oi.length + ix.length); ni.set(oi); ni.set(ix, oi.length); g.setIndex(new THREE.BufferAttribute(ni, 1)); };
   // two different men: the second face lies next to the first in their picture (tests/crew/face.py)
   const face2 = (mesh) => { const g = mesh.geometry, u = g.attributes.uv; if (g.userData.f2) return; g.userData.f2 = 1; for (let i = 0; i < u.count; i++) if (u.getY(i) > 0.802) u.setX(i, u.getX(i) + 0.25); u.needsUpdate = true; };
-  return { dazed, Limbs, sleeves, face2, man, mix, flip, both, P, flail, KEYS, TRUNK, ENDS };
+  return { Limbs, sleeves, face2, man, mix, flip, both, P, flail, KEYS, TRUNK, ENDS };
 };

@@ -237,12 +237,13 @@ window.FALLS.push((THREE, A) => {
 
 
 
+
 /* ---------- 4. "Through the house" ----------
    He leaves the basket and enters a house, by way of a window on the first floor. What happens in there one can only guess from what comes out: the plates by the next window, a hen by the one after that. She takes the free seat, and all four of them listen to him
    coming down the stairs, one step at a time. The door opens, and he wants his seat back. The hen finds another one. */
 window.FALLS.push((THREE, A) => {
   const { V, Q, PI, cl, mix, ss, E, val, pose, spot, down, b2, turned, LB, S, X, W, prop, solid, move, moment } = A.K, v1 = V(), v2 = V(), v3 = V(), v4 = V(), q2 = Q(), m1 = new THREE.Matrix4(), c1 = V(), c2 = V();
-  const T = { in: 0.6, cut: 1.22, w2: 1.5, w3: 2.35, trio: 3.02, land: 3.36, st: 3.45, door: 4.68, turn: 6.33, sit: 6.7, perch: 7.62, tok: 8.02, drop: 8.62, end: 9.3 }; T.big = T.sit; T.band = T.drop + 0.1; T.last = T.drop; T.shot = 0.44; const STEPS = [0, 0.2, 0.38, 0.54, 0.68, 0.8], RATE = 2.05, F0 = 0.35;
+  const T = { in: 0.6, cut: 1.22, w2: 1.5, w3: 2.35, trio: 3.02, land: 3.36, st: 3.45, door: 4.68, turn: 6.33, sit: 6.7, perch: 7.62, tok: 8.02, drop: 8.7, end: 9.45 }; T.big = T.perch; T.band = T.drop + 0.1; T.last = T.drop; T.shot = 0.44; const STEPS = [0, 0.2, 0.38, 0.54, 0.68, 0.8], RATE = 2.05, F0 = 0.35;
   const seated = b2({ spine: [-0.03, 0, 0], chest: [-0.03, 0, 0], head: [-0.02, 0, 0], aLu: [0.36, -0.88, 0.3], aLf: [-0.06, -0.3, 0.95], lLu: [0.1, -0.16, 1], lLf: [0.05, -1, 0.12] }), P = {
     jolt: turned(seated, { spine: [0.42, 0, 0], chest: [0.25, 0, 0], head: [0.3, 0, 0], aLu: [0.1, 0.5, 0.5], aRu: [-0.1, 0.5, 0.5] }), dive: b2({ spine: [-0.1, 0, 0], chest: [-0.16, 0, 0], head: [-0.5, 0, 0], aLu: [0.42, 0.55, 0.7], aLf: [0.16, 0.8, 0.55], lLu: [0.12, -1, -0.05], lLf: [0.1, -0.95, -0.3], footL: [0.7, 0, 0] }),
     stand: b2({ spine: [0.02, 0, 0], head: [0, 0, 0], aLu: [0.24, -0.95, 0.06], aLf: [0.12, -0.94, 0.3] }), push: b2({ pelvis: [0.12, 0, 0], spine: [0.1, 0, 0], chest: [0.05, 0, 0], head: [-0.1, 0, 0], aLu: [0.24, -0.5, 0.82], aLf: [0.02, -0.2, 0.98], lLu: [0.08, -1, 0.2], lLf: [0.04, -1, -0.2] }), ouch: b2({ spine: [0.02, 0, 0], chest: [0.02, 0, 0], head: [0.02, 0, 0], aLu: [0.78, 0.2, 0.5], aLf: [-0.74, 0.62, 0.0] }),

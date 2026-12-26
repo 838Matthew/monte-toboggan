@@ -302,15 +302,35 @@ const TGE = {}, treeGeo = (f, wr) => TGE[f] || (TGE[f] = (() => { const p = [], 
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); return g; })());
 const treeCard = (f, wr, h, x, y, z, rot, em) => { const T = treeMat(f, em), m = new THREE.Mesh(treeGeo(f, wr), T.m); m.scale.set(h, h, h); m.rotation.y = rot; m.castShadow = true; m.customDepthMaterial = T.d; m.position.set(x, y, z); scene.add(m); return m; };
 const GSUN = { value: 1 }, GSX = (() => { const l = Math.hypot(SUN_LOW.x, SUN_LOW.z) || 1; return [SUN_LOW.x / l, SUN_LOW.z / l]; })(); window.__gSun = GSUN; /* the evening-shadow picture of the whole hillside (white = lit, black = in shadow); plain white until the town has been built */ const GSH = { value: (() => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; return t; })() }, GSR = { value: new THREE.Vector4(0, 0, 0, 0) };
-/* v63: cars, awnings and roadside things that pass close to the lens melt away in fine grain instead of filling a corner of the picture. nearF(material) switches it on */
-THREE.ShaderChunk.clipping_planes_fragment += `
-#ifdef NEARF
-  { float nz = 1.0 / gl_FragCoord.w; if (nz < 5.2) { /* the grain changes with every step of the camera, so it reads as thin air and not as a pattern of dots; the far side of a hollow thing goes first, or its black inside shows between the grains */
-      float nj = 5.588238 * floor(64.0 * fract(dot(viewMatrix[3].xyz, vec3(7.31, 3.17, 5.73)))), far = 3.4; if (!gl_FrontFacing) far = 5.2;
-      if (nz < far && fract(52.9829189 * fract(dot(gl_FragCoord.xy + nj, vec2(0.06711056, 0.00583715)))) >= smoothstep(far - 1.9, far, nz)) discard; } }
+/* v63: cars, awnings and roadside things that pass close to the lens melt away instead of filling a corner of the picture. nearF(material) switches it on.
+   v70: each dot of the picture is made of four samples, so it can be a quarter, half or three quarters there: a smooth veil, where it used to be a pattern of dots; the grain only bridges the steps between. A solid thing (box: its corners, found by farList) goes evenly, all of it together by its distance from the lens. Going piece by piece it showed its dark inside through the holes */
+const NEARV = SOFTCUT && EASY < 2;
+THREE.ShaderChunk.clipping_planes_pars_vertex += '\n#ifdef NEARB\nuniform vec3 nb0, nb1; varying float vNb;\n#endif\n';
+THREE.ShaderChunk.clipping_planes_vertex += `
+#ifdef NEARB
+  { vec3 nl = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz; vNb = nb1.x < nb0.x ? 99.0 : distance((modelMatrix * vec4(clamp(nl, nb0, nb1), 1.0)).xyz, cameraPosition); }
 #endif
 `;
-const nearF = (m) => { if (m) m.defines = Object.assign({}, m.defines, { NEARF: 1 }); return m; };
+THREE.ShaderChunk.clipping_planes_pars_fragment += '\n#ifdef NEARF\nfloat nearA = 1.0;\n#endif\n#ifdef NEARB\nvarying float vNb;\n#endif\n';
+THREE.ShaderChunk.clipping_planes_fragment += `
+#ifdef NEARF
+  { float far = 3.4, nz = 1.0 / gl_FragCoord.w;
+    #ifdef NEARB
+    nz = vNb; far = 2.3;
+    #else
+    if (!gl_FrontFacing) far = 5.2; /* the far side of a hollow thing goes first, or its black inside shows between the grains */
+    #endif
+    if (nz < far) { float nj = 5.588238 * floor(64.0 * fract(dot(viewMatrix[3].xyz, vec3(7.31, 3.17, 5.73)))) /* the grain changes with every step of the camera */, na = smoothstep(far - 1.9, far, nz), ng = fract(52.9829189 * fract(dot(gl_FragCoord.xy + nj, vec2(0.06711056, 0.00583715))));
+      #ifdef NEARA
+      nearA = na + (ng - 0.5) * 0.25; if (nearA < 0.06) discard;
+      #else
+      if (ng >= na) discard;
+      #endif
+    } }
+#endif
+`;
+THREE.ShaderChunk.premultiplied_alpha_fragment += '\n#ifdef NEARA\ngl_FragColor.a *= clamp(nearA, 0.0, 1.0);\n#endif\n';
+const nearF = (m, box) => { if (!m) return m; const D = { NEARF: 1 }; if (NEARV) { D.NEARA = 1; m.alphaToCoverage = true; if (box) { D.NEARB = 1; const u = m.userData.nb = [{ value: new THREE.Vector3(1, 1, 1) }, { value: new THREE.Vector3(-1, -1, -1) }], f = m.onBeforeCompile, k = m.customProgramCacheKey.call(m); m.customProgramCacheKey = () => k + '|box'; m.onBeforeCompile = (s, r) => { s.uniforms.nb0 = u[0]; s.uniforms.nb1 = u[1]; f.call(m, s, r); }; } } m.defines = Object.assign({}, m.defines, D); return m; };
 const groundify = (mat, d0, d1, lush, terr) => {  const F = (v) => v.toFixed(4); mat.customProgramCacheKey = () => 'ground' + d0 + '_' + d1 + '_' + lush + (terr ? 't' : ''); /* without this, grounds with different settings silently shared one compiled shader */ mat.onBeforeCompile = (sh) => { sh.uniforms.gT = GT; sh.uniforms.farMap = { value: farGTex }; sh.uniforms.gNoise = { value: gNoiseTex }; sh.uniforms.gSun = GSUN; sh.uniforms.shMap = GSH; sh.uniforms.shR = GSR; sh.vertexShader = 'uniform vec4 shR; varying vec2 vGX, vGS; varying float vGH; varying vec3 vGN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 gwp = modelMatrix * vec4(transformed, 1.0); vGH = gwp.y; vGS = (gwp.xz - shR.xy) * shR.zw; vGX = gwp.xz; vGN = dot(normal, normal) < 0.01 ? vec3(0.0, 1.0, 0.0) : mat3(modelMatrix) * normal;'); sh.fragmentShader = 'uniform sampler2D farMap, gNoise, shMap; uniform float gSun, gT; varying vec2 vGX, vGS; varying float vGH; varying vec3 vGN;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
   #ifdef USE_MAP
     /* height is folded into the mapping, so a steep bank is textured at true scale. The fold always leans away from the slope: folded towards it, a hillside of about 50 degrees smeared into long streaks */
@@ -2213,7 +2233,7 @@ const propMat = (tx, kind, b) => { tx.encoding = THREE.sRGBEncoding; tx.needsUpd
       { vec3 rn = normalize(vNv), rv = normalize(-vPv); float fr = pow(1.0 - abs(dot(rn, rv)), 3.0); gl_FragColor.rgb += fogColor * fr * gls * 0.55; } /* the sky mirrored at a glancing angle in paint and steel */
       #endif
       #include <fog_fragment>`); };
-  return kind === 'stone' || kind === 'wood' ? m : nearF(m); };
+  return kind === 'stone' || kind === 'wood' ? m : nearF(m, 1); };
 /* v60: real car finish. A mask per model says what is paint, glass or chrome (tests/cars/carmask.py), so each car gets its own old Madeiran colour, and the street and the evening sky are mirrored in the bonnet, the windows and the bumpers. Before, every car was one of two flat greys with milky windows */
 const carM = {}, CPAL = { car1: [0xe4d8bb, 0x9a2f22, 0x7ea4b4, 0xc48a2e, 0x486b52, 0xd8dad6], car2: [0x2c4a5e, 0x35513f, 0x7c2a28, 0xcfc3a2, 0x587e8c, 0x3a3f48] }, CKEEP = { pickup: [-0.54, 0.1], tuktuk: [-0.565, 0.3], rover: [-0.33, 0.2] } /* these three keep the colours they came with: lowest point, middle of the windows */, carMat = (n, tx, ci) => carM[n + ci] || (carM[n + ci] = (() => {
     const mt = carM[n] || (carM[n] = imgTex('textures/' + n + '_mask.webp')); mt.flipY = false; const m = new THREE.MeshPhongMaterial({ map: tx, side: THREE.DoubleSide, shininess: 90, specular: 0x2e2a26 }); m.maskTex = mt; /* so the loader finds it */ const kp = CKEEP[n], pc = new THREE.Color(kp ? 0xffffff : CPAL[n][ci]).convertSRGBToLinear(), yl = kp ? kp[0] : -0.36, ym = kp ? kp[1] : 0.24;
@@ -2230,7 +2250,7 @@ const carM = {}, CPAL = { car1: [0xe4d8bb, 0x9a2f22, 0x7ea4b4, 0xc48a2e, 0x486b5
     vec3 fg = fogColor * fogColor, cu = texture2D(cN, wr.xz / (abs(wr.y) + 0.35) * 0.16 + 0.2).rgb, sky = mix(fg * 1.2 + 0.02, mix(vec3(0.014, 0.024, 0.065), vec3(0.27, 0.33, 0.48), gSun), smoothstep(0.1, 0.95, wr.y)) + mix(vec3(0.02, 0.025, 0.04), vec3(0.62, 0.42, 0.26), gSun) * smoothstep(0.42, 0.68, cu.r * 0.65 + cu.g * 0.35), wal = mix(vec3(0.03, 0.026, 0.03), mix(vec3(0.05, 0.045, 0.045), vec3(0.42, 0.32, 0.22), win), 0.25 + 0.75 * gSun), env = mix(vec3(0.045, 0.042, 0.042), mix(wal, sky, smoothstep(sl - 0.05, sl + 0.05, wr.y)), smoothstep(-0.1, 0.05, wr.y));
     float fr = pow(1.0 - clamp(dot(nn, vv), 0.0, 1.0), 5.0); outgoingLight = outgoingLight * (1.0 - cGl * fr * 0.8) + env * (cPa * (0.08 + 0.8 * fr) * cCl + cGl * (0.13 + 0.87 * fr) * (0.8 + 0.2 * cCl) + cCh * (0.3 + 0.5 * fr) * cCl); }
   #endif`); };
-    return nearF(m); })());
+    return nearF(m, 1); })());
 /* The 3D models come packed (tests/packglb.py): 14 MB for all of them, it was 58. addModel fetches one, trying again if the connection drops; glbBuf turns it back into an ordinary GLB file in memory */
 window.GLBS = window.GLBS || {};
 function addModel(n) { const C = addModel.c || (addModel.c = {}); return C[n] || (C[n] = new Promise((res0) => { window.__pend = (window.__pend || 0) + 1; const res = (v) => { ldTick(); window.__pend--; res0(v); }; let k = 0; const go = () => fetch('models/' + n + '.bin').then((r) => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); }).then((b) => { window.GLBS[n] = b; res(1); }).catch(() => { if (++k < 5) setTimeout(go, 700 * k); else res(0); }); go(); })); }
@@ -2895,7 +2915,7 @@ function lodOf(g) { let L = LODS.get(g); if (L !== undefined) return L; const P 
   const cut = (part, err, lk) => { const q = window.SIMPL.simplifyWithAttributes(I, ps, 3, at5, 5, [0.25, 0.25, 0.25, 1.5, 1.5], lk, Math.min(I.length, Math.floor(n0 * part) * 3), err, ['Permissive']); I = q[0]; const h = new THREE.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(n > 65535 ? new THREE.BufferAttribute(I, 1) : new THREE.BufferAttribute(Uint16Array.from(I), 1)); h.boundingSphere = g.boundingSphere; h.boundingBox = g.boundingBox; LODS.set(h, null); FULL.set(h, g); return h; };
   L = [g, cut(0.45, 0.02, lk), cut(0.16, 0.04, null), cut(0.06, 0.05, null)]; LODS.set(g, L); return L; }
 /* what is known about each thing is kept beside it, not in its userData: a copy made of a person later on (the photographer, the finish crowd) took those notes along as dead text and vanished */
-function farList() { FAR.L.length = 0; scene.updateMatrixWorld(); /* sizes are measured in the street, so everything must know its place first: the church of Monte, measured too early, passed for a small thing and kept its roughest version for the whole level */ const crew = new Set([sled, man.g, woman.g, pushers[0].g, pushers[1].g, ...(window.__seats || [])]); /* the riders and the two men are always near, also while they are flying through the air: listed in mid-fall, they could be missing for a moment after a restart */ scene.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry || o.userData.own) return; /* own: looks after itself (the splash) */ const g = FULL.get(o.geometry) || o.geometry, n = g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0; if (n < 1200) return; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(); if (r > 7 || !(r > 0)) { const v = FAR.M.get(o); if (v) o.layers.mask = v.far0; if (o.geometry !== g) o.geometry = g; return; } for (let p = o; p; p = p.parent) if (crew.has(p)) { const v = FAR.M.get(o); if (v) o.layers.mask = v.far0; if (o.geometry !== g) o.geometry = g; return; } let u = FAR.M.get(o); if (!u) FAR.M.set(o, u = { far0: o.layers.mask || 1 }); u.o = o; u.farD = Math.max(95, Math.min(190, r * 75)); const L = lodOf(g); if (L) { u.lod = L; u.lodR = Math.max(0.5, r); } else if (o.geometry !== g) o.geometry = g; FAR.L.push(u); }); }
+function farList() { FAR.L.length = 0; scene.updateMatrixWorld(); /* sizes are measured in the street, so everything must know its place first: the church of Monte, measured too early, passed for a small thing and kept its roughest version for the whole level */ const crew = new Set([sled, man.g, woman.g, pushers[0].g, pushers[1].g, ...(window.__seats || [])]); /* the riders and the two men are always near, also while they are flying through the air: listed in mid-fall, they could be missing for a moment after a restart */ scene.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry || o.userData.own) return; /* own: looks after itself (the splash) */ const g = FULL.get(o.geometry) || o.geometry, n = g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0; const nb = o.material && o.material.userData && o.material.userData.nb; if (nb && nb[1].value.x < nb[0].value.x) { if (!g.boundingBox) g.computeBoundingBox(); nb[0].value.copy(g.boundingBox.min); nb[1].value.copy(g.boundingBox.max); } if (n < 1200) return; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(); if (r > 7 || !(r > 0)) { const v = FAR.M.get(o); if (v) o.layers.mask = v.far0; if (o.geometry !== g) o.geometry = g; return; } for (let p = o; p; p = p.parent) if (crew.has(p)) { const v = FAR.M.get(o); if (v) o.layers.mask = v.far0; if (o.geometry !== g) o.geometry = g; return; } let u = FAR.M.get(o); if (!u) FAR.M.set(o, u = { far0: o.layers.mask || 1 }); u.o = o; u.farD = Math.max(95, Math.min(190, r * 75)); const L = lodOf(g); if (L) { u.lod = L; u.lodR = Math.max(0.5, r); } else if (o.geometry !== g) o.geometry = g; FAR.L.push(u); }); }
 function farCull() {
   if (FAR.n++ % 300 === 0) farList();
   if (FAR.n % 9 !== 1 && FAR.c.distanceToSquared(camera.position) < 36) return; FAR.c.copy(camera.position); /* and at once after a jump, such as the start of a level */ for (const u of FAR.L) { const o = u.o, d = farP.setFromMatrixPosition(o.matrixWorld).distanceTo(camera.position); o.layers.mask = d > u.farD ? 0 : u.far0; if (u.lod) { const k = d > u.lodR * 60 ? 3 : d > u.lodR * 28 ? 2 : d > u.lodR * 13 ? 1 : 0; if (o.geometry !== u.lod[k]) o.geometry = u.lod[k]; } }

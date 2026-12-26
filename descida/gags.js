@@ -11,7 +11,7 @@ window.GAGS = (THREE, X) => {
   const bone = (r, n, o) => { const b = X.bone(r.q, n); return b ? o.setFromMatrixPosition(b.matrixWorld) : null; };
   /* the two riders in the road: where they are, on average */
   const pair = () => { let s = 0, n = 0, su = 0; for (const r of X.rag) if (r.q.seat && r.full && !r.over) { s += r.s; su = Math.max(su, r.su || 0); n++; } return n ? { s: s / n, su, n } : null; };
-  const thing = (g) => { const m = new THREE.Mesh(g, X.mat()); m.castShadow = m.receiveShadow = true; m.rotation.order = 'YXZ'; scene.add(m); G.o.push(m); return m; };
+  const thing = (g) => { const m = new THREE.Mesh(g, X.mat()); m.castShadow = m.receiveShadow = true; m.rotation.order = 'YXZ'; m.userData.near = true; scene.add(m); G.o.push(m); return m; };
   const seen = {}, part = (n) => seen[n] || (seen[n] = X.make(n).parts);
 
   /* which one: they take turns, and one that cannot be done here waits for the next time */
@@ -86,5 +86,8 @@ window.GAGS = (THREE, X) => {
   function pose(r, t, o) { if (!G) return; if (G.k === 'bin' && r === G.r) binPose(r, t, o); else if (G.k === 'basket' && r.gag) basketPose(r, t, o); else if (G.k === 'wash' && r === G.A) washPose(r, o); }
   function tick(dt) { if (!G) return; if (S.state === 'run' || S.home) { clear(); return; } G.t += dt; if (G.k === 'bin') bin(dt); else if (G.k === 'basket') basket(dt); else if (G.k === 'hen') hen(dt); else wash(dt); }
   /* how far the basket has to slide on to be out of the way */ const gap = () => G && G.k === 'bin' ? 3.3 : 1.9; /* and the camera, a step back */ const back = () => !G ? 0 : G.k === 'bin' ? 0.35 : G.k === 'basket' ? 0.9 : 0.1;
-  return { start, clear, move, pose, tick, gap, back, ALL, get g() { return G; }, get last() { return last; } };
+  /* whose face the film should end on: not the one under the sheet, and rather the one with the hen */
+  const like = (i) => { const r = X.riders()[i], q = r && r.rd; return !G || !q ? 0 : G.k === 'wash' ? (q === G.A ? 9 : 0) : G.k === 'hen' ? (q === G.r ? 0 : 0.9) : 0; };
+  /* the hen sits on this one */ const perch = (i) => !!(G && G.k === 'hen' && G.n > 1 && X.riders()[i] && X.riders()[i].rd === G.r);
+  return { start, clear, like, perch, move, pose, tick, gap, back, ALL, get g() { return G; }, get last() { return last; } };
 };

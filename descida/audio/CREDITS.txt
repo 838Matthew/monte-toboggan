@@ -57,3 +57,13 @@ a Portuguese market: "Portuguese Street Market Vila Nova de Cerveira" by nomadas
 the harbour: "Hafenkante plätschern.wav" by schneidi67  https://freesound.org/s/395802/
 crickets: "Night_crickets_Loopable.wav" by 2887679652  https://freesound.org/s/167304/
 under the sea: "Underwater Ambience" by Fission9  https://freesound.org/s/504641/
+yells: "S34-20 Man screams as he falls off cliff (sounds interior).wav" by craigsmith  https://freesound.org/s/675812/
+yells: "Comical Scream (Woman)" by Boxwell  https://freesound.org/s/577972/
+whoops: "MaleVoiceWoohoo.wav" by melisandepope  https://freesound.org/s/557125/
+whoops: "woohoo" by unfa  https://freesound.org/s/468898/
+whoops: "Joyful - Wouhouh" by Sadiquecat  https://freesound.org/s/801291/
+whoops: "Wee_05" by Blankened  https://freesound.org/s/846150/
+groans: "Sadiquecat MKE600 - Pain - Oof 1" by Sadiquecat  https://freesound.org/s/818199/
+groans: "Hurt - Oof" by Sadiquecat  https://freesound.org/s/800984/
+laughter: "LaughM.ogg" by egomassive  https://freesound.org/s/536811/
+laughter: "WOMAN LAUGH" by SamuelGremaud  https://freesound.org/s/468514/

@@ -14,16 +14,10 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 #hm:not([data-sec=home]) #hmTop{animation:none;opacity:0;visibility:hidden}
 .ph{padding:calc(20px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) 12px calc(22px + env(safe-area-inset-left))!important;min-height:40px}
 .ph .bk{width:40px!important;height:40px!important;flex:none}
-/* swatches */
-.sw u.wk{background:#fff url(../textures/wicker.jpg) center/118px;background-blend-mode:multiply}
-#shWho small img.lk{width:11px;height:auto;border-radius:0;vertical-align:-1px;margin-right:4px;opacity:.8}
 /* back arrow drawn, not typed, so it is the same in every font */
 .ph .bk{font-size:0!important;padding:0!important;position:relative}
 .ph .bk:before{content:"";position:absolute;left:54%;top:50%;width:10px;height:10px;border-left:3px solid #fff4dc;border-bottom:3px solid #fff4dc;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
 .lvB b,#lvC h3,.ph h2,#resC h2,#resN b{font-variant-numeric:lining-nums}
-#shWho small{opacity:1!important;color:#dcc18b!important}
-#shWho button.on small{color:#74500c!important}
-#shWho button.lock{opacity:.82!important}
 /* results: the card rises over the live street, with the riders in view above it */
 #resP{background:radial-gradient(ellipse at 50% 50%,rgba(13,21,36,.3),rgba(13,21,36,.72))}
 #resC{padding-top:10px!important}
@@ -57,7 +51,6 @@ html body #lvPlay.lock{filter:grayscale(.85) brightness(.55);font-size:17px!impo
 @media (min-aspect-ratio:3/5) and (max-aspect-ratio:1/1) and (min-width:600px){
 html body #hm #hmMain{bottom:calc(52px + env(safe-area-inset-bottom))!important}
 html body #hm #lvD{justify-content:center}
-html body #hm #shTabs{-webkit-mask-image:none;mask-image:none}
 }
 /* wide screens (MacBook, iPad on its side): the picture on one side, everything you press on the other */
 @media (min-aspect-ratio:1/1) and (min-height:600px){
@@ -65,21 +58,12 @@ html body #hm{--side:clamp(380px,32vw,500px)}
 html body #hm #hmMain{left:4vw;right:auto;width:36vw;bottom:15vh!important}
 html body #hm .ph{position:absolute;left:0;right:0;top:0;z-index:5}
 html body #hm .pan{display:block}
-html body #hm #lvMap,html body #hm #shStage{position:absolute;left:0;top:0;bottom:0;right:var(--side)}
-html body #hm #lvSheet,html body #hm #shSheet{position:absolute;right:0;top:0;bottom:0;width:var(--side);box-sizing:border-box;margin:0;border-radius:0;border-top:0;border-left:1px solid rgba(255,255,255,.14);padding:92px 0 28px;box-shadow:-18px 0 44px rgba(0,0,0,.35);display:flex;flex-direction:column}
-html body #hm #shSheet{transform:translateX(100%)}
-html body #hm[data-sec=ward] #shSheet,html body #hm[data-sec=gar] #shSheet{transform:none}
+html body #hm #lvMap{position:absolute;left:0;top:0;bottom:0;right:var(--side)}
+html body #hm #lvSheet{position:absolute;right:0;top:0;bottom:0;width:var(--side);box-sizing:border-box;margin:0;border-radius:0;border-top:0;border-left:1px solid rgba(255,255,255,.14);padding:92px 0 28px;box-shadow:-18px 0 44px rgba(0,0,0,.35);display:flex;flex-direction:column}
 html body #hm #lvD{display:grid;grid-template-columns:repeat(3,1fr);gap:10px!important;padding:4px 22px 18px!important;-webkit-mask-image:none;mask-image:none;overflow:visible}
 html body #hm #lvD button{width:auto;height:clamp(92px,13vh,128px);transform:none!important}
 html body #hm #lvG{padding:4px 18px 14px;gap:10px 4px}
 html body #hm #lvC{margin:auto 22px 0}
-html body #hm #shWho{margin:0 22px 14px}
-html body #hm #shTabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 22px 14px;overflow:visible;-webkit-mask-image:none;mask-image:none}
-html body #hm #shRow{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:26px 20px;padding:18px 28px;overflow:hidden auto;touch-action:pan-y}
-html body #hm #shFoot{padding:14px 22px 0}
-html body #hm[data-sec=gar] #shTabs{grid-template-columns:repeat(5,1fr)}
-html body #hm #shRow .sw{width:76px;height:76px}
-html body #hm #shHint{bottom:26px}
 html body #resP{justify-content:flex-end;box-sizing:border-box;padding-right:9vw;background:linear-gradient(90deg,rgba(13,21,36,0) 34%,rgba(13,21,36,.55) 66%,rgba(13,21,36,.8))}
 }
 
@@ -119,4 +103,3 @@ html body #hm .lvE.sel:not(.lock) b{box-shadow:0 0 0 1px #6b430a,0 0 0 3px #fff6
 #resP.en #resN b{white-space:nowrap}
 html body #resC #resS{margin-top:13px!important}
 /* the hint sat straight on the patterned rug and could not be read */
-#hm #shHint{left:50%;right:auto;width:max-content;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:rgba(9,16,34,.62);color:#f6ead0}

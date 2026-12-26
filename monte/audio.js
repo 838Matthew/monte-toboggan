@@ -28,7 +28,7 @@ window.AUD = (() => {
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 8; lim.attack.value = 0.004; lim.release.value = 0.16; lim.connect(ctx.destination);
     N = { lim, out: g(1, lim) }; N.duck = g(1, N.out); N.lp = ctx.createBiquadFilter(); N.lp.type = 'lowpass'; N.lp.Q.value = 0.5; N.lp.connect(N.duck); N.mus = g(st.mus ? 1 : 0, N.lp); N.mood = g(MOOD[st.mood][0], N.mus); N.lp.frequency.value = MOOD[st.mood][1];
     const on = st.sfx ? 1 : 0; N.sfx = g(on, N.out); N.loop = g(st.hold ? 0 : on, N.out); const rv = ctx.createConvolver(); rv.normalize = true; rv.buffer = street(ctx); N.send = g(0.22, rv); rv.connect(N.out); N.sfx.connect(N.send);
-    ctx.onstatechange = () => { if (ctx && ctx.state === 'running') { bad = 0; tick(); } }; for (const f of onBuild) f(ctx, N); mu.deck = null; mu.old = []; return true; }
+    ctx.onstatechange = () => { if (ctx && ctx.state === 'running') { bad = 0; tick(); } }; for (const f of onBuild) f(ctx, N); mu.deck = null; mu.old = []; voices = 0; return true; }
   /* wakes the sound. Phones allow it only inside a real tap, so this runs on every tap until it has worked; if the sound is stuck after a call or a locked screen, the desk is built again */
   function kick(e) { taps++; if (!ctx) { if (!build()) return; } const t = performance.now();
     if (ctx.state === 'running' && stuck < 3) return; if (e && e.type === 'click' && ((bad && t - bad > 1500) || stuck >= 3)) { const p = mu.where(); try { ctx.close(); } catch (_) {} bad = 0; stuck = 0; if (p) mu.keep = p; if (!build()) return; }
@@ -60,7 +60,7 @@ window.AUD = (() => {
       let best = sim(head, 1), at = head; if (best < 0.985) { for (let o = Math.max(0, head - 1500); o <= head + 1500; o += 1) { const v = sim(o, 6); if (v > best) { best = v; at = o; } } } d.fit = best; d.off = at - head; if (best > 0.7) head = at; }
     const now = ctx.currentTime, first = !d.t || d.t < now + 0.02, when = first ? now + 0.06 : d.t, dur = k * FR, s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.connect(g); g.connect(d.g);
     const at0 = head / sr; g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(1, when + XF); g.gain.setValueAtTime(1, when + dur); g.gain.linearRampToValueAtTime(0, when + dur + XF); s.start(when, at0, dur + XF + 0.01); d.src.add(s); s.onended = () => { d.src.delete(s); try { g.disconnect(); } catch (_) {} };
-    if (!d.on) { d.on = true; const f = d.fade || 0.6; d.g.gain.setValueAtTime(0, when); d.g.gain.linearRampToValueAtTime(d.k, when + f); if (mu.said !== d.id) { mu.said = d.id; if (mu.tell) mu.tell(NAMES[d.id - 1]); } }
+    if (!d.on) { d.on = true; if (d.old) { drop(d.old, d.old.out || CROSS); d.old = null; } const f = d.fade || 0.6; d.g.gain.setValueAtTime(0, when); d.g.gain.linearRampToValueAtTime(d.k, when + f); if (mu.said !== d.id) { mu.said = d.id; if (mu.tell) mu.tell(NAMES[d.id - 1]); } }
     d.seg.push([when, d.a]); if (d.seg.length > 4) d.seg.shift(); d.t = when + dur; const e = Math.round(head + k * per); d.prev = x.slice(e, e + 1500); d.a += k; }
   const posOf = (d) => { const t = ctx.currentTime; let r = null; for (const [w, a] of d.seg) if (w <= t) r = (a - 1) * FR + t - w; return r === null ? (d.seg.length ? (d.seg[0][1] - 1) * FR : (d.a - 1) * FR) : r; };
   function drop(d, f) { if (!d || d.dead) return; d.dead = true; const t = ctx.currentTime; try { const g = d.g.gain; if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t); else { const v = g.value; g.cancelScheduledValues(t); g.setValueAtTime(v, t); } g.linearRampToValueAtTime(0, t + f); } catch (_) {} setTimeout(() => { for (const s of d.src) { try { s.stop(); } catch (_) {} } try { d.g.disconnect(); } catch (_) {} }, f * 1000 + 200); }
@@ -68,7 +68,51 @@ window.AUD = (() => {
   const mu = { deck: null, old: [], area: -1, i: 0, list: AREA[0], keep: null, said: 0, tell: null, html: null,
     where() { return this.deck && ctx ? { id: this.deck.id, p: Math.round(posOf(this.deck) * 10) / 10 } : this.keep; },
     save() { const w = this.where(); if (w && this.area >= 0) save('mtMu', { a: this.area, i: this.i, id: w.id, p: w.p }); },
-    go(id, pos, f) { if (!ctx) { this.keep = { id, p: pos || 0 }; return; } if (this.deck && this.deck.id === id && !this.deck.dead) return; const o = this.deck; this.deck = put(id, pos, o ? f || CROSS : 0.8); drop(o, f || CROSS); } };
+    go(id, pos, f) { if (!ctx) { this.keep = { id, p: pos || 0 }; return; } if (this.deck && this.deck.id === id && !this.deck.dead) return; const o = this.deck; this.deck = put(id, pos, o ? f || CROSS : 0.8); if (o && o.on && !o.dead) { if (o.old) drop(o.old, 0.3); this.deck.old = o; o.out = f || CROSS; /* the old song goes on until the new one is really there: no hole in between */ } else if (o) { this.deck.old = o.old; drop(o, 0.1); } } };
+  /* ---------- the recordings ---------- */
+  /* All the short sounds are in two files (fx: the street; sea: the ending and the fireworks), cut up by the table in fx.json. They are read at the rate they were made for, which keeps them small in memory, and
+     before the first tap, so the very first knock is heard. Each file starts with a click at 0.1 s: where it lands tells how much silence this browser's decoder puts in front. Sounds made in several takes
+     (hit1, hit2...) are asked for by their bare name and never play the same take twice running. */
+  const BK = {}, KIND = {}, LP = {}; let table = null, voices = 0;
+  const reader = (rate) => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; try { return new O(1, 1, rate); } catch (_) { try { return new O(1, 1, 44100); } catch (e) { return ctx; } } };
+  const getBuf = async (file, rate) => { const r = await fetch('audio/' + file + '.mp3'); if (!r.ok) throw 0; const ab = await r.arrayBuffer(), c = reader(rate); return new Promise((y, n) => { const p = c.decodeAudioData(ab, y, n); if (p && p.catch) p.catch(n); }); };
+  async function load(k) { let b = BK[k]; if (b && (b.buf || b.busy || b.fail > 3)) return; b = BK[k] = b || { fail: 0 }; b.busy = true;
+    try { if (!table) { const r = await fetch('audio/fx.json'); if (!r.ok) throw 0; table = await r.json(); for (const q in table) for (const n in table[q]) { const base = n.replace(/\d+$/, ''), G = KIND[base] || (KIND[base] = { b: q, takes: [], last: -1, at: -1 }); G.takes.push(table[q][n]); } }
+      const buf = await getBuf(k, 32000), d = buf.getChannelData(0), n = Math.min(d.length, Math.floor(buf.sampleRate * 0.3)); let m = 0, at = 0; for (let i = 0; i < n; i++) if (Math.abs(d[i]) > m) { m = Math.abs(d[i]); at = i; } b.off = at / buf.sampleRate - 0.1; b.buf = buf; } catch (_) { b.fail++; setTimeout(() => load(k), 2500 * b.fail); } b.busy = false; }
+  const panner = (p, to) => { if (!p || !ctx.createStereoPanner) return to; const x = ctx.createStereoPanner(); x.pan.value = Math.max(-1, Math.min(1, p)); x.connect(to); return x; };
+  const live = () => ctx && st.sfx && ctx.state === 'running' && !document.hidden;
+  /* one sound: o.v how loud (1 = as recorded and levelled), o.r how fast, o.p left -1 to right 1, o.t seconds from now, o.d how many seconds of it, o.max how many may sound at once */
+  function play(name, o) { if (!live()) return null; const G = KIND[name]; if (!G) { load('fx'); return null; } const B = BK[G.b]; if (!B || !B.buf) { load(G.b); return null; } o = o || {}; const v = o.v === undefined ? 1 : o.v, now = ctx.currentTime, when = now + (o.t || 0);
+    if (v < 0.02 || Math.abs(when - G.at) < 0.045 || (voices > 22 && v < 0.7)) return null; G.at = when; let i = Math.floor(Math.random() * G.takes.length); if (i === G.last && G.takes.length > 1) i = (i + 1) % G.takes.length; G.last = i;
+    const [a, d0] = G.takes[i], r = (o.r || 1) * (1 + (Math.random() - 0.5) * (o.vary === undefined ? 0.07 : o.vary)), d = Math.min(d0, o.d || d0), s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = B.buf; s.playbackRate.value = r; g.gain.value = v; s.connect(g); g.connect(panner(o.p, o.out || N.sfx));
+    if (o.d && o.d < d0) { g.gain.setValueAtTime(v, when + d * 0.6); g.gain.linearRampToValueAtTime(0, when + d); } s.start(when, Math.max(0, a + B.off), d0); if (o.d) s.stop(when + d + 0.02); voices++; s.onended = () => { voices--; try { g.disconnect(); } catch (_) {} };
+    return { stop(k) { const t = ctx.currentTime; try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, (k || 0.2) / 3); s.stop(t + (k || 0.2) * 2); } catch (_) {} } }; }
+  /* an endless sound (the runners, the street, the sea): fetched when it is first wanted, dropped from the desk when it has been silent for a while */
+  const LEN_OF = { a_slide: 5, a_rattle: 5, a_town: 15, a_market: 14, a_sea: 14, a_night: 12, a_under: 14 };
+  function loop(name, v, r, k) { if (!ctx) return; let L = LP[name]; if (!L) { if (v < 0.01) return; L = LP[name] = { v: 0, r: 1, fail: 0 }; }
+    if (!L.buf) { if (!L.busy && L.fail < 4 && v > 0.01) { L.busy = true; getBuf(name, 24000).then((b) => { L.buf = b; L.busy = false; }, () => { L.busy = false; L.fail++; }); } return; }
+    if (L.c !== ctx) { L.c = ctx; L.s = null; } if (!L.s) { if (v < 0.01) return; const s = L.s = ctx.createBufferSource(), g = L.g = ctx.createGain(); s.buffer = L.buf; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + LEN_OF[name]; g.gain.value = 0; s.connect(g); g.connect(N.loop); s.start(0, 0.1 + Math.random() * (LEN_OF[name] - 0.2)); L.v = 0; L.q = 0; }
+    const t = ctx.currentTime; if (Math.abs(v - L.v) > 0.004 || (v === 0 && L.v)) { L.g.gain.setTargetAtTime(v, t, k || 0.06); L.v = v; } if (r && Math.abs(r - L.r) > 0.004) { L.s.playbackRate.setTargetAtTime(r, t, 0.06); L.r = r; }
+    if (L.v < 0.005) { if (!L.q) L.q = t; else if (t - L.q > 6) { try { L.s.stop(); L.g.disconnect(); } catch (_) {} L.s = null; } } else L.q = 0; }
+
+  /* ---------- the braguinha ---------- */
+  /* Madeira's own little guitar. Every note the game plays by itself (coins, stars, buttons) is a plucked string, tuned to the scale of the song that is playing, so picking up a row of coins plays along with the
+     music. The five notes for each song were found by measuring which notes the song itself uses. */
+  const SCALE = [[9, 11, 1, 4, 6], [5, 7, 9, 0, 2], [10, 1, 3, 5, 8], [4, 6, 8, 11, 1], [0, 2, 4, 7, 9], [4, 7, 9, 11, 2], [11, 1, 4, 6, 9], [7, 10, 0, 2, 5], [5, 7, 9, 0, 2], [10, 0, 2, 5, 7], [11, 1, 4, 6, 9], [9, 0, 2, 4, 7]];
+  let strings = null; const scale = () => SCALE[((mu.deck && mu.deck.id) || (mu.keep && mu.keep.id) || mu.list[0]) - 1], hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  /* a string: a short burst of noise going round and round a loop that loses a little of its brightness each time, then the small wooden body */
+  function string(c, f, sec) { const sr = 32000, n = Math.floor(sr * sec), P = Math.floor(sr / f - 0.5), b = c.createBuffer(1, n, sr), y = b.getChannelData(0), x = new Float32Array(P); let q = 1234.5 * f % 2147483646 | 1, lp = 0; for (let i = 0; i < P; i++) { q = q * 16807 % 2147483647; lp += 0.62 * (q / 1073741823.5 - 1 - lp); x[i] = lp; }
+    const pk = Math.max(1, Math.floor(P * 0.17)), z = new Float32Array(n), loss = Math.pow(0.001, 1 / (f * sec * 1.05)), S = 0.42; for (let i = 0; i < n; i++) z[i] = i < P ? x[i] - x[(i + P - pk) % P] : loss * ((1 - S) * z[i - P] + S * (i > P ? z[i - P - 1] : 0));
+    let m = 0; const body = (fr, w, g) => { const k = 2 * Math.cos(6.28318 * fr / sr) * w, r = -w * w; let a = 0, e = 0; for (let i = 0; i < n; i++) { const o = k * a + r * e + z[i] * (1 - w); e = a; a = o; y[i] += o * g; } }; for (let i = 0; i < n; i++) y[i] = z[i] * 0.8; body(410, 0.985, 2.2); body(820, 0.982, 1.6); body(1650, 0.97, 1);
+    for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(y[i])); for (let i = 0; i < n; i++) y[i] *= (0.5 / m) * Math.min(1, (n - i) / (sr * 0.12)); return [sr / (P + S), b]; }
+  /* one note by its real pitch; bend(t) makes the string twang */
+  function pluck(f, v, o) { if (!live() || v < 0.01) return; if (!strings || strings.c !== ctx) { strings = [[262, 1.5], [392, 1.3], [587, 1.1], [880, 0.9], [1320, 0.7]].map(([a, d]) => string(ctx, a, d)); strings.c = ctx; } o = o || {}; let S = strings[0]; for (const q of strings) if (Math.abs(Math.log(q[0] / f)) < Math.abs(Math.log(S[0] / f))) S = q;
+    const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + (o.t || 0), r = f / S[0]; s.buffer = S[1]; if (o.bend) { const c = new Float32Array(48); for (let i = 0; i < 48; i++) c[i] = r * o.bend(i / 47 * 0.6); s.playbackRate.setValueCurveAtTime(c, t, 0.6); } else s.playbackRate.value = r; g.gain.setValueAtTime(v, t); if (o.d) g.gain.setTargetAtTime(0, t + o.d * 0.5, o.d * 0.25); s.connect(g); g.connect(panner(o.p, N.sfx)); s.start(t); if (o.d) s.stop(t + o.d * 2); s.onended = () => { try { g.disconnect(); } catch (_) {} }; }
+  /* the n-th step up the song's scale from its home note */
+  const step = (n) => { const S = scale(), k = ((n % 5) + 5) % 5; return hz(60 + S[0] + ((S[k] - S[0] + 12) % 12) + 12 * Math.floor(n / 5)); };
+  /* the note of the scale nearest to a pitch */
+  const near = (f) => { const S = scale(), m = 69 + 12 * Math.log2(f / 440); let b = 60, e = 99; for (let q = Math.floor(m) - 3; q <= m + 4; q++) if (S.includes(((q % 12) + 12) % 12) && Math.abs(q - m) < e) { e = Math.abs(q - m); b = q; } return hz(b); };
+
   /* if a browser cannot read a song in pieces, the old way still plays it */
   function plain() { if (mu.html) return; const a = mu.html = new Audio(); const nx = () => { a.src = 'audio/s' + mu.list[mu.i % mu.list.length] + '.mp3'; a.volume = 0.5; if (st.mus && st.ready) a.play().catch(() => {}); }; a.onended = () => { mu.i++; nx(); }; nx(); if (mu.deck) drop(mu.deck, 0.2); }
   function tick() { if (!ctx) return; const run = ctx.state === 'running';
@@ -77,14 +121,22 @@ window.AUD = (() => {
     if (mu.html) { if (mu.html.paused && !document.hidden) mu.html.play().catch(() => {}); return; }
     if (!mu.deck) { const k = mu.keep; mu.keep = null; mu.deck = put(k ? k.id : mu.list[mu.i % mu.list.length], k ? k.p : 0, 1.2); }
     const d = mu.deck; if (d.S.fail > 3 && !d.on) { mu.i++; mu.go(mu.list[mu.i % mu.list.length], 0, 0.5); return; }
-    pump(d); if (d.on && posOf(d) > TAIL[d.id - 1] - CROSS - 0.2) { const w = mu.list.indexOf(d.id); mu.i = (w < 0 ? mu.i : w) + 1; const n = mu.list[mu.i % mu.list.length]; if (n === d.id) { mu.deck = null; drop(d, CROSS); mu.keep = { id: n, p: 0 }; } else mu.go(n, 0, CROSS); pump(mu.deck || d); } else if (d.on && posOf(d) > TAIL[d.id - 1] - 25) song(mu.list[(mu.list.indexOf(d.id) + 1) % mu.list.length]); }
+    if (d.old) pump(d.old); pump(d); if (d.on && posOf(d) > TAIL[d.id - 1] - CROSS - 0.2) { const w = mu.list.indexOf(d.id); mu.i = (w < 0 ? mu.i : w) + 1; const n = mu.list[mu.i % mu.list.length]; if (n === d.id) { mu.deck = null; drop(d, CROSS); mu.keep = { id: n, p: 0 }; } else mu.go(n, 0, CROSS); pump(mu.deck || d); } else if (d.on && posOf(d) > TAIL[d.id - 1] - 25) song(mu.list[(mu.list.indexOf(d.id) + 1) % mu.list.length]); }
+  /* every button answers with the same small wooden tick */
+  addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('button, a, [role=button]'); if (b && !b.disabled) play('click', { v: 0.55, vary: 0.05 }); }, true);
   setInterval(tick, 200); setInterval(() => { if (ctx && ctx.state === 'running' && !document.hidden) mu.save(); }, 4000);
   const ramp = (p, v, k) => { const t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(v, t, k || 0.12); };
 
   return { get ctx() { return ctx; }, get n() { return N; }, get mu() { return mu; }, st, NAMES, SEA, AREA, kick,
     onBuild(f) { onBuild.push(f); if (ctx) f(ctx, N); },
     /* the game is on screen: music may begin */
-    ready() { st.ready = true; tick(); },
+    ready() { st.ready = true; tick(); load('fx'); },
+    play, loop, load, pluck,
+    /* how much the walls answer: a narrow street, a tiled market hall, nothing under water */
+    room(v) { if (!ctx || Math.abs((N.room === undefined ? 0.22 : N.room) - v) < 0.01) return; N.room = v; ramp(N.send.gain, v, 0.3); },
+    note(n, v, o) { pluck(step(n), v, o); },
+    /* any pitch, moved to the nearest note that belongs to the song */
+    tune(f, v, o) { pluck(near(f), v, o); },
     /* the part of town: its own songs. Coming back to the same part after a reload, the song goes on from the same second */
     area(d) { d = Math.max(0, Math.min(5, d)); if (mu.area === d && mu.list === AREA[d]) return; const k = mu.area < 0 ? read('mtMu') : null; mu.area = d; mu.list = AREA[d]; mu.i = 0; if (k && k.a === d && AREA[d].includes(k.id) && k.p < TAIL[k.id - 1] - 12) { mu.i = k.i; mu.keep = { id: k.id, p: Math.max(0, k.p - 0.5) }; } else if (mu.deck || mu.keep) mu.go(mu.list[0], 0, CROSS); },
     sea() { if (mu.list.length === 1) return; mu.list = [SEA]; mu.i = 0; mu.go(SEA, 0, 2.2); },

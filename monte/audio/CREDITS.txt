@@ -1,0 +1,59 @@
+Sounds in Monte Toboggan Run
+
+Real recordings from freesound.org, every one released by its maker into the public domain (Creative Commons Zero 1.0). With thanks to:
+
+crates: "wooden-crate-break2.wav" by DeltaCode  https://freesound.org/s/667652/
+crates: "wooden-crate-break1.wav" by DeltaCode  https://freesound.org/s/667653/
+knocks, landings: "wooden-crate-impact2.wav" by DeltaCode  https://freesound.org/s/667654/
+knocks, landings: "wooden-crate-impact1.wav" by DeltaCode  https://freesound.org/s/667655/
+crates: "crate_break4" by K-Forces  https://freesound.org/s/856631/
+dustbin: "20131118_trashcan smashed_ZoomH2nXY.wav" by Soundscape_Leuphana  https://freesound.org/s/207508/
+dustbin: "TrashCan" by DAX_MAN  https://freesound.org/s/827457/
+dustbin: "trashcan.wav" by stomachache  https://freesound.org/s/44871/
+flower pots: "Breaking pot short" by anna_bliss  https://freesound.org/s/810043/
+flower pots: "break04.wav" by Johnny97  https://freesound.org/s/566453/
+basket: "Wicker Basket Sound" by JenFarrow  https://freesound.org/s/514103/
+runners on stone: "SFX_wood_stone_floor_scraping_pile_01.wav" by EricsSoundschmiede  https://freesound.org/s/669466/
+running feet: "Footsteps Running 01.wav" by WhiteFire43  https://freesound.org/s/641385/
+swishes: "Short Whoosh, 13x" by Kinoton  https://freesound.org/s/427979/
+cheers: "Voice_Crowd_Small_Expression_Applause_Cheer_Stereo" by Nox_Sound  https://freesound.org/s/752709/
+cheers: "Small Audience Cheer" by Robo9418  https://freesound.org/s/863035/
+applause: "Small applause" by Breviceps  https://freesound.org/s/462362/
+goal: "Crazy Soccer Crowd Cheering" by Kinoton  https://freesound.org/s/348978/
+laughter: "Laughs_ses2.wav" by freesound  https://freesound.org/s/25296/
+hens: "chicken sound - clucking.wav" by chanyatenn  https://freesound.org/s/424076/
+startled hens: "ChickenAlarmCall.wav" by roboroo  https://freesound.org/s/494613/
+dogs: "Small dog bark" by giddster  https://freesound.org/s/484297/
+dogs: "single bark - small to medium dog" by haulaway  https://freesound.org/s/630648/
+goats: "mini Goat Baa" by satoristudios3  https://freesound.org/s/677218/
+cats: "SND_CatHighMeows.wav" by megrez7274  https://freesound.org/s/508686/
+wings: "Flapping wings of a bird" by Raclure  https://freesound.org/s/405552/
+wings: "Wing Flap (Flag Flapping) 5a" by ani_music  https://freesound.org/s/244982/
+car horns: "Car_horn_short.wav" by deleted_user_2104797  https://freesound.org/s/164625/
+car horns: "JM_TRANSPORT_EXT_Horn 01a - Car_Short_Mini Countryman.wav" by Julien_Matthey  https://freesound.org/s/436589/
+scooters: "Scooter drive by .wav" by nickpursehouse  https://freesound.org/s/509522/
+football: "Soccer Ball Kick" by bittermelonheart  https://freesound.org/s/555042/
+coins: "1_Coins.ogg" by jalastram  https://freesound.org/s/223343/
+buttons: "UI Click Wooden" by Qvantor  https://freesound.org/s/878238/
+buttons: "Wooden Short Click!" by Robo9418  https://freesound.org/s/840321/
+church bells: "Church Bells, church of São Pedro de Miragaia, Porto, Portugal" by justjare  https://freesound.org/s/643878/
+church bells: "Church bell in Belmonte, Portugal" by Refrain  https://freesound.org/s/266499/
+gulls: "Seagull" by henner1964  https://freesound.org/s/699979/
+gulls: "Seagulls in a quiet street, 6AM, Harbour City" by etienne.leplumey  https://freesound.org/s/450529/
+Madeiran robin: "Robin song, close, Madeira" by Sacha.Julien  https://freesound.org/s/725055/
+Madeiran chaffinch: "Madeiran chaffinch song short" by Sacha.Julien  https://freesound.org/s/725051/
+the splash: "Big Water Splash" by qubodup  https://freesound.org/s/442773/
+the splash: "5 meters dive.wav" by bruno.auzet  https://freesound.org/s/529794/
+going under: "WATRUndwtr_Underwater Submerge Transition_KOLBYR_FREE SOUNDS" by KolbyRFX  https://freesound.org/s/852167/
+bubbles: "Bubbles 001.wav" by ristooooo1  https://freesound.org/s/539823/
+fireworks: "FRWKRec_Single Firework With City Reverb_Jaku5.wav" by jakubp.jp  https://freesound.org/s/552699/
+fireworks: "Single Firework" by richwise  https://freesound.org/s/455453/
+fireworks: "Fireworks single.wav" by pethr  https://freesound.org/s/552403/
+the crowd at the fireworks: "New Year's Fireworks Crowd" by OroborosNZ  https://freesound.org/s/141253/
+rattle: "Cart_Rolling.wav" by Feedbackdesignz  https://freesound.org/s/193598/
+rattle: "Foley_Elements_Wood_Small-Wooden-Wheeled-Cart-Rolling-On-Wooden-Surface_Mono_192000.wav" by Sonicquinn  https://freesound.org/s/518790/
+people in the street: "People Ambience In The Old Town" by WhiteNoiseSleeper  https://freesound.org/s/725605/
+a Portuguese market: "Portuguese Street Market Vila Nova de Cerveira" by nomadas  https://freesound.org/s/678412/
+the harbour: "Hafenkante plätschern.wav" by schneidi67  https://freesound.org/s/395802/
+crickets: "Night_crickets_Loopable.wav" by 2887679652  https://freesound.org/s/167304/
+under the sea: "Underwater Ambience" by Fission9  https://freesound.org/s/504641/

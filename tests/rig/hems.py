@@ -62,11 +62,11 @@ def ashore(P,I,seedleg,seedarm,free):
     return who
 def specs(n,Q,N,F,r,JP,rng):
     x,y,z=Q.T; S=[]; sg=np.sign(JP[UAL][0]-JP[UAR][0])
-    def ring(name,c,a,b,bones,tr): f,cl,sk,tell=limb(Q,N,F,r,JP,a,b,c,bones,tr); S.append((name+', '+tell,c,f,cl,sk,bones))
+    def ring(name,c,a,b,bones,tr,more=0): f,cl,sk,tell=limb(Q,N,F,r,JP,a,b,c,bones,tr); S.append((name+', '+tell,c,(lambda P:f(P)+more) if more else f,cl,sk,bones))
     def sheet(name,c,where,bones,ridge): z=np.nonzero(IN(F,*bones)&where(Q,N)&((r==c)|(r==0)))[0]; S.append((name,c,surface(Q[z],r[z]==c,ridge,rng),where,where,bones))
     if n in ('ricardo','tomas','agostinho','matilde'): ring('left sleeve',1,UAL,FAL,(UAL,FAL,HAL),(.2,1.3)); ring('right sleeve',1,UAR,FAR,(UAR,FAR,HAR),(.2,1.3))
     if n in ('ricardo','tomas'): ring('left leg',2,THL,SHL,(THL,SHL,HAL,FAL),(.3,1.15)); ring('right leg',2,THR,SHR,(THR,SHR,HAR,FAR),(.3,1.15))
-    if n=='amelia': ring('left cuff',1,FAL,HAL,(FAL,HAL),(.7,1.3)); ring('right cuff',1,FAR,HAR,(FAR,HAR),(.7,1.3))
+    if n=='amelia': ring('left cuff',1,FAL,HAL,(FAL,HAL),(.7,1.3),.014); ring('right cuff',1,FAR,HAR,(FAR,HAR),(.7,1.3),.014)      # over the rim of the sleeve
     if n=='sofia':
         knee=lambda P,M,hand=0:(P[:,1]<.05)&(P[:,1]>-.45)&(P[:,2]>KZ-.12); KZ=(JP[SHL][2]+JP[SHR][2])/2; sheet('left knee',2,knee,(THL,SHL),.003); sheet('right knee',2,knee,(THR,SHR),.003)
     return S
@@ -76,9 +76,9 @@ for n in NAMES:
     pr=J['meshes'][0]['primitives'][0]; A=pr['attributes']; I=rd(pr['indices']).reshape(-1,3).astype(int); P,NO,T,C,JO,WE=[rd(A[k]) for k in ('POSITION','NORMAL','TEXCOORD_0','COLOR_0','JOINTS_0','WEIGHTS_0')]; T=T%1; F0=JO[np.arange(len(P)),WE.argmax(1)]; JP=np.linalg.inv(rd(J['skins'][0]['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1))[:,:3,3]
     v=J['bufferViews'][J['images'][0]['bufferView']]; o=v.get('byteOffset',0); im=Image.open(io.BytesIO(bytes(B[o:o+v['byteLength']]))).convert('RGB'); TS=im.size[0]; tx=np.asarray(im).astype('f4')
     old=np.round(np.asarray(Image.open(f'{SRC}/rm_{n}.webp').convert('L'))/60.-.01).astype(np.uint8)
-    Z=np.load(f'{SRC}/made_{n}.npz'); flat,shade=Z['made'],Z['shade']; ok,ys,xs,Q,N,F,TI,BC=raster(P,T,I,F0,MS); made=flat[TI]; HEMS=[]; r0=old[ys,xs]; r=r0.copy(); hem=np.full(len(r),9.); side=np.zeros(len(r),np.uint8); lo=cv2.resize(tx,(MS,MS),interpolation=cv2.INTER_AREA)[ys,xs]
+    Z=np.load(f'{SRC}/made_{n}.npz'); flat,shade=Z['made'],Z['shade']; ok,ys,xs,Q,N,F,TI,BC=raster(P,T,I,F0,MS); made=flat[TI]; HEMS=[]; r0=old[ys,xs]; r=r0.copy(); hem=np.full(len(r),9.); side=np.zeros(len(r),np.uint8); legline=np.zeros(len(r),bool); lo=cv2.resize(tx,(MS,MS),interpolation=cv2.INTER_AREA)[ys,xs]
     for name,c,f,may,must,bones in specs(n,Q,N,F,r0,JP,rng):
-        z=np.nonzero(IN(F,*bones)&((r0==c)|(r0==0)))[0]; d=f(Q[z]); HEMS.append((f,c,may,must,bones)); up=(d>0)&(d<.2)&(r0[z]==0)&may(Q[z],N[z])&~IN(F[z],HAL,HAR,FAL,FAR,SHL,SHR); dn=(d<=0)&(d>-.2)&(r0[z]==c)&must(Q[z],N[z]); r[z[up]]=c; r[z[dn]]=0; g=may(Q[z],N[z]); u=g&(np.abs(d)<np.abs(hem[z])); hem[z[u]]=d[u]; side[z[u]]=c
+        z=np.nonzero(IN(F,*bones)&((r0==c)|(r0==0)))[0]; d=f(Q[z]); HEMS.append((f,c,may,must,bones)); up=(d>0)&(d<.2)&(r0[z]==0)&may(Q[z],N[z])&~IN(F[z],HAL,HAR,FAL,FAR,SHL,SHR); dn=(d<=0)&(d>-.2)&(r0[z]==c)&must(Q[z],N[z]); r[z[up]]=c; r[z[dn]]=0; g=may(Q[z],N[z]); u=g&(np.abs(d)<np.abs(hem[z])); hem[z[u]]=d[u]; side[z[u]]=c; legline[z[u]]=THL in bones or THR in bones
         print(f'   {n} {name}: {int(up.sum())} spots now cloth, {int(dn.sum())} now skin')
     # what is left ragged (waist, shoes, hair) is rounded by a vote of the neighbours on the body
     t=cKDTree(Q); edge=np.zeros(len(r),bool); _,nb=t.query(Q,k=9,workers=-1); edge=(r[nb]!=r[:,None]).any(1); e=np.nonzero(edge&(np.abs(hem)>.02))[0]; near=np.unique(np.concatenate(t.query_ball_point(Q[e][::3],.014,workers=-1)).astype(int)) if len(e) else e; near=near[np.abs(hem[near])>.02]
@@ -87,18 +87,39 @@ for n in NAMES:
         _,m=t.query(Q[near],k=121,distance_upper_bound=.022,workers=-1); full=np.append(r,9); V=np.stack([(full[m]==k).sum(1) for k in range(5)],1); r[near]=V.argmax(1)
     if n=='amelia':      # an open cardigan over a skirt of nearly the same blue: its front edges and lower edge are drawn by hand, through points read off the picture
         z=np.nonzero(IN(F,PEL,SPI,THL,THR)&((r==1)|(r==2))&(Q[:,1]<.09)&(Q[:,2]>-.2))[0]; x_,y_,z_=np.abs(Q[z,0]),Q[z,1],Q[z,2]; low=(y_-np.interp(z_,[-.304,-.07,.09],[-.19,-.16,-.165])); front=(x_-np.interp(y_,[-.3,-.164,.008,.04,.09],[.40,.288,.155,.14,.128]))*.79
-        d=np.where(z_<0,low,np.minimum(low,front)); r[z]=np.where(d>0,1,2); e=(z_>-.02)&(np.abs(d)<.06); hem[z[e]]=d[e]; side[z[e]]=1
+        d=np.where(z_<0,low,np.minimum(low,front)); d[z_>.12]=-9; r[z]=np.where(d>0,1,2); e=(z_>-.02)&(np.abs(d)<.06); hem[z[e]]=d[e]; side[z[e]]=1
     for f,c,may,must,bones in HEMS: z=np.nonzero((r==c)&IN(F,*bones))[0]; d=f(Q[z]); r[z[(d<=0)&(d>-.25)&must(Q[z],N[z])]]=0       # the vote must not bring cloth back below a hem
+    if n=='sofia':       # she wears a dress without sleeves: above its hem there is no bare skin on the lap, and no cloth on the arms (the picture had a rim of each round the other)
+        z=np.nonzero((r==0)&IN(F,PEL,SPI,THL,THR))[0]; z=z[np.all([f(Q[z])>0 for f,_,_,_,b_ in HEMS if THL in b_ or THR in b_],0)]; r[z]=2; print(f'   sofia: {len(z)} spots of skin on the lap now cloth')
+        for a_,b_ in ((UAL,FAL),(UAR,FAR)): v=JP[b_]-JP[a_]; h_=((Q-JP[a_])@v)/(v@v); r[IN(F,a_)&(r!=0)&(h_>.3)]=0
+        r[IN(F,FAL,FAR,HAL,HAR)]=0
+    if n in ('ricardo','tomas'):
+        r[IN(F,FAL,FAR,HAL,HAR)&made&(r==2)]=0
+        for f,_,_,_,b_ in HEMS:      # nor skin on the shorts above their hem, where the hands used to lie
+            if THL in b_ or THR in b_: z=np.nonzero((r==0)&IN(F,*[k for k in b_ if k in (THL,THR)]))[0]; z=z[f(Q[z])>.004]; r[z]=2; print(f'   {n}: {len(z)} spots of skin on the shorts now cloth')
+    if n=='amelia':
+        for a_,b_ in ((FAL,HAL),(FAR,HAR)): v=JP[b_]-JP[a_]; h_=((Q-JP[a_])@v)/(v@v); r[IN(F,b_)&(r!=0)&(h_>1.2)]=0
+        r[IN(F,THL,THR)&(r==1)&(Q[:,2]>.12)]=2
     if n in ('agostinho','matilde','amelia'): 
         # long trousers or a skirt: no bare skin on the thighs, nor on the bits of knee that the skeleton gave to the fingers
         r[made&(r==0)&IN(F,THL,THR)]=2
         for th,ha in ((THL,HAL),(THR,HAR)):      # the top of the thigh carried on from the clean cloth round the hand; what lies on it is cloth, what lies higher is hand
             g=np.nonzero((r==2)&IN(F,th)&(N[:,1]>.1))[0][::3]; a=np.nonzero((r==0)&IN(F,ha))[0]; dd,m=cKDTree(Q[g][:,[0,2]]).query(Q[a][:,[0,2]],k=90,workers=-1); X=np.concatenate([np.ones((len(a),90,1)),(Q[g][m][:,:,[0,2]]-Q[a][:,None,[0,2]])*10],2); w=1/(dd+.004)**2; G=np.einsum('nk,nki,nkj->nij',w,X,X)+np.eye(3)*w.sum(1)[:,None,None]*np.array([1e-6,1e-3,1e-3]); c=np.linalg.solve(G,np.einsum('nk,nki,nk->ni',w,X,Q[g][m][:,:,1])[...,None])[...,0]; nl=np.column_stack([-c[:,1]*10,np.ones(len(a)),-c[:,2]*10]); nl/=np.linalg.norm(nl,axis=1,keepdims=True)
-            on=(np.abs(Q[a,1]-c[:,0])*nl[:,1]<.011)&((nl*N[a]).sum(1)>.55)&(dd[:,0]<.05); r[a[on]]=2; print(f'   {n}: {int(on.sum())} of {len(a)} spots of the hand are knee')
+            on=(np.abs(Q[a,1]-c[:,0])*nl[:,1]<.011)&((nl*N[a]).sum(1)>np.where(made[a],.15,.55))&(dd[:,0]<.05); tk=lambda q:np.column_stack([np.log((q[:,0]+8)/(q[:,1]+8)),np.log((q[:,2]+8)/(q[:,1]+8))]); ts,tc=(np.median(tk(lo[(r0==k_)&~made&IN(F,*w_)]),0) for k_,w_ in ((0,(HAL,HAR)),(2,(THL,THR)))); ta=tk(lo[a]); on&=made[a]|(((ta-tc)**2).sum(1)<((ta-ts)**2).sum(1)); r[a[on]]=2; print(f'   {n}: {int(on.sum())} of {len(a)} spots of the hand are knee')
     print(f'   {n}: rounded {len(near)}, changed in all {int((r!=r0).sum())} of {len(r)}')
     # paint over what changed sides, and the last two spots on either side of a line, with the colour of clean neighbours on the body
     nm=np.zeros((MS,MS),np.uint8); nm[ys,xs]=r; g=nd.distance_transform_edt(~ok,return_distances=False,return_indices=True); full=nm[g[0],g[1]]
     _,nb=t.query(Q,k=25,distance_upper_bound=.012,workers=-1); ext=np.append(r,99); mix=((ext[nb]!=r[:,None])&(ext[nb]!=99)).any(1); do=(r!=r0)|mix
+    # a spot whose tint is nearer to what lies beside it than to its own kind (skin on a trouser leg, cloth on a finger) was photographed there: it is painted over as well
+    tint=lambda c:np.column_stack([np.log((c[:,0]+8)/(c[:,1]+8)),np.log((c[:,2]+8)/(c[:,1]+8))]); tn=tint(lo); arm_=IN(F,FAL,FAR,HAL,HAR); sm=np.median(tn[(r==0)&arm_&~made&~do],0); st=np.zeros(len(r),bool)
+    for k,part in ((1,IN(F,PEL,SPI,UAL,UAR,FAL,FAR,HAL,HAR)),(2,IN(F,PEL,SPI,THL,THR))):
+        a=np.nonzero((r==k)&part&~made)[0]
+        if len(a)<500: continue
+        cm=np.median(tn[a],0); v=sm-cm; e=v@v
+        if e<.01: continue
+        st[a]=((tn[a]-cm)@v)/e>.6
+        if k==2 or n=='amelia': b_=np.nonzero((r==0)&arm_&~made)[0]; st[b_]|=((sm-tn[b_])@v)/e>.45
+    dd,_=cKDTree(Q[st]).query(Q,distance_upper_bound=.005,workers=-1) if st.any() else (np.full(len(r),9.),0); stain=(dd<9)&~IN(F,HEA,HAI,CHE,FOL,FOR,SHL,SHR)&~((n=='sofia')&IN(F,UAL,UAR)); print(f'   {n}: {int(st.sum())} stained spots'); do|=stain
     # bits of knee that the skeleton gave to the fingers belong to the leg
     F=F.copy(); lent=np.zeros(len(r),bool)
     uv=T[I]*MS; q0=uv.mean(1).astype(int).clip(0,MS-1); ra=full[q0[:,1],q0[:,0]]; bone=F0[I[:,0]]; hb=IN(bone,HAL,HAR)
@@ -112,7 +133,7 @@ for n in NAMES:
         arm=np.nonzero(r==k)[0]; fc_=fc[fk==k]
         if not len(fc_) or not len(arm): continue
         da=cKDTree(fc_).query(Q[arm],distance_upper_bound=.045,workers=-1)[0]; under[arm]=np.maximum(under[arm],np.clip((.045-np.minimum(da,.045))/.025,0,1))
-    do|=under>0; pure=~do&(r==r0)&~made; do&=~made; W=np.zeros((MS,MS),'f4'); W[ys,xs]=np.where((r!=r0)|mix,1,under); newc=np.zeros((MS,MS,3),'f4'); lum=lo.mean(1); lg=np.zeros(len(r))
+    do|=under>0; pure=~do&(r==r0)&~made; do&=~made; W=np.zeros((MS,MS),'f4'); W[ys,xs]=np.where((r!=r0)|mix|stain,1,under); newc=np.zeros((MS,MS,3),'f4'); lum=lo.mean(1); lg=np.zeros(len(r))
     for k in range(5):
         a=np.nonzero(do&(r==k))[0]; p=np.nonzero(pure&(r==k))[0]
         if not len(a) or len(p)<100: continue
@@ -146,7 +167,7 @@ for n in NAMES:
         y_,x_=np.unravel_index(np.where(good,wob,1e9).argmin(),wob.shape); t_=(hp if k else hs)[y_-S//2:y_+S//2,x_-S//2:x_+S//2]; t_=np.vstack([np.hstack([t_,t_[:,::-1]]),np.hstack([t_[::-1],t_[::-1,::-1]])]); rp=np.tile(t_,(TS//(2*S)+1,TS//(2*S)+1,1))[:TS,:TS]; G_=np.where((fb==k)[...,None],rp,G_)
     out=np.where(mk[...,None],pm*np.clip(G_,.85,1.15),out)
     # the hem: a turned edge with its line of stitches, and the shadow it throws on the skin below
-    sh=np.ones(len(r)); d=hem; s=lambda a,b,q:np.clip((q-a)/(b-a),0,1); on=np.abs(d)<.06; cloth=on&(d>0)&(r==side); skin=on&(d<=0)&(r==0); sh[cloth]=1-.2*(1-s(0,.006,d[cloth]))-.13*np.exp(-((d[cloth]-.026)/.0032)**2); sh[skin]=1-.34*(1-s(0,.03,-d[skin]))**2
+    sh=np.ones(len(r)); d=hem; s=lambda a,b,q:np.clip((q-a)/(b-a),0,1); on=np.abs(d)<.06; cloth=on&(d>0)&(r==side); skin=on&(d<=0)&(r==0)&~(legline&IN(F,FAL,FAR,HAL,HAR)); sh[cloth]=1-.2*(1-s(0,.006,d[cloth]))-.13*np.exp(-((d[cloth]-.026)/.0032)**2); sh[skin]=1-.34*(1-s(0,.03,-d[skin]))**2
     M=np.ones((MS,MS),'f4'); M[ys,xs]=sh; M=M[g[0],g[1]]; out*=big(M)[...,None]
     Image.fromarray((full*60).astype(np.uint8)).save(f'{OUT}/rm_{n}.webp',lossless=True,method=6); C[np.unique(I[flat]),:3]=255; a=J['accessors'][A['COLOR_0']]; o=J['bufferViews'][a['bufferView']].get('byteOffset',0)+a.get('byteOffset',0); B[o:o+C.nbytes]=C.tobytes()
     f=io.BytesIO(); Image.fromarray(out.clip(0,255).astype(np.uint8)).save(f,'PNG'); f=f.getvalue(); 

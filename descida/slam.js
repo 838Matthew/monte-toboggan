@@ -25,7 +25,7 @@ window.SLAM = (() => {
   function live(word, wait, hold) { if (!el) { el = document.createElement('canvas'); el.id = 'slam'; document.body.appendChild(el); g = el.getContext('2d'); } W = innerWidth; H = Math.min(innerHeight * 0.62, 620); D = Math.min(2, devicePixelRatio || 1); el.width = Math.round(W * D); el.height = Math.round(H * D); el.style.height = H + 'px'; el.style.display = 'block'; S = fit(word, Math.min(W, H * 1.15) * D); t = -wait; gone = hold; on = 1; }
   /* the size at which the word is as wide as nine tenths of w */
   const fit = (word, w) => { const p = make(word, 60), em = Math.min(w * 0.88 / p.w * 60, w * 0.21); return make(word, Math.max(12, Math.round(em / 4) * 4)); };
-  function tick(dt) { if (!on) return; t += dt; g.clearRect(0, 0, el.width, el.height); if (t > gone + 1.7) return off(); draw(g, S, el.width / 2, el.height * 0.5, 1, t, t - gone); }
+  function tick(dt) { if (!on) return; t += dt; g.clearRect(0, 0, el.width, el.height); if (t > gone + 1.7) return off(); draw(g, S, el.width / 2, el.height * (innerHeight > innerWidth ? 0.24 : 0.3), 1, t, t - gone); /* up in the sky: the fall itself is below it */ }
   function off() { on = 0; if (el) { el.style.display = 'none'; el.width = el.height = 1; } }
   return { WORDS, rank, make, fit, draw, live, tick, off };
 })();

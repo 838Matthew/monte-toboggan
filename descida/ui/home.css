@@ -2,8 +2,8 @@
 #hm{position:fixed;inset:0;z-index:8;overflow:hidden;color:var(--k-cream);font-family:Nunito,system-ui,sans-serif;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s;touch-action:none}
 body.hm #hm{opacity:1;visibility:visible;transition:opacity .45s ease}
 #hm:before,#hm:after{content:"";position:absolute;left:0;right:0;pointer-events:none;transition:opacity .45s}
-#hm:before{top:0;height:44%;background:linear-gradient(rgba(44,14,20,.46),rgba(44,14,20,.18) 46%,rgba(44,14,20,0))}
-#hm:after{bottom:0;height:46%;background:linear-gradient(rgba(22,11,9,0),rgba(22,11,9,.5) 52%,rgba(22,11,9,.84))}
+#hm:before{top:0;height:44%;background:linear-gradient(rgba(44,14,20,.34),rgba(44,14,20,.12) 46%,rgba(44,14,20,0))}
+#hm:after{bottom:0;height:42%;background:linear-gradient(rgba(22,11,9,0),rgba(22,11,9,.44) 50%,rgba(22,11,9,.8))}
 #hm>*{z-index:2}
 #hmLg{position:absolute;left:0;right:0;top:calc(max(7.4vh,52px) + var(--st));display:flex;justify-content:center;pointer-events:none;transition:opacity .35s,transform .5s var(--k-out)}
 #hmLg img{display:block;width:min(61vw,33vh,430px);height:auto;filter:drop-shadow(0 5px 10px rgba(40,10,4,.5))}

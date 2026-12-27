@@ -1434,7 +1434,7 @@ function hit(speed, side) {
 // ---------- gameplay juice: coins, boost pads, near misses, combo score ----------
 const G = { score: 0, combo: 0, comboT: 0, boost: 0, coins: 0, best: 0, lastS: 0 };
 try { G.best = +localStorage.getItem('mtBest') || 0; } catch (_) {}
-const coinList = [], padList = [];
+const coinList = [], padList = [], irons = []; /* irons: covers and grates in the road, [s, x, half width, half length] */
 {
   const gm = new THREE.CylinderGeometry(0.27, 0.27, 0.05, 20); gm.rotateX(Math.PI / 2); const coinT = new THREE.TextureLoader().load('textures/coin0.webp'); coinT.encoding = THREE.sRGBEncoding; const coinF = new THREE.MeshBasicMaterial({ map: coinT, color: 0xfff0c8 });
   let k = 0, pat = 0;
@@ -1474,8 +1474,8 @@ function decal(geo, material, sq, lat, yaw) { /* v60: anything painted on or set
 {
   const ldr = new THREE.TextureLoader(), mk2 = (u) => wetDark(new THREE.MeshBasicMaterial({ map: ldr.load(u), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide, color: 0xcfcfcf }));
   const mh = mk2('textures/manhole.webp'), gr = mk2('textures/grate.webp');
-  for (let q = 55; q < LEN - 20; q += 83) { if (cars.find((c) => Math.abs(c.s - q) < c.half + 3) || padList.some((z) => Math.abs(z.s - q) < 2.8 && Math.abs(z.x - ((q * 7) % 3) + 1.2) < 1.4)) continue; scene.add(decal(new THREE.PlaneGeometry(1.0, 1.0), mh, q, ((q * 7) % 3) - 1.2, q)); }
-  for (let q = 95; q < LEN - 20; q += 61) { const sd = (q / 61) % 2 ? 1 : -1; scene.add(decal(new THREE.PlaneGeometry(1.1, 0.75), gr, q, sd * (W - 0.8), 0)); }
+  for (let q = 55; q < LEN - 20; q += 83) { if (cars.find((c) => Math.abs(c.s - q) < c.half + 3) || drains.some((z) => Math.abs(z - q) < 0.95) || padList.some((z) => Math.abs(z.s - q) < 2.8 && Math.abs(z.x - ((q * 7) % 3) + 1.2) < 1.4)) continue; irons.push([q, ((q * 7) % 3) - 1.2, 0.5, 0.5]); scene.add(decal(new THREE.PlaneGeometry(1.0, 1.0), mh, q, ((q * 7) % 3) - 1.2, q)); }
+  for (let q = 95; q < LEN - 20; q += 61) { const sd = (q / 61) % 2 ? 1 : -1; if (drains.some((z) => Math.abs(z - q) < 0.85) || irons.some((z) => Math.abs(z[0] - q) < z[3] + 0.6 && Math.abs(z[1] - sd * (W - 0.8)) < z[2] + 0.75) || padList.some((z) => Math.abs(z.s - q) < 2.6 && Math.abs(z.x - sd * (W - 0.8)) < 1.5)) continue; irons.push([q, sd * (W - 0.8), 0.55, 0.38]); scene.add(decal(new THREE.PlaneGeometry(1.1, 0.75), gr, q, sd * (W - 0.8), 0)); }
 }
 const gs = document.createElement('div'); gs.style.cssText = 'position:fixed;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);z-index:6;text-align:center;color:#fff;font:800 28px Nunito,system-ui;text-shadow:0 2px 8px #000a;pointer-events:none;transition:transform .12s';
 gs.id = 'gs'; gs.innerHTML = '<div id="gsv">0</div><div id="gsm" style="font-size:14px;color:#ffd35a"></div>'; document.body.appendChild(gs);
@@ -3554,7 +3554,7 @@ sound: (n) => { const P = AUD.play;
   const tarAt = (q) => !GD ? asphalt : /asphalt/.test(((DC.roads || [])[Math.min(5, Math.floor(q / GQ))] || [''])[0]) /* the full descent begins on cobbles and ends on tarmac: no painted arrows, potholes and tyre marks on the old stones */;
   const buf = {}, a = {}, b = {}, DONE = [], WEBP = { rd_arrow: 1, rd_boug: 1, rd_jacaranda: 1, rd_skid: 1, rd_pothole: 1 } /* only the petals and paint, lifted off their old squares of paving */;
   let k = 0; for (let q = 30; q < endS; q += 12 + hh(q) * 17) { let d = DEC[k++ % DEC.length]; if (/pothole|skid|arrow/.test(d[0]) && !tarAt(q)) d = ['rd_jacaranda', 1.6, 1.5]; const f = d[0], w = d[1] * 1.35, L = d[2] * 1.35, arrow = f === 'rd_arrow'; if (drains.some((z) => Math.abs(z - q) < 1.2 + L / 2)) continue; /* never on top of a drain */
-    const x0 = arrow ? (hh(q + 5) < 0.5 ? -1 : 1) * 1.15 : (hh(q + 1) * 2 - 1) * (W - 0.4 - w / 2); if (padList.some((z) => Math.abs(z.s - q) < 2.2 + L / 2 && Math.abs(z.x - x0) < 0.95 + w / 2)) continue; /* nor under the speed arrows: two kinds of paint on top of each other */ at(q - L / 2, a); at(q + L / 2, b);
+    const x0 = arrow ? (hh(q + 5) < 0.5 ? -1 : 1) * 1.15 : (hh(q + 1) * 2 - 1) * (W - 0.4 - w / 2); if (padList.some((z) => Math.abs(z.s - q) < 2.2 + L / 2 && Math.abs(z.x - x0) < 0.95 + w / 2) || (!/boug|jacar/.test(f) && irons.some((z) => Math.abs(z[0] - q) < z[3] + L / 2 && Math.abs(z[1] - x0) < z[2] + w / 2))) continue; /* nor under the speed arrows: two kinds of paint on top of each other; nor one iron cover on another */ at(q - L / 2, a); at(q + L / 2, b);
     const P = (p, x) => [p.x + p.tz * x, p.y + 0.025, p.z - p.tx * x], c = [P(a, x0 - w / 2), P(a, x0 + w / 2), P(b, x0 + w / 2), P(b, x0 - w / 2)];
     if (f === 'rd_boug' || f === 'rd_jacaranda') DONE.push([q, x0, w / 2]); const r = arrow ? 0 : (hh(q + 9) * 4) | 0, U = arrow ? [[0, 1], [1, 1], [1, 0], [0, 0]] /* the picture's arrow points down the page: laid the other way it told people to drive uphill */ : [[0, 1], [1, 1], [1, 0], [0, 0]], o = buf[f] || (buf[f] = { p: [], u: [] });
     for (const i of [0, 1, 2, 0, 2, 3]) { o.p.push(...c[i]); o.u.push(...U[(i + r) % 4]); } }

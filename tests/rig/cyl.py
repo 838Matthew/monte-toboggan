@@ -21,7 +21,7 @@ def roll(I,D,tex,rm,N,o,cls=True):
         if x0>=x1 or y0>=y1: continue
         X,Y=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5); w1=((X-a[0])*(c[1]-a[1])-(Y-a[1])*(c[0]-a[0]))/de; w2=((b[0]-a[0])*(Y-a[1])-(b[1]-a[1])*(X-a[0]))/de; w0=1-w1-w2; m=(w0>=-1e-6)&(w1>=-1e-6)&(w2>=-1e-6); zz=w0*r[i[0]]+w1*r[i[1]]+w2*r[i[2]]; s=zb[y0:y1,x0:x1]; m&=zz>s
         if not m.any(): continue
-        s[m]=zz[m]; W=np.stack([w0[m],w1[m],w2[m]],1); uv=W@TT[i]; ty,tx=np.clip((uv[:,1]*H).astype(int),0,H-1),np.clip((uv[:,0]*H).astype(int),0,H-1); im[y0:y1,x0:x1][m]=np.clip(tex[ty,tx]*np.sqrt(W@C[i]),0,255); tid[y0:y1,x0:x1][m]=t; cm[y0:y1,x0:x1][m]=rm[ty,tx]
+        s[m]=zz[m]; W=np.stack([w0[m],w1[m],w2[m]],1); uv=W@TT[i]; ty,tx=np.clip((uv[:,1]*H).astype(int),0,H-1),np.clip((uv[:,0]*H).astype(int),0,H-1); im[y0:y1,x0:x1][m]=np.clip(tex[ty,tx]*(W@C[i]),0,255); tid[y0:y1,x0:x1][m]=t; cm[y0:y1,x0:x1][m]=rm[ty,tx]
     return im,tid,cm,zb
 if __name__=='__main__':
     PAL=np.array([[0,0,0],[90,0,0],[0,90,0],[0,0,120],[90,90,0]],np.uint8); rows=[]

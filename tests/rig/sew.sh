@@ -1,0 +1,1 @@
+cd /tmp/kn; mkdir -p $1; for n in ricardo tomas matilde agostinho; do timeout 115 python3 tailor.py src2 $1 $n > $1/$n.log 2>&1 & done; wait; grep -h "colour\|hidden\|breadth\|Error\|uneven" $1/*.log | cut -c1-170

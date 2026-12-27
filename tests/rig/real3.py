@@ -1,0 +1,4 @@
+# real2.py MODELS NAME BONES.json OUT S rad "yaw,pitch;..." [hide]: a rider in the real bones of the game, with what the game draws just then, round the hips
+import sys,json; from kn2 import *; from real import bones,put; from stv import BR
+n=sys.argv[2]; I,D,JP,tex=unbin(f'{sys.argv[1]}/r_{n}.bin'); M,J=bones(sys.argv[3]); S=int(sys.argv[5]); rad=float(sys.argv[6]); V=[tuple(float(v) for v in q.split(',')) for q in sys.argv[7].split(';')]; a,b=(0,BR.get(n,(0,0))[1]); print(J['dr'],a,b); st=J['dr']['start']>0; I=I[a:] if st else I[:len(I)-b]
+D=dict(D); y=D['POSITION'][:,1]; u=J.get('up',[0,0,0]); print('up',u); P,N=put(D,M); K=[M[b_][:3,:3]@JP[b_]+M[b_][:3,3] for b_ in(11,14)]; c=(K[0]+K[1])/2; o=np.hstack([P0_.draw(P,N,I,D,tex,a_,b_,c,rad,S)[0] for P0_ in (pose,) for a_,b_ in V]); cv2.imwrite(sys.argv[4],cv2.cvtColor(o,cv2.COLOR_RGB2BGR),[1,92]); print(o.shape,list(J)[:9])

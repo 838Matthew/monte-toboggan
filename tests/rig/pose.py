@@ -61,7 +61,7 @@ def draw(P,N,I,D,tex,ry,rx,c,rad,S,mark=None,bg=(150,120,90),cull=False):
         i=I[t]; zz=w0*z[i[0]]+w1*z[i[1]]+w2*z[i[2]]; s=zb[y0:y1,x0:x1]; m&=zz>s
         if not m.any(): continue
         s[m]=zz[m]; W=np.stack([w0[m],w1[m],w2[m]],1); uv=W@T[i]; col=tex[np.clip((uv[:,1]*H).astype(int),0,H-1),np.clip((uv[:,0]*W_).astype(int),0,W_-1)].astype(float)
-        if C is not None: col*=np.sqrt(np.clip(W@C[i],0,1))
+        if C is not None: col*=np.clip(W@C[i],0,1)
         n=W@Q[i]; 
         if de>0: n=-n*0+n # back faces keep their normal, so they show as dark or odd
         sh=.45+.55*np.clip(n@l,0,1); col*=sh[:,None]

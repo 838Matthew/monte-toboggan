@@ -21,8 +21,10 @@ add = have & blue & ~wheel & (Y > -.24) & (m[..., 1] < 90) & (m[..., 0] < 128) &
 f = lambda q, r: np.asarray(Image.fromarray((q*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32)/255
 add = np.clip(f(add, 1.2)*1.5, 0, 1)*have; g = arch & (m[..., 1] < 90) & (L < 92)
 o = m.copy(); o[..., 0] = np.maximum(m[..., 0], add*255); o[..., 2] = m[..., 2]*(1-add)+add*np.clip(104+(L-L[have & blue].mean())*.35, 84, 140); o[..., 0] = np.where(g, 0, o[..., 0])
-bare = have & (((np.hypot(np.abs(X)-.288, Y-.026) < .047) & (Z > .80)) | ((np.abs(X) > .345) & (Y > .125) & (Y < .21)) | ((np.abs(X)/.066+np.abs(Y-.060)/.020 < 1.1) & (Z > .85)) | ((Y < -.150) & (Y > -.212) & (np.abs(Z-.0) > .885)) | ((Y < -.150) & (Y > -.212) & (Z < -.70) & (np.abs(X) > .372)))   # lamps, mirrors, badge and bumpers never take the colour
+bare = have & (((np.hypot(np.abs(X)-.288, Y-.026) < .047) & (Z > .80)) | ((np.abs(X) > .345) & (Y > .125) & (Y < .21)) | ((np.abs(X)/.066+np.abs(Y-.060)/.020 < 1.1) & (Z > .85)) | ((Y < -.150) & (Y > -.212) & (np.abs(Z-.0) > .885)) | ((Y < -.150) & (Y > -.212) & (np.abs(Z) > .70) & (np.abs(X) > .372)) | ((np.abs(X) > .28) & ((np.hypot(Z-.611, Y+.221) < .148) | (np.hypot(Z+.43, Y+.221) < .148))))   # lamps, mirrors, badge, bumpers and wheels never take the colour
 b2 = f(bare.astype(np.float32), .8); o[..., 0] *= 1-b2
+gash = have & (np.abs(X) > .26) & (Z < -.250) & (Z > -.325) & (Y > .185) & (Y < .270) & (m[..., 1] < 90)   # the black tear behind the rearmost side window
+g2 = np.clip(f(gash.astype(np.float32), .8)*1.3, 0, 1)*have*(m[..., 1] < 90); o[..., 0] = np.maximum(o[..., 0], g2*255); o[..., 2] = o[..., 2]*(1-g2)+110*g2
 # the back window: a quarter of it was taken for paint. Its outline, seen from behind (half of it, the other half is the same)
 hx = np.array([0, .143, .221, .264, .279]); top = np.interp(np.abs(X), hx, [.325, .319, .300, .243, .164]); low = np.interp(np.abs(X), hx, [.183, .180, .174, .167, .164])
 win = have & (Z < -.20) & (Z > -.62) & (Y < top) & (Y > low) & (np.abs(X) < .279); w = f(win.astype(np.float32), .8); o[..., 1] = np.maximum(o[..., 1], w*255); o[..., 0] *= 1-w

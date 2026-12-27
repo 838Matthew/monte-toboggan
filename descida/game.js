@@ -3355,7 +3355,7 @@ function sheetAt(v, c, r, i) { v.set(1 / c, 1 / r, (i % c) / c, 1 - (Math.floor(
 (function () {
   const L = new THREE.TextureLoader(), A = {};
   [['dust', 'fx_dust.webp', 3, 2, false], ['spl', 'fx_splint.webp', 3, 2, false], ['spk', 'fx_sparks.jpg', 3, 2, true], ['pet', 'fx_petals.webp', 4, 4, false]].forEach(([k, f, c, r, add]) => { const t = L.load('textures/' + f); t.encoding = THREE.sRGBEncoding; A[k] = { t, c, r, add }; (window.__early = window.__early || []).push(t); });
-  const N = 64, P = [];
+  const N = 88, P = [];
   for (let i = 0; i < N; i++) { const m = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, opacity: 0, map: A.dust.t }); const sp = new THREE.Sprite(m); sp.visible = false; sp.renderOrder = 5; scene.add(sp); P.push({ sp, m, life: 0, uv: sheetUV(m) }); }
   let pi = 0;
   function emit(k, x, y, z, o) {
@@ -3363,26 +3363,26 @@ function sheetAt(v, c, r, i) { v.set(1 / c, 1 / r, (i % c) / c, 1 - (Math.floor(
     if (!a.t.image) return q; q.m.map = a.t; sheetAt(q.uv, a.c, a.r, cell);
     q.m.blending = a.add ? THREE.AdditiveBlending : THREE.NormalBlending;
     q.sp.position.set(x, y, z); q.vx = o.vx || 0; q.vy = o.vy || 0; q.vz = o.vz || 0; q.g = o.g || 0; q.drag = o.drag || 0;
-    q.s0 = o.s0; q.s1 = o.s1; q.life = q.L = o.life; q.op = (o.op || 1) * (k === 'dust' && inMk(S.s, 0) ? 0.3 : 1); /* swept tiles in the market hall: hardly any dust, and it read as soot */ q.rot = Math.random() * 6.28; q.vr = o.vr || 0; q.k = k;
-    const dt0 = k !== 'spl'; q.m.depthTest = dt0; q.sp.renderOrder = dt0 ? 5 : 20; q.m.color.setHex(k === 'dust' ? (inMk(S.s, 0) ? 0xc8b49c : window.__todCur === 'night' ? 0x8a8070 : window.__todCur === 'gold' ? (FEEL.sun && FEEL.sun(S.s, S.x) > 0.5 ? 0xe6bf92 : 0x77747a) : 0xb09a7c) : k === 'pet' ? (window.__todCur === 'night' ? 0x8a84a0 : window.__todCur === 'gold' ? 0xf0dcc4 : 0xffffff) : 0xffffff);
+    q.s0 = o.s0; q.s1 = o.s1; q.life = q.L = o.life; q.op = (o.op || 1) * (k === 'dust' && inMk(S.s, 0) ? 0.3 : 1); /* swept tiles in the market hall: hardly any dust, and it read as soot */ q.rot = k === 'dust' ? (Math.random() - 0.5) * 0.7 : Math.random() * 6.28; q.vr = (o.vr || 0) * (k === 'dust' ? 0.35 : 1); q.fl = k === 'dust' ? 1.22 + Math.random() * 0.3 : 1; /* dust lies wide and low and keeps its lit side up; it was one round ball turned every way */ q.k = k;
+    const dt0 = k !== 'spl'; q.m.depthTest = dt0; q.sp.renderOrder = dt0 ? 5 : 20; q.m.color.setHex(k === 'dust' ? (inMk(S.s, 0) ? 0xc8b49c : window.__todCur === 'night' ? 0x82786a : window.__todCur === 'gold' ? (FEEL.sun && FEEL.sun(S.s, S.x) > 0.5 ? 0xf6cd9c : 0x9c8a75) : 0xc4ab8a) : k === 'pet' ? (window.__todCur === 'night' ? 0x8a84a0 : window.__todCur === 'gold' ? 0xf0dcc4 : 0xffffff) : 0xffffff);
     if (k === 'dust' && WETU.gWet.value > 0.3 && !inMk(S.s, 0)) { /* on a wet street nothing raises dust: the runners throw up a fine spray that catches the light and falls straight back */ q.m.color.setHex(window.__todCur === 'night' ? 0x9aaac2 : window.__todCur === 'gold' ? (FEEL.sun && FEEL.sun(S.s, S.x) > 0.5 ? 0xffe6c8 : 0xa4adba) : 0xd2dae2); q.op *= 0.5; q.life = q.L = o.life * 0.55; q.s1 *= 0.62; q.vy += 0.9; q.g = 4; }
-    q.sp.visible = true; q.m.rotation = q.rot; q.sp.scale.set(o.s0, o.s0, 1); return q;
+    q.sp.visible = true; q.m.rotation = q.rot; q.sp.scale.set(o.s0 * q.fl, o.s0 / q.fl, 1); return q;
   }
-  window.__pfxLow = (off, sl) => { const b = base(-1.0), q = emit('dust', b.x + b.nx * off, b.y + 0.14, b.z + b.nz * off, { cell: 2 + Math.floor(Math.random() * 4), vx: b.p.tx * S.v * 0.62 + b.nx * off * 1.4, vy: 0.35 + Math.random() * 0.3, vz: b.p.tz * S.v * 0.62 + b.nz * off * 1.4, drag: 0.8, s0: 0.3, s1: 0.9 + 0.5 * sl, life: 0.55 + Math.random() * 0.25, op: (night() ? 0.12 : 0.26) + 0.24 * sl, vr: (Math.random() - 0.5) * 1.2 }); return q; };
+  window.__pfxLow = (off, sl) => { const b = base(-1.0), q = emit('dust', b.x + b.nx * off, b.y + 0.14, b.z + b.nz * off, { vx: b.p.tx * S.v * 0.62 + b.nx * off * 1.4, vy: 0.35 + Math.random() * 0.3, vz: b.p.tz * S.v * 0.62 + b.nz * off * 1.4, drag: 0.8, s0: 0.3, s1: 0.9 + 0.5 * sl, life: 0.55 + Math.random() * 0.25, op: (night() ? 0.12 : 0.26) + 0.24 * sl, vr: (Math.random() - 0.5) * 1.2 }); return q; };
   let spA = 0; window.__pfxP = P; window.__pfxTick = function (dt) { if (WETU.gWet.value > 0.3 && S.state === 'run' && !(S.jy > 0) && S.v > 6 && !inMk(S.s, 0)) { spA += dt * S.v; while (spA > 1.1) { spA -= 1.1; window.__pfxLow((Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.14), clamp((S.v - 6) / 16, 0, 0.8)); } }
     for (const q of P) { if (q.life <= 0) continue; q.life -= dt; if (q.life <= 0) { q.sp.visible = false; continue; }
       const t = 1 - q.life / q.L; q.vy -= q.g * dt; const d = Math.max(0, 1 - q.drag * dt); q.vx *= d; q.vz *= d; q.vy *= q.g ? 1 : d;
       q.sp.position.x += q.vx * dt; q.sp.position.y += q.vy * dt; q.sp.position.z += q.vz * dt;
-      const e = 1 - Math.pow(1 - t, 3), sc = q.s0 + (q.s1 - q.s0) * e; q.sp.scale.set(sc, sc, 1);
+      const e = 1 - Math.pow(1 - t, 3), sc = q.s0 + (q.s1 - q.s0) * e; q.sp.scale.set(sc * q.fl, sc / q.fl * (q.k === 'dust' ? 1.1 : 1), 1);
       q.rot += q.vr * dt; q.m.rotation = q.rot;
       q.m.opacity = q.op * (t < 0.12 ? t / 0.12 : Math.pow(1 - (t - 0.12) / 0.88, q.k === 'pet' ? 0.6 : 1.4)); if (q.k === 'pet') { const cd = q.sp.position.distanceTo(camera.position), c1 = Math.min(1, Math.max(0, (cd - 2.2) / 2.2)); q.m.opacity *= c1 * c1; /* one drifting past the lens looked like a red hat */ } }
   };
   const night = () => window.__todCur === 'night';
   function base(dz) { const p = at(Math.max(0, S.s + (dz || 0)), {}); const nx = p.tz, nz = -p.tx; return { x: p.x + nx * S.x, y: p.y, z: p.z + nz * S.x, p, nx, nz }; }
   const FX = window.__pfx = {
-    puff(x, y, z, n, pw) { pw = pw || 0.7; for (let k = 0; k < n; k++) { const a = Math.random() * 6.28; emit('dust', x + Math.cos(a) * 0.3, y + 0.2, z + Math.sin(a) * 0.3, { cell: 2 + Math.floor(Math.random() * 4), vx: Math.cos(a) * 1.6 * pw, vy: 0.5 + Math.random() * 0.8, vz: Math.sin(a) * 1.6 * pw, drag: 2, s0: 0.5 * pw, s1: (1.6 + Math.random()) * pw, life: 0.7 + Math.random() * 0.4, op: night() ? 0.35 : 0.7, vr: (Math.random() - 0.5) * 0.8 }); } },
-    dust(n, pw, dz) { const b = base(dz == null ? -2.4 : dz); for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, r = 0.5 + Math.random() * 0.9;
-      emit('dust', b.x + Math.cos(a) * r, b.y + 0.55, b.z + Math.sin(a) * r, { cell: 2 + Math.floor(Math.random() * 4), vx: Math.cos(a) * pw * 1.5 + b.p.tx * S.v * 0.25, vy: 0.4 + Math.random() * 0.6, vz: Math.sin(a) * pw * 1.5 + b.p.tz * S.v * 0.25, drag: 1.6, s0: 0.9 * pw, s1: (2.3 + Math.random() * 1.2) * pw, life: 1.0 + Math.random() * 0.6, op: night() ? 0.4 : 0.75, vr: (Math.random() - 0.5) * 0.8 }); } },
+    puff(x, y, z, n, pw) { pw = pw || 0.7; n = Math.round(n * 1.7); for (let k = 0; k < n; k++) { const a = (k + Math.random()) / n * 6.28, f = 0.5 + Math.random() * 0.9; emit('dust', x + Math.cos(a) * 0.3 * f, y + 0.16 + Math.random() * 0.12, z + Math.sin(a) * 0.3 * f, { vx: Math.cos(a) * 2.3 * pw * f, vy: 0.25 + Math.random() * 0.7, vz: Math.sin(a) * 2.3 * pw * f, drag: 2.4, s0: 0.6 * pw, s1: (1.9 + Math.random() * 1.3) * pw, life: 0.75 + Math.random() * 0.7, op: (night() ? 0.42 : 0.8) * (0.6 + Math.random() * 0.4), vr: (Math.random() - 0.5) * 0.8 }); } },
+    dust(n, pw, dz) { const b = base(dz == null ? -2.4 : dz); n = Math.round(n * 1.8); for (let k = 0; k < n; k++) { const a = (k + Math.random()) / n * 6.28, r = 0.35 + Math.random() * 1.0;
+      emit('dust', b.x + Math.cos(a) * r, b.y + 0.3 + Math.random() * 0.2, b.z + Math.sin(a) * r, { vx: Math.cos(a) * pw * 1.5 + b.p.tx * S.v * 0.25, vy: 0.4 + Math.random() * 0.6, vz: Math.sin(a) * pw * 1.5 + b.p.tz * S.v * 0.25, drag: 1.6, s0: 0.9 * pw, s1: (2.5 + Math.random() * 1.5) * pw, life: 0.9 + Math.random() * 0.9, op: (night() ? 0.42 : 0.8) * (0.6 + Math.random() * 0.4), vr: (Math.random() - 0.5) * 0.8 }); } },
     hit(pw, side) { const b = base(0.2), sx = b.x + b.nx * (side || 0) * 1.15, sz = b.z + b.nz * (side || 0) * 1.15;
       emit('spl', sx, b.y + 1.0, sz, { cell: 3 + Math.floor(Math.random() * 3), s0: 0.5, s1: 1.1 + pw * 0.6, life: 0.42, vx: b.p.tx * S.v * 0.8, vz: b.p.tz * S.v * 0.8, vy: 0.5, vr: (Math.random() - 0.5) * 2 });
       FX.dust(Math.min(4, 1 + Math.round(pw * 2)), 0.6 + pw * 0.3, -1.6);

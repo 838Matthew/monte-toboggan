@@ -65,7 +65,7 @@
   const latest = async () => { try { return parse(new TextDecoder().decode(await grab(base + 'offline.js?new=' + Date.now(), { cache: 'no-store' }))); } catch (_) { return null; } };
   const main = async () => {
     if (!('serviceWorker' in navigator) || !self.caches || !window.isSecureContext || !F) return; navigator.serviceWorker.register('sw.js').catch(() => {}); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    const full = !!(await caches.match(base + '__done', { cacheName: V })), first = !ls.g('mtGuide'); await home(); await wait(500);
+    const full = !!(await caches.match(base + '__done', { cacheName: V })), first = !ls.g('mtGuide'); do { await home(); await wait(500); } while (!atHome()); /* somebody who has just opened a menu is not interrupted */
     if (app) { if (!full) saving(); } else if (first && kind !== 'desk') guide();
     while (ov && !app) await wait(500); /* in a browser tab the save waits until the card is put away */
     let r = await latest(); while (!r && !full) { st.msg = 'Waiting for signal'; paint(); await Promise.race([wait(20000), new Promise((z) => addEventListener('online', z, { once: true }))]); st.msg = ''; r = await latest(); } const mine = { v: V, files: F, sums: H, sizes: KB, raw: null }; if (!mine.raw) { mine.raw = r && r.v === V ? r.raw : (await caches.match(base + 'offline.js', { cacheName: V }).then((x) => x && x.text()).catch(() => null)); }

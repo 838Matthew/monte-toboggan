@@ -47,7 +47,16 @@ for k_,v_ in add.items(): D[k_]=np.vstack([D[k_],np.asarray(v_).round().astype(D
 # the skin of her legs that the breadth covers goes to the front of the list, the breadth itself to the end: sitting, the game draws all but the breadth, standing, all but that skin (Limbs.breadth)
 hid=np.zeros(len(I),bool); py=P[I][...,1]
 for s,o_ in legs.items(): S=o_['S'][I]; mx=S[...,0] if s=='L' else cyl.WD-1-S[...,0]; k=np.zeros(len(I),bool); k[o_['keep']]=True; hid|=k&(ck==0)&(mx.min(1)>38)&(mx.max(1)<288)&(py.min(1)>-.60)
-hid|=prof.web|prof.under; print('threads',int(prof.web.sum())); I=np.vstack([I[hid],I[~hid],F+nv]); print('Limbs.breadth',int(hid.sum()),len(F),'of',len(I)); write(OUT,'sofia',J0,I,D,tex); print('skirt',len(q),len(F))
+hid|=prof.web|prof.under
+# sitting, the threads between hem and calf are still needed, or the hem is in rags: they become a strip of the same white cloth, drawn up to the hem
+w_=prof.web; Tw=I[w_]; X0=D['POSITION'][:nv].astype(float); key=np.round(X0/1e-5).astype(int); _,wid=np.unique(key,axis=0,return_inverse=True); wid=wid.reshape(-1); firm=np.zeros(wid.max()+1,bool); firm[wid[I[(ck==2)&~w_].reshape(-1)]]=True
+vs=np.unique(Tw); anc=np.nonzero((cl==2)&firm[wid]&(P[:,1]<-.2))[0]; anc=anc[np.isin(wid[anc],wid[vs])] if np.isin(wid[anc],wid[vs]).sum()>40 else anc; dd,ii=cKDTree(X0[anc]).query(X0[vs],k=5); g_=1/(dd+.004)**2; g_/=g_.sum(1,keepdims=True); A0=anc[ii]
+PULL=float(__import__('os').environ.get('PULL','.3')); mid=np.einsum('nk,nkj->nj',g_,X0[A0]); fx=firm[wid[vs]]&(cl[vs]==2); p_=np.where(fx[:,None],X0[vs],mid+(X0[vs]-mid)*PULL); lw=cv2.GaussianBlur(tex.astype('f4').mean(2),(0,0),5)[y0,x0]; lc=np.einsum('nk,nk->n',g_,lw[A0]); c_=np.clip(lc/spot,.6,1)**2.1*np.einsum('nk,nk->n',g_,D['COLOR_0'][:nv][:,0].astype(float)[A0]); n_=np.einsum('nk,nkj->nj',g_,D['NORMAL'][:nv].astype(float)[A0]); n_/=np.linalg.norm(n_,axis=1,keepdims=True)+1e-9
+near=A0[:,0]; more=dict(POSITION=p_,NORMAL=n_,TEXCOORD_0=np.tile([(sx+.5)/H,(sy+.5)/H],(len(vs),1)),JOINTS_0=D['JOINTS_0'][near],WEIGHTS_0=D['WEIGHTS_0'][near],COLOR_0=np.repeat(np.clip(c_.reshape(-1,1),0,255),D['COLOR_0'].shape[1],1))
+if D['COLOR_0'].shape[1]==4: more['COLOR_0'][:,3]=255
+n1=len(D['POSITION']); mp=np.full(nv,-1); mp[vs]=n1+np.arange(len(vs)); Tw=mp[Tw]
+for k_,v_ in more.items(): D[k_]=np.vstack([D[k_],np.asarray(v_).round().astype(D[k_].dtype) if D[k_].dtype.kind=='u' else np.asarray(v_).astype(D[k_].dtype)])
+print('strip',len(Tw),'firm',int(fx.sum()),'of',len(vs)); I=np.vstack([Tw,I[hid&~w_],I[~hid],F+nv]); print('Limbs.breadth',len(Tw)+int((hid&~w_).sum()),len(F),'of',len(I)); write(OUT,'sofia',J0,I,D,tex); print('skirt',len(q),len(F))
 if __import__('os').environ.get('DBG'):
     np.set_printoptions(precision=2,suppress=True,linewidth=200)
     for i in(2,3,4,6,8):

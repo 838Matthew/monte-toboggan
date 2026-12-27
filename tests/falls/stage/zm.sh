@@ -1,0 +1,3 @@
+# zm.sh PORT OUT cols width "nx,ny,fov" ... : closer looks from where the camera is now (nx, ny: place in the picture, -1..1, up = 1)
+P=$1; O=$2; C=$3; W=$4; shift 4; curl -s -X POST localhost:$P/eval --data "(() => { window.__FA = null; const T = window.THREE || __g.THREE; __cam.updateMatrixWorld(); const c = __cam.clone(); c.updateMatrixWorld(); window.__ZM = (x, y, f) => { const v = new T.Vector3(x, y, 0.5).unproject(c); return [c.position.x, c.position.y, c.position.z, v.x, v.y, v.z, f]; }; return 'zm ' + c.fov.toFixed(1); })()"; echo
+A=(); for q in "$@"; do A+=("__ZM($q)"); done; timeout 100 python3 lka.py $P $O $C $W "${A[@]}"; curl -s -X POST localhost:$P/eval --data "window.__FA=null" >/dev/null

@@ -176,7 +176,9 @@ window.STAGED = (THREE, X) => {
   /* a tap winds it on like an old film, eight times as fast (game.js, updateRag) */
   function skip() { if (!A.on || A.fast || A.t > A.T.end - 0.4) return false; A.fast = true; return true; }
   const hatAt = (t) => { if (A.on && A.sk.hat) A.sk.hat(A, t); };
-  Object.assign(A, { swept: (s) => A.on === 1 && s > A.z0 && s < A.z1, skip, shot: () => A.sk.shot(A), shade, begin, end, tick, sample, keep, back, cam, hatAt, place, all,
+  /* what the sketches bring with them (a palm, a banana skin, a frying pan) is made while the loading card is still up, and drawn once behind it. Otherwise the phone would have to prepare it at the very moment of the blow, and stop */
+  const early = () => { const g = new THREE.Group(); for (const k of A.list) if (k.warm) { try { for (const o of k.warm()) if (o && !o.parent) { o.userData.was = o.visible; o.visible = true; g.add(o); } } catch (_) { /* made when it is needed */ } } return g; }, away2 = (g) => { X.scene.remove(g); for (const o of g.children.slice()) { o.visible = o.userData.was; g.remove(o); } };
+  Object.assign(A, { early, putAway: away2, swept: (s) => A.on === 1 && s > A.z0 && s < A.z1, skip, shot: () => A.sk.shot(A), shade, begin, end, tick, sample, keep, back, cam, hatAt, place, all,
     K: { move, moment, lane, debris, throwBits, hoop, V, Q, PI, cl, mix, ss, E, val, pose, toss, spot, down, rise, eul, solid, aim, prop, strawHat, hatOn, clear, J, SH, joints: { HL, HR, SL, SR, HD, EL, HL2, ER, HR2, KL, AL, KR, AR }, b2: LB.both, turned: (p, k) => { const o = {}; for (const n in p) o[n] = p[n]; for (const n in k) o[n] = k[n].map((v, i) => v + ((p[n] || [0, 0, 0])[i] || 0)); return o; }, LB, S, X, W } });
   for (const f of window.FALLS || []) A.list.push(f(THREE, A)); return A;
 };

@@ -1,0 +1,2 @@
+# my own film stages give way (nice) so a real-time sound recording is not disturbed
+for q in $(pgrep -f "csd.js"); do for c in $q $(pgrep -P $q); do renice -n 15 -p $c >/dev/null 2>&1; for d in $(pgrep -P $c); do renice -n 15 -p $d >/dev/null 2>&1; for e in $(pgrep -P $d); do renice -n 15 -p $e >/dev/null 2>&1; for t in /proc/$e/task/*; do renice -n 15 -p $(basename $t) >/dev/null 2>&1; done; done; done; done; done; ps -eo ni,comm | sort | uniq -c | sort -rn | head -5

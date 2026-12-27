@@ -29,7 +29,7 @@ window.RIDERS = (THREE, LB, X) => { // X: { S: the state of the ride, say: plays
   /* whose voice, and how high: men and women have recordings of their own (tests/audio/voices.py) */
   const VO = { sofia: ['f', 1.04], ricardo: ['m', 1], matilde: ['f', 1.15], agostinho: ['m', 0.84], tomas: ['m', 0.93], amelia: ['f', 0.86] };
   const HANDUP = { ricardo: -0.55, agostinho: -0.4, tomas: -0.2, amelia: -0.2 }; /* how far the hands open when an arm is up */
-  const make = (nm, i, mesh, G, fc) => { const B = {}; mesh.skeleton.bones.forEach((b) => { B[b.name] = b; }); const lm = new LB.Limbs(G, B, 'rider'); lm.skirt = SKIRT[nm]; lm.hx = HANDUP[nm] || 0; const pose = {}, tmp = {}; let t = i * 1.7 + 0.4, pn = 0;
+  const make = (nm, i, mesh, G, fc) => { const B = {}; mesh.skeleton.bones.forEach((b) => { B[b.name] = b; }); const lm = new LB.Limbs(G, B, 'rider'); lm.skirt = SKIRT[nm]; if (nm === 'sofia') lm.breadth = [mesh.geometry, 2132, 5104]; /* skin behind her knees first in the list, the back of her dress last (tests/rig/skirt.py prints both) */ lm.hx = HANDUP[nm] || 0; const pose = {}, tmp = {}; let t = i * 1.7 + 0.4, pn = 0;
     // the head carries hat and mask
     const hat = new THREE.Group(), hpv = new THREE.Group(), hM = new THREE.Matrix4(); hpv.matrixAutoUpdate = false; hpv.add(hat); G.add(hpv); let hM0 = null; const follow = () => { G.updateWorldMatrix(true, false); B.head.updateWorldMatrix(true, false); hM.copy(G.matrixWorld).invert().multiply(B.head.matrixWorld); if (!hM0) hM0 = hM.clone().invert(); hpv.matrix.copy(hM).multiply(hM0); hpv.matrixWorldNeedsUpdate = true; }; follow();
     const add = (k, x, y, z) => { const v = pose[k] || (pose[k] = [0, 0, 0]); v[0] += x; v[1] += y; v[2] += z; };

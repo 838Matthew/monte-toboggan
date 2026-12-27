@@ -1,7 +1,7 @@
 # field.py [scale]: a lining for the shirt that has the shirt's own shape. Round every arm and round the body: how far out is the cloth at this height and in this direction? Where the cloth is missing the distance is filled in smoothly from its neighbours.
 s=open('/tmp/crew/arm.py').read(); i=s.index("for u,f,hh,sz in"); exec(s[:i].replace("range(1,7)","range(1,12)").replace("rg<7,WR","rg<7,WR")); i=s.index("def pose_"); j=s.index("o=[]"); exec(s[i:j])
 uv=D['TEXCOORD_0']; H_,W_=tex.shape[:2]; col=tex[np.clip((uv[:,1]*H_).astype(int),0,H_-1),np.clip((uv[:,0]*W_).astype(int),0,W_-1)].astype(float); N0=N.copy()
-SC=.985; DEEP=.88
+SC=.992; DEEP=.9
 def fld(tt,an,rr,T_,A_n,ht,ha,thr):
     al=np.arange(A_n)/A_n*2*np.pi; G=np.zeros((len(T_),A_n)); S=np.zeros_like(G)
     for a_,t0 in enumerate(T_):
@@ -14,6 +14,22 @@ def fld(tt,an,rr,T_,A_n,ht,ha,thr):
     q=(~ok).astype(float); g=q.copy() # 1 where the cloth is missing, falling to 0 three cells away
     for _ in range(3): g=np.maximum(g,np.max([np.roll(g,1,1),np.roll(g,-1,1),np.vstack([g[:1],g[:-1]]),np.vstack([g[1:],g[-1:]])],0)-.34)
     return Z,ok,DEEP+(SC-DEEP)*np.clip(g,0,1)
+def bare(T_,A_n,tt,an,F): # is there really cloth over each point of the grid? 1 = no
+    n=3; Tf=np.interp(np.linspace(0,len(T_)-1,(len(T_)-1)*n+1),np.arange(len(T_)),T_); M=A_n*n; cov=np.zeros((len(Tf),M),bool)
+    for a_,b_,c_ in F:
+        u=np.array([an[a_],an[b_],an[c_]]); u=u[0]+(u-u[0]+np.pi)%(2*np.pi)-np.pi; v=np.array([tt[a_],tt[b_],tt[c_]]); i0,i1=np.searchsorted(Tf,[v.min()-1e-9,v.max()+1e-9]); j0=int(np.ceil(u.min()/(2*np.pi)*M)); j1=int(np.floor(u.max()/(2*np.pi)*M))+1
+        if i0>=i1 or j0>=j1: continue
+        Y,X=np.meshgrid(Tf[i0:i1],np.arange(j0,j1)*2*np.pi/M,indexing='ij'); d=(u[1]-u[0])*(v[2]-v[0])-(u[2]-u[0])*(v[1]-v[0])
+        if abs(d)<1e-14: continue
+        p=((X-u[0])*(v[2]-v[0])-(u[2]-u[0])*(Y-v[0]))/d; q=((u[1]-u[0])*(Y-v[0])-(X-u[0])*(v[1]-v[0]))/d; k=(p>=-.02)&(q>=-.02)&(p+q<=1.02); ii,jj=np.where(k); cov[ii+i0,(jj+j0)%M]=True
+    b=(~cov).astype(float); g=np.zeros((len(T_),A_n))
+    for i in range(len(T_)):
+        for j in range(A_n): r=np.arange(max(0,i*n-n),min(len(Tf),i*n+n+1)); g[i,j]=b[np.ix_(r,np.arange(j*n-n,j*n+n+1)%M)].max()
+    return g
+def sink(g): # flush where bare, sunk where there is cloth
+    g=g.copy()
+    for _ in range(2): g=np.maximum(g,np.max([np.roll(g,1,1),np.roll(g,-1,1),np.vstack([g[:1],g[:-1]]),np.vstack([g[1:],g[-1:]])],0)-.5)
+    return DEEP+(SC-DEEP)*np.clip(g,0,1)
 def at_(Z,T_,tt,an):
     A_n=Z.shape[1]; a=(an/(2*np.pi)*A_n)%A_n; a0=np.floor(a).astype(int); fa=a-a0; t=np.clip(np.interp(tt,T_,np.arange(len(T_))),0,len(T_)-1.001); t0=t.astype(int); ft=t-t0
     return (Z[t0,a0%A_n]*(1-fa)+Z[t0,(a0+1)%A_n]*fa)*(1-ft)+(Z[t0+1,a0%A_n]*(1-fa)+Z[t0+1,(a0+1)%A_n]*fa)*ft
@@ -33,7 +49,7 @@ rag=np.interp(np.minimum(rg,12),[0,4,9],[1.,1.,0.]); ragn=np.interp(np.minimum(r
 for u,f,hh,sz in (('bone_7','bone_8','bone_9',-1),('bone_14','bone_15','bone_16',1)):
     pu,pf,ph=[rest[ix[k]] for k in (u,f,hh)]; armw=full[:,ix[u]]+full[:,ix[f]]+full[:,ix[hh]]; rr,tt,dr,c0=axis(P0,pu,pf,ph)
     ex=np.array([1.,0,0]); ez=np.array([0,0,1.]); an=np.arctan2(dr@ez,dr@ex)
-    T_=np.linspace(0,1.86,18); A_n=16; sel=(armw>.75)&(rg>2)&(tt>.01)&(rr<.07); Z,ok,SK=fld(tt[sel],an[sel],rr[sel],T_,A_n,.055,.22,1.2); print(u,'filled',(~ok).mean().round(2),Z.mean(1).round(3))
+    T_=np.linspace(0,1.86,20); A_n=18; sel=(armw>.75)&(rg>2)&(tt>.01)&(rr<.07); Z,ok,SK=fld(tt[sel],an[sel],rr[sel],T_,A_n,.055,.22,1.2); Fk=I[keep]; Fk=Fk[(armw[Fk]>.5).all(1)&(tt[Fk]>=0).all(1)]; g_=bare(T_,A_n,tt,an,Fk); SK=sink(g_); print(u,'bare',(g_>0).mean().round(2),'filled',(~ok).mean().round(2),Z.mean(1).round(3))
     v=[];fu=[];vf=[]
     for r in range(-2,len(T_)):
         t=T_[max(r,0)]; w=np.zeros(40); k=(armw>.8)&(np.abs(tt-t)<.12); m=full[k][:,[ix[u],ix[f],ix[hh]]].mean(0) if k.sum() else np.array([1.,0,0]); w[[ix[u],ix[f],ix[hh]]]=m/m.sum(); d1=(pf-pu); d2=(ph-pf); c=pu+d1*min(t,1)+d2*max(t-1,0); 
@@ -43,8 +59,8 @@ for u,f,hh,sz in (('bone_7','bone_8','bone_9',-1),('bone_14','bone_15','bone_16'
             a=k/A_n*2*np.pi; dd=ex*np.cos(a)+ez*np.sin(a); dd=dd-ax*(dd@ax); dd/=np.linalg.norm(dd); e_=dd*Z[max(r,0),k]*(1 if r>=0 else .92 if r==-1 else .1); v.append(c+e_*SK[max(r,0),k]); vf.append(c+e_); fu.append(w)
     GN=grid(v,fu,A_n,vf)[2:]
     k=np.where((armw>.5)&(ragn>0)&(tt>.0)&(tt<1.8))[0]; lim=at_(Z,T_,tt[k],an[k])*1.0; e_=np.clip((armw[k]-.5)/.3,0,1); s_=rag[k]*e_; far=np.abs(rr[k]/lim-1); print(' laid',len(k),'off by',np.percentile(far,[50,90,99]).round(2)); lay(k,s_,c0[k]+dr[k]*lim[:,None],nat(GN,T_,tt[k],an[k]),ragn[k]*e_)
-armw=full@isF; YY=np.linspace(.056,.262,14); A_n=24; q=(armw<.25)&(rg>2)&(P0[:,1]>.03)&(P0[:,1]<.285); x0=-.008; an=np.arctan2(P0[:,2],P0[:,0]-x0); rr=np.hypot(P0[:,2],P0[:,0]-x0); q&=(rr>.05)
-Z,ok,SK=fld(P0[q,1],an[q],rr[q],YY,A_n,.009,.13,1.2); print('body filled',(~ok).mean().round(2),(Z.min(1)).round(3),Z.max(1).round(3)); tors=~isF.copy(); wt=full.copy(); wt[:,~tors]=0; v=[];fu=[];vf=[]
+armw=full@isF; YY=np.linspace(.056,.262,20); A_n=32; q=(armw<.25)&(rg>2)&(P0[:,1]>.03)&(P0[:,1]<.285); x0=-.008; an=np.arctan2(P0[:,2],P0[:,0]-x0); rr=np.hypot(P0[:,2],P0[:,0]-x0); q&=(rr>.05)
+Z,ok,SK=fld(P0[q,1],an[q],rr[q],YY,A_n,.009,.13,1.2); Fk=I[keep]; Fk=Fk[(armw[Fk]<=.5).all(1)&(rr[Fk]>.045).all(1)]; g_=bare(YY,A_n,P0[:,1],an,Fk); SK=sink(g_); SK=np.minimum(SK,np.interp(YY,[.218,.238],[1.,.93])[:,None]); cap=np.interp(YY,[.2,.225,.262],[.2,.1,.06])[:,None]/(np.abs(np.sin(np.arange(A_n)/A_n*2*np.pi))[None]+1e-6); SK=np.minimum(SK,cap/Z); print('body bare',(g_>0).mean().round(2),'filled',(~ok).mean().round(2),(Z.min(1)).round(3),Z.max(1).round(3)); tors=~isF.copy(); wt=full.copy(); wt[:,~tors]=0; v=[];fu=[];vf=[]
 for r,y in enumerate(np.r_[YY,.268]):
     k=(np.abs(P0[:,1]-min(y,.262))<.011)&(armw<.3)&(rg>1); w=wt[k].mean(0); o_=np.argsort(-w)[:3]; w2=np.zeros(40); w2[o_]=w[o_]/w[o_].sum()
     for k in range(A_n): a=k/A_n*2*np.pi; R=Z[min(r,len(YY)-1),k]*(1 if r<len(YY) else .1); q=SK[min(r,len(YY)-1),k]; vf.append([x0+np.cos(a)*R,y,np.sin(a)*R]); v.append([x0+np.cos(a)*R*q,y,np.sin(a)*R*q]); fu.append(w2)

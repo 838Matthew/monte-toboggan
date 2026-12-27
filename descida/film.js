@@ -7,7 +7,7 @@
    A wipeout is one single shot from the moment they hit something: the camera stands where the sketch is played (act.js) and films the sketch, with the great blow in slow motion. Before that you see them from behind, as you did.
    The best moment (a big jump, an overhead kick, a stall sent flying) is kept in the same way: when it happens, two seconds before it and three after it are put aside, unless something better has been put aside already. It is filmed from far enough away to see the whole of everybody: no faces close up. */
 window.FILM = (() => {
-  const T = window.THREE, K = 11, FPS = 30, KEEP = 1.75, MAX = 330, FW = 864, FH = 1536;
+  const T = window.THREE, K = 11, FPS = 30, KEEP = 1.75, MAX = 396 /* the longest sketch is 10.6 s */, FW = 864, FH = 1536;
   let H = null, S = null;
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k;
 

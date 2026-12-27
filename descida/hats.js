@@ -28,7 +28,7 @@ window.HATS = (THREE) => {
   const fluff = (geo, amp) => { const P = geo.attributes.position, N = geo.attributes.normal; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = Math.sin(x * 31 + y * 17) * Math.sin(y * 29 + z * 23) * Math.sin(z * 37 + x * 13), k = amp * (n + 0.35 * Math.sin(x * 71 + z * 67 + y * 59)); P.setXYZ(i, x + N.getX(i) * k, y + N.getY(i) * k, z + N.getZ(i) * k); } geo.computeVertexNormals(); return geo; };
   const ribbon = (r, y, h, c, tilt) => mesh(turn([[r, y], [r + 0.012, y + h * 0.5], [r, y + h]], { u: 10, nv: 4, warp: tilt }), mat(c, felt()));
   const H = {
-    boater: (g) => { const s = mat(0xe6cd86, straw());
+    boater: (g) => { const s = mat(0xd2b46c, straw());
       g.add(mesh(turn([[1.0, -0.035], [1.35, -0.04], [1.6, -0.035], [1.655, 0], [1.6, 0.035], [1.3, 0.03], [1.05, 0.03]], { u: 21, v: 3, nv: 14 }), s), mesh(turn([[1.045, 0], [1.03, 0.3], [1.015, 0.66], [0.98, 0.745], [0.9, 0.765], [0.5, 0.77], [0.002, 0.77]], { u: 17, v: 3, nv: 22 }), s), ribbon(1.055, 0.03, 0.25, 0x1b2740));
       const bow = mat(0x1b2740, felt()); for (const k of [-1, 1]) { const b = mesh(new THREE.SphereGeometry(0.16, 12, 8), bow, 1.08, 0.155, k * 0.15); b.scale.set(0.35, 0.62, 1); b.rotation.x = k * 0.12; g.add(b); } const kn = mesh(new THREE.SphereGeometry(0.065, 10, 8), bow, 1.115, 0.155, 0); g.add(kn); },
     sun: (g) => { const s = mat(0xf0dfae, straw()), wave = (p, a) => { const r = Math.hypot(p.x, p.z), k = smooth(1.1, 2.3, r); p.y += k * (0.09 * Math.sin(a * 3 + 0.6) + 0.045 * Math.sin(a * 5 + 2)) - k * 0.1 * Math.abs(Math.sin(a)); };

@@ -14,7 +14,7 @@ old=next(p for p in parts if p[0]==ip[0]); chk=planes(delta(q)); assert len(chk)
 n=next(p for p in parts if p[0]==io_[0]); new=planes(delta(np.round((octa(N)+1)*1023.5).astype(np.int32))); assert len(new)==len(n[1]); n[1]=new
 head=json.dumps(H,separators=(',',':')).encode(); body=struct.pack('<I',len(head))+head+b''.join(p[1] for p in parts); c=zlib.compressobj(9,zlib.DEFLATED,-15,9); z=c.compress(body)+c.flush(); open(sys.argv[3],'wb').write(struct.pack('<4sII',b'MTM1',len(z),len(body))+z+im); print(len(b),'->',12+len(z)+len(im))
 L=np.load('/tmp/crew/lining.npz'); V,F=L['V'],L['F']; out=[]; pts=[]; nrs=[]; o=0
-for M,R in ((16,20),(16,20),(24,15)):
+for M,R in ((18,22),(18,22),(32,21)):
     v=V[o:o+M*R].reshape(R,M,3); f=F[o:o+M*R:M]; nr=L['N'][o:o+M*R].reshape(R,M,3); o+=M*R; q=v[R//2]; p=v[R//2-1]; s=0
     for i in range(M): k=(i+1)%M; nn=np.cross(q[i]-p[i],q[k]-p[i]); s+=nn@(q[i]-q.mean(0))
     if s<0: v=v[:,::-1]; nr=nr[:,::-1]

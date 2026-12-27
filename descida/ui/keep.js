@@ -65,7 +65,7 @@
     if (!full && r && r.v !== V && num(r.v) > num(V)) { /* a newer one came out while this page was open: save that one instead */ } else if (mine.raw) {
       st.quiet = full; if (await save(mine)) { st.done = true; st.p = 1; if (!full) { small(1, '\u2713 Ready offline', '#a8f0b4'); if (app && ov) saved(); setTimeout(() => bar.classList.add('off'), 9000); setTimeout(() => bar.remove(), 10000); }
         for (const k of await caches.keys()) if (k.startsWith(PRE + 'v') && num(k) < num(V)) caches.delete(k); } }
-    if (r && num(r.v) > num(V)) { st.quiet = true; bar.remove(); if (await save(r)) { st.quiet = false; small(1, 'Update ready for next time', '#a8f0b4'); setTimeout(() => bar.remove(), 9000); } } };
+    if (r && num(r.v) > num(V)) { st.quiet = true; bar.remove(); if (await save(r)) { st.quiet = false; small(1, SHELL.renew(r.v, () => atHome() && !ov && D.visibilityState === 'visible') ? 'New version ready' : 'Update ready for next time', '#a8f0b4'); setTimeout(() => bar.remove(), 9000); } } };
   window.__keep = { guide, saving, saved, kind, app, st, close };
   if (/github\.io$/.test(location.hostname) || test) main();
 })();

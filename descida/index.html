@@ -7,8 +7,12 @@
 try{ if(parent!==self&&parent.SHELL){ parent.SHELL.stale(); window.stop() } }catch(e){}
 /* If the browser throws the page away (a phone short of memory does this without any warning) the mark below is still there at the next start. The game then opens lighter by itself: smaller pictures the first time, and plainer drawing too if that was not enough. Leaving, closing or switching away takes the mark off, so only a real failure counts. */
 (function(){ try { var S=sessionStorage, L=localStorage, K='mtAlive', mark=function(){ try{ S.setItem(K,'1') }catch(e){} }, off=function(){ try{ S.removeItem(K) }catch(e){} };
-  if(S.getItem(K)){ var n=Math.min(2,+(S.getItem('mtEasy')||0)+1), d=(L.getItem('mtDied')||'').split(',').filter(function(t){return Date.now()-t<864e5}); S.setItem('mtEasy',n); d.push(Date.now()); L.setItem('mtDied',d.slice(-5).join(',')); if(d.length>1) L.setItem('mtLite',Date.now()+7*864e5) }
+  /* what stopped it, and where in the game (ui/shell.js keeps mtAt up to date), is written down for the card "How it runs here" */
+  self.mtStop=function(k){ try{ var now=Date.now(), n=Math.min(2,+(S.getItem('mtEasy')||0)+1), d=(L.getItem('mtDied')||'').split(',').filter(function(t){return now-t<864e5}), w=[]; S.setItem('mtEasy',n); d.push(now); L.setItem('mtDied',d.slice(-5).join(',')); if(d.length>1) L.setItem('mtLite',now+7*864e5); try{ w=JSON.parse(L.getItem('mtWhy')||'[]') }catch(e){} w.unshift([now,k,S.getItem('mtAt')||'']); L.setItem('mtWhy',JSON.stringify(w.slice(0,6))) }catch(e){} };
+  if(L.getItem('mtFix')!=='75'){ L.setItem('mtFix','75'); L.removeItem('mtLite'); L.removeItem('mtDied'); S.removeItem('mtEasy'); S.removeItem(K) } /* v75 needs less: a phone that had been put on the light version starts afresh */
+  if(S.getItem(K)) self.mtStop('page closed');
   if(document.visibilityState==='visible') mark(); addEventListener('pagehide',off); addEventListener('pageshow',function(e){ if(e.persisted) location.reload() }); document.addEventListener('visibilitychange',function(){ document.visibilityState==='visible'?mark():off() }) } catch(e){} })();
+try{ if(sessionStorage.getItem('mtTrav')) document.documentElement.className='tv' }catch(e){} /* on the way to another part of town: paper, not night, behind everything */
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Monte Toboggan Run</title>

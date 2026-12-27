@@ -5,3 +5,7 @@
   addEventListener('pointerup', () => { if (!q) return; if (w) on(); const o = q; q = null; off(o, Math.max(30, 140 - (performance.now() - t))); }, { capture: true, passive: true });
   addEventListener('pointercancel', () => { if (!q) return; clearTimeout(w); w = 0; const o = q; q = null; off(o, 0); }, { capture: true, passive: true });
   document.addEventListener('touchstart', () => {}, { passive: true }); /* without a listener an iPhone does not show :active at all */ })();
+/* Safari enlarges the page at a double tap, whatever the page says about it, when the phone was too busy to hear the first tap (level 52 came up twice its size after someone had tapped the waiting card). So a quick second tap anywhere but on a button is swallowed, and so is a pinch. If it ever happens all the same, ui/shell.js puts the picture back to its own size */
+(() => { let t = -1e9; const no = (e) => { if (e.cancelable) e.preventDefault(); }, o = { passive: false, capture: true };
+  for (const k of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(k, no, o);
+  document.addEventListener('touchend', (e) => { const n = e.timeStamp, f = n - t; t = n; if (f < 450 && !(e.target.closest && e.target.closest('button,a,input,label,.tap'))) no(e); }, o); })();

@@ -27,7 +27,7 @@ button.sr:active b,button.sr.pr b{color:#a4411e}
 .rp div{padding:11px 12px 10px;border-radius:12px;background:rgba(214,190,140,.26);border:1px solid rgba(176,132,62,.3)}
 .rp b{display:block;font:700 25px/1 Playfair,Georgia,serif;font-variant-numeric:lining-nums;color:var(--k-ink)}.rp small{display:block;margin-top:5px;font:700 11.5px/1.25 Nunito,system-ui;color:#75674f}
 .rl{width:100%;border-collapse:collapse;font:700 12.5px Nunito,system-ui;color:#4a4636;font-variant-numeric:tabular-nums}.rl th{font:800 10.5px Nunito,system-ui;letter-spacing:.06em;color:#8a7446;text-align:right;padding:0 0 5px}.rl td{text-align:right;padding:5px 0;border-top:1px solid rgba(176,132,62,.28)}.rl th:first-child,.rl td:first-child{text-align:left}
-.rn+.rl,.rl+.rl{margin-top:16px} .rn{margin:12px 0 2px;font:600 12.5px/1.4 Nunito,system-ui;color:#75674f}
+.rn+.rl,.rl+.rl{margin-top:16px} .rn{margin:12px 0 2px;font:600 12.5px/1.4 Nunito,system-ui;color:#75674f} .rn.mk{margin:0;padding:12px 0 6px;border-top:1px solid rgba(176,132,62,.34);text-align:center}
 #setC.sub h2{font-size:24px}
 /* a short screen keeps its text readable and scrolls inside the card; tablets get the same card, larger */
 @media (max-height:720px){.sr{min-height:50px;padding:6px 0}#setRows{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:14px}#setReset{margin-top:2px;padding:8px 16px}}

@@ -87,17 +87,17 @@ window.FUTEBOL = function (THREE, X) {
     const T = K.T, u = Math.min(1, K.t / T), t = u * T; K.P.set(lerp(K.A.x, K.B.x, u), K.A.y + (K.B.y - K.A.y + g / 2 * T * T) / T * t - g / 2 * t * t, lerp(K.A.z, K.B.z, u)); v1.copy(K.P); X.sled.localToWorld(v1); m.g.position.copy(v1); m.g.rotation.set(0, 0, 0); roll(m, dt, 9); m.g.visible = true; m.s = S.s; m.x = S.x;
     if (K.t < T) return; const over = K.t - T;
     if (K.kick) { K.kick = 0; const vs = S.v + 15.5; free(m, vs, -S.x * 0.35, 4.1); m.f.kick = 1; m.f.sq = 0; ax.set(1, 0, 0); X.goal(m); return; }
-    K.n++; X.touch(K.n); K.B.y += 0.02; K.i = 1 - K.i; seg(K.B, 0.62); K.t = over; if (K.n >= 3 && clear(K.i)) { K.kick = 1; plan(M[K.i], K.i); K.T = 1.12; }
+    K.n++; X.touch(K.n); K.B.y += 0.02; K.i = 1 - K.i; seg(K.B, 0.62); K.t = over; if (K.n >= (m.easy ? 2 : 3) && clear(K.i)) { K.kick = 1; plan(M[K.i], K.i); K.T = 1.12; }
     else if (K.n >= 12) { /* no room for it on this stretch: a last header sends the ball on down the hill */ free(m, S.v + 8, 0, 3.4); m.f.kick = 1; stop(); } }
   function roll(m, dt, w) { const b = m.g.userData.b; if (b) b.quaternion.premultiply(q1.setFromAxisAngle(ax, w * dt)); }
   /* the ball on its own: it bounces down the street, off walls and parked cars */
   function loose(m, dt) { const f = m.f; f.t += dt; f.vh -= g0 * dt; f.h += f.vh * dt; f.s += f.vs * dt; f.x += f.vx * dt; const b = m.g.userData.b;
     if (f.h < R) { f.h = R; const up = -f.vh * 0.6; f.vs *= f.kick ? 0.9 : 1; if (up > 1.1) f.vh = up; else f.vh = f.vs > 3 ? 1.1 + 1.5 * Math.abs(Math.sin(f.s * 3.7)) : 0; /* cobbles never let it roll flat */ if (f.kick && f.t < 5) X.sfx('bounce'); }
-    f.vs += ((f.kick ? 7 : 6) - f.vs) * Math.min(1, dt * (f.h < 0.3 ? 0.55 : 0.1)); if (!f.kick) f.vx += ((1.5 * Math.sin(f.t * 0.9 + m.side) - f.x) * 2.2 - f.vx) * Math.min(1, dt * 1.6);
+    f.vs += ((f.kick ? 7 : m.easy ? 3.2 : 6) - f.vs) * Math.min(1, dt * (f.h < 0.3 ? 0.55 : 0.1)); if (!f.kick) { const h = m.easy ? X.want(f) : null; /* in the first levels it comes to meet you */ f.vx += ((h === null ? (1.5 * Math.sin(f.t * 0.9 + m.side) - f.x) * 2.2 : (h - f.x) * 3.2) - f.vx) * Math.min(1, dt * (h === null ? 1.6 : 5)); }
     const lim = W - 0.16; if (Math.abs(f.x) > lim) { f.x = Math.sign(f.x) * lim; f.vx = -f.vx * 0.6; } const c = X.carNear(f.s, 0.1); if (c && f.h < 1.4 && f.x * c.side > W - c.w - R) { const into = Math.abs(f.s - c.s) > c.half - 0.35; if (into && f.vs > 0 && f.s < c.s) { f.s = c.s - c.half - 0.12; f.vs = -f.vs * 0.35; f.vx = -c.side * 2.4; } else { f.x = c.side * (W - c.w - R); f.vx = -Math.abs(f.vx) * c.side * 0.6 - c.side * 0.8; } }
     X.mvSet(m, f.s, f.x, f.h, 0); const p = X.at(f.s, {}); m.g.rotation.set(0, 0, 0); ax.set(p.tz, 0, -p.tx); roll(m, dt, Math.min(24, Math.abs(f.vs - S.v * 0) / R * (f.h < 0.16 ? 0.4 : 0.16)) * Math.sign(f.vs)); m.g.visible = f.s > S.s - 40 && f.s < X.LEN - 4;
     if (f.sq !== undefined) { f.sq += dt; const k = 0.26 * Math.exp(-f.sq * 26) * Math.cos(f.sq * 60); b.scale.set(1 + k * 0.5, 1 + k * 0.5, 1 - k); if (f.sq > 0.3) { b.scale.setScalar(1); f.sq = undefined; } } }
-  function tick(m, dt) { if (m.jug && K.on) { held(m, dt); return; } if (!m.f) m.f = { s: m.s0, x: m.side * 1.1, h: 0.6, vs: 6, vx: 0, vh: 1, t: 0 }; loose(m, dt); }
+  function tick(m, dt) { if (m.jug && K.on) { held(m, dt); return; } if (!m.f) m.f = { s: m.s0, x: m.side * 1.1, h: 0.6, vs: m.easy ? 3.2 : 6, vx: 0, vh: 1, t: 0 }; loose(m, dt); }
   /* slow motion from the scissor to just after the strike, with the smallest hold on the strike itself */
   let sk = 1; function slow(dt) { const t = K.on ? K.ta : -1; let w = 1; if (t > 0.6 && t < 1.02) w = Math.abs(t - TC) < 0.012 ? 0.1 : 0.27; sk += (w - sk) * Math.min(1, dt * (w < sk ? 16 : 8)); return sk > 0.985 ? 1 : sk; }
   /* the camera drops low beside him for it, then goes back behind the toboggan */

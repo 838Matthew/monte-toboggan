@@ -1,0 +1,2 @@
+global.window={}; const fs=require('fs'); eval(fs.readFileSync('/tmp/w63/descida/ui/race.js','utf8')); const [,,f,lv,name,add]=process.argv; let t=fs.readFileSync('/tmp/rl/'+f,'utf8').trim(); if(t[0]==='"')t=JSON.parse(t); const k=t.indexOf('|'),b=Buffer.from(t.slice(k+1),'base64'),d=new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+(b.length&~1)));
+process.stdout.write(window.RLINK.pack({lv:+lv,T:+t.slice(0,k)+(+add||0),d,name,up:[0,0,0,0,0,0]}));

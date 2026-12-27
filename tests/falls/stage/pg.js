@@ -1,0 +1,1 @@
+(()=>{const r=__g.renderer,K=window.__PK||(window.__PK=new Set()),n=[];for(const p of r.info.programs){if(!K.has(p.cacheKey)){K.add(p.cacheKey);n.push(p.cacheKey)}}const m=r.info.memory,o={programs:r.info.programs.length,neu:n.length,tex:m.textures,geo:m.geometries,keys:n.length<14?n.map(k=>k.length>300?k.slice(0,60)+' ~ '+k.slice(-170):k):0};return JSON.stringify(o)})()

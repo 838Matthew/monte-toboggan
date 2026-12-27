@@ -13,6 +13,6 @@ for k,x in enumerate(a[1:]):
     else:
         old,ob=q[4],float(q[5]); inp+=['-ss',f'{max(0,ob-pre/fps):.3f}','-i',old,'-i','/tmp/act/lab_b.png','-i','/tmp/act/lab_n.png']
         v=f'[0:v]fps=30,tpad=stop_mode=clone:stop_duration=0.6,scale=540:980[m];[3:v]fps=30,scale=540:980,setsar=1,tpad=stop_mode=clone:stop_duration=6,trim=duration={T:.2f}[u];color=0x121c33:s=1096x1090:r=30:d={T:.2f}[bg];[bg][u]overlay=0:90[x];[x][m]overlay=556:90[y];[4:v]scale=540:90[lb];[5:v]scale=540:90[ln];[y][lb]overlay=0:0[z];[z][ln]overlay=556:0[zz];[2:v]format=rgba,fade=t=out:st=2.0:d=0.3:alpha=1[l];[zz][l]overlay=188:940,format=yuv420p,fade=t=in:d=0.12,fade=t=out:st={T-0.2:.2f}:d=0.2[v]'
-    subprocess.run(['ffmpeg','-v','error','-y']+inp+['-filter_complex',v+';'+au,'-map','[v]','-map','[a]','-t',f'{T:.2f}','-r','30','-c:v','libx264','-crf','26','-preset','medium','-c:a','aac','-ar','48000','-ac','2','-b:a','128k',o],check=True); parts.append(o)
+    subprocess.run(['ffmpeg','-v','error','-y']+inp+['-filter_complex',v+';'+au,'-map','[v]','-map','[a]','-t',f'{T:.2f}','-r','30','-c:v','libx264','-crf','27','-preset','medium','-c:a','aac','-ar','48000','-ac','2','-b:a','128k',o],check=True); parts.append(o)
 open('/tmp/act/tp/l.txt','w').write(''.join(f"file '{p}'\n" for p in parts))
 subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','/tmp/act/tp/l.txt','-c','copy','-movflags','+faststart',out],check=True); print(out,os.path.getsize(out)//1000,'KB')

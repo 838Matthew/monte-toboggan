@@ -1,0 +1,8 @@
+falls1|cd /tmp/w63/tests/falls/stage && node allfalls.js "7,24,41" "3,4 5,6 1,2" /tmp/rc/falls1.json
+falls2|cd /tmp/w63/tests/falls/stage && node allfalls.js "58,76,90" "6,1 2,5 4,3" /tmp/rc/falls2.json
+taps1|cd /tmp/w63/tests && V=1 node menu/taps.js http://localhost:8790/descida/ 'home|map'
+taps2|cd /tmp/w63/tests && V=1 node menu/taps.js http://localhost:8790/descida/ 'ward'
+taps3|cd /tmp/w63/tests && V=1 node menu/taps.js http://localhost:8790/descida/ 'gar'
+taps4|cd /tmp/w63/tests && V=1 node menu/taps.js http://localhost:8790/descida/ 'settings'
+taps5|cd /tmp/w63/tests && V=1 node menu/taps.js http://localhost:8790/descida/ 'ride|pause|wipeout|won'
+take|cd /tmp/kt && node take.js http://localhost:8830/monte/

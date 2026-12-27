@@ -1,0 +1,1 @@
+cd /home/user/monte-toboggan && rm -rf /tmp/kt/site/monte-toboggan/monte && git archive origin/main monte | tar xf - -C /tmp/kt/site/monte-toboggan && grep -o 'MT_V="[^"]*"' /tmp/kt/site/monte-toboggan/monte/offline.js

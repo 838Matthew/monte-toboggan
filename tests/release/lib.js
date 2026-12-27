@@ -1,0 +1,12 @@
+const { chromium } = require('playwright'), http = require('http'), O = 'http://localhost:8811';
+exports.ctl = (q) => new Promise((r) => http.get(O + '/__ctl?' + q, (x) => { let s = ''; x.on('data', (d) => s += d); x.on('end', () => r(s)); }));
+const T0 = Date.now(), t = () => ((Date.now() - T0) / 1000).toFixed(0) + 's'; let fails = 0;
+exports.ok = (n, v, x) => { if (!v) fails++; console.log(t(), (v ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')); };
+exports.fails = () => fails;
+exports.start = async (o = {}) => { const b = await chromium.launch({ args: ['--no-sandbox', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=user-gesture-required'] }); const c = await b.newContext({ viewport: { width: 440, height: 798 }, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1', hasTouch: true, isMobile: true, ...o }); const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET|Failed to load resource|ERR_CONNECTION|ERR_FAILED/.test(m.text())) errs.push('console: ' + m.text().slice(0, 160)); });
+  const until = async (f, ms, a) => { const q = Date.now(); while (Date.now() - q < ms) { try { if (await p.evaluate(f, a)) return true; } catch (e) {} await new Promise((r) => setTimeout(r, 300)); } return false; };
+  /* in the page of the game */ const g = (f, a) => p.evaluate(([f, a]) => { const w = SHELL.win; return w.eval('(' + f + ')')(a); }, [f.toString(), a]);
+  return { b, c, p, errs, until, g }; };
+exports.HOME = () => { const w = window.SHELL && SHELL.win, s = w && w.__dbg && w.__dbg.S, b = w && w.document.getElementById('hmPlay'); return !!(SHELL.up && s && s.home && b && b.getBoundingClientRect().width && !document.getElementById('open')); };
+exports.OLD = () => { const s = window.__dbg && window.__dbg.S, b = document.getElementById('hmPlay'); return !!(s && s.home && !document.getElementById('load') && b && b.getBoundingClientRect().width); };
+exports.saved = (v) => caches.match(new URL('./__done', location.href).href, { cacheName: v }).then((x) => !!x);

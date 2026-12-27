@@ -1,0 +1,13 @@
+wait|while pgrep -f "node (u75|take).js" >/dev/null; do sleep 2; done; tail -n 1 /tmp/kt/u75.log
+take|cd /tmp/kt && node take.js http://localhost:8830/monte/
+off|cd /tmp/kt && node sa75.js
+broke|cd /tmp/kt && node sb75.js
+menu|cd /tmp/w63/tests && node menu/menu.js
+settings|cd /tmp/w63/tests && node menu/settings.js
+wear|cd /tmp/w63/tests && node shop/wear.js
+kept|cd /tmp/w63/tests && node menu/kept.js
+racea|cd /tmp/w63/tests && node race/racet.js a
+raceb|cd /tmp/w63/tests && node race/racet.js b
+racec|cd /tmp/w63/tests && node race/racet.js c
+raced|cd /tmp/w63/tests && node race/racet.js d
+racee|cd /tmp/w63/tests && node race/racet.js e

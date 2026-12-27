@@ -1,0 +1,4 @@
+# see.py MODELS NAME BONES.json OUT CENTRE(bone or a,b) dy rad S "yaw,pitch;..." [per row]: any part of a rider in the real bones of the game
+import sys; from real import *
+n=sys.argv[2]; I,D,JP,tex=unbin(f'{sys.argv[1]}/r_{n}.bin'); M,J=bones(sys.argv[3]); dr=J['dr']; I=I[dr['start']//3:(dr['start']+dr['count'])//3 if dr['count'] else None]; b=[int(q) for q in sys.argv[5].split(',')]; K=np.mean([M[i][:3,:3]@JP[i]+M[i][:3,3] for i in b],0)+np.array([0,float(sys.argv[6]),0]); rad=float(sys.argv[7]); S=int(sys.argv[8]); V=[tuple(map(float,q.split(','))) for q in sys.argv[9].split(';')]; k=int(sys.argv[10]) if len(sys.argv)>10 else len(V)
+P,N=put(D,M); g=[pose.draw(P,N,I,D,tex,a,c,K,rad,S)[0] for a,c in V]; g+=[g[0]*0]*((-len(g))%k); cv2.imwrite(sys.argv[4],cv2.cvtColor(np.vstack([np.hstack(g[i:i+k]) for i in range(0,len(g),k)]),cv2.COLOR_RGB2BGR),[1,92])

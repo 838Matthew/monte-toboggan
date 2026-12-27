@@ -1,0 +1,11 @@
+# lapflat.py MODELS OUT NAME BONES.json x,y,z R [s fold] : lays a loose corner or a dent on a lap flat, R metres round a point (place of the model at rest)
+import sys; from real import *; from flat import weld,edges,relax; from corr import ss; from rebin import rebin
+src,dst,n,bj=sys.argv[1:5]; c=np.array([float(q) for q in sys.argv[5].split(',')]); R=float(sys.argv[6]); s,fold=(float(q) for q in sys.argv[7:9]) if len(sys.argv)>8 else (.03,.004)
+I,D,JP,tex=unbin(f'{src}/r_{n}.bin'); M,J=bones(bj); nb=dict(sofia=5104,tomas=8964,matilde=5381).get(n,0); IF=I[:len(I)-nb] if nb else I; P=D['POSITION'].astype(float); first,w=weld(P); F=w[IF]; e=edges(F); X=P[first]; d=np.linalg.norm((X-c)*np.array([1,1.4,1]),axis=1); nx=D['NORMAL'][first]; free=(1-ss(R*.65,R,d))
+# only the upper skin of the cloth: what is reached from the edge of the circle over faces that look up
+near=np.nonzero(d<R*1.35)[0]; idx=np.full(len(X),-1); idx[near]=np.arange(len(near)); ee=idx[e[(idx[e]>=0).all(1)]]; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as CC
+upm=nx[near][:,1]>.25; g=ee[upm[ee].all(1)]; lab=CC(coo_matrix((np.ones(len(g)),(g[:,0],g[:,1])),shape=(len(near),)*2),directed=False)[1]; big=np.argmax(np.bincount(lab[upm])); ring=(lab==big); hop=coo_matrix((np.ones(2*len(ee)),(np.r_[ee[:,0],ee[:,1]],np.r_[ee[:,1],ee[:,0]])),shape=(len(near),)*2).tocsr(); top=ring.copy()
+for _ in range(3): top|=(np.asarray(hop@top.astype(float)).reshape(-1)>0)&(nx[near][:,1]>-.6)
+f=free[near]*top; Y,lo=relax(X[near],ee,f,s,fold,4,2); mv=np.linalg.norm(Y-X[near],axis=1); print(n,'corners',int((f>.5).sum()),'moved',np.percentile(mv[f>.1],[50,90,100]).round(4)); k=ss(.0,.4,f)[:,None]; X2=X.copy(); X2[near]+=(Y-X[near])*k; P2=X2[w]
+c0=np.cross(X2[F[:,1]]-X2[F[:,0]],X2[F[:,2]]-X2[F[:,0]]); N2=np.zeros_like(X2); [np.add.at(N2,F[:,q],c0) for q in range(3)]; gk=np.zeros(len(X)); gk[near]=ss(.02,.3,f); D2=dict(D); D2['POSITION']=P2; D2['NORMAL']=un(D['NORMAL']*(1-gk[w][:,None])+un(N2)[w]*gk[w][:,None]); rebin(f'{src}/r_{n}.bin',f'{dst}/r_{n}.bin',I,D2)
+K=np.mean([M[b][:3,:3]@JP[b]+M[b][:3,3] for b in(12,15)],0)+np.array([0,.07,-.04]); V=((0,40),(40,25),(-40,25),(0,5)); cv2.imwrite('/tmp/cs/k.jpg',cv2.cvtColor(np.vstack([np.hstack([pose.draw(*put(E,M),IF,E,tex,a,b,K,.22,480)[0] for a,b in V]) for E in (D,D2)]),cv2.COLOR_RGB2BGR),[1,92])

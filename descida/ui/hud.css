@@ -131,7 +131,7 @@ html body #hud>div:first-child.tg #time{transform:translateY(-1px)}
 #rgap.up{color:#8ff0ae}#rgap.dn{color:#ffab94}
 html body #gcn s{text-decoration:none;opacity:.62;font-weight:700;margin-left:1px}
 html body #gcn.hit{animation:hitG .7s cubic-bezier(.2,1.5,.4,1)}
-@keyframes hitG{30%{transform:scale(1.28);background:linear-gradient(180deg,#f6cf62,#d99a1e);color:#3a2404}}
+@keyframes hitG{30%{transform:scale(1.06);filter:brightness(1.7);outline:2px solid rgba(255,220,130,.95)}}
 /* the combo and coin pills sit on one line; a light evening shade at the very top keeps the score readable against the sun */
 html body #gsm:not(:empty),html body #gcn{vertical-align:top}
 #hud::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(150px + var(--st));background:linear-gradient(rgba(14,16,34,.42),rgba(14,16,34,.2) 45%,rgba(14,16,34,0));pointer-events:none;z-index:-1}
@@ -167,9 +167,13 @@ html body #gsm:empty{display:none!important}
 #say.win b{color:#ffe3a0}#say.star b{color:#ffe3a0}#say.star img{width:22px;height:22px;margin:0 0 0 4px}
 #say.warn>div{border-color:rgba(255,190,96,.9);background:linear-gradient(180deg,rgba(148,72,24,.88),rgba(112,48,18,.9))}#say.warn b{color:#fff3dc}
 @keyframes syIn{0%{transform:scale(.86);opacity:0}100%{transform:none;opacity:1}}
-/* a combo grows inside its own badge */
+/* a combo lights up in its own place: a gold ring, no swelling over the clock and the coins beside it */
 html body #gsm.up{animation:gsUp .62s cubic-bezier(.2,1.5,.4,1)}
-@keyframes gsUp{0%{transform:none}28%{transform:scale(1.28);filter:brightness(1.35)}100%{transform:none}}
+@keyframes gsUp{0%{transform:none}28%{transform:scale(1.04);filter:brightness(1.35);outline:2px solid rgba(255,226,150,.95)}100%{transform:none}}
+@media(max-width:360px){html body #gsm:not(:empty){font-size:11px!important;letter-spacing:.01em;padding:0 8px!important}}
+/* on the wider phones combo and coins stay on one line whatever the numbers; on the narrower ones they stand on two, and messages come below them */
+@media(min-width:428px){html body #gs{white-space:nowrap}}
+@media(max-width:427px){#say{top:calc(var(--h-t) + 114px)}}
 body.home #say{opacity:0}
 /* the name of the song never lies over a card's buttons */
 body:has(#ov:not(.hide)) #np,body:has(#resP.on) #np{opacity:0!important;visibility:hidden!important}

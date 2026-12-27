@@ -27,7 +27,7 @@ window.AUD = (() => {
     const g = (v, to) => { const x = ctx.createGain(); x.gain.value = v; if (to) x.connect(to); return x; };
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 8; lim.attack.value = 0.004; lim.release.value = 0.16; lim.connect(ctx.destination);
     N = { lim, out: g(1, lim) }; N.duck = g(1, N.out); N.lp = ctx.createBiquadFilter(); N.lp.type = 'lowpass'; N.lp.Q.value = 0.5; N.lp.connect(N.duck); N.mus = g(st.mus ? 1 : 0, N.lp); N.mood = g(MOOD[st.mood][0], N.mus); N.lp.frequency.value = MOOD[st.mood][1];
-    const on = st.sfx ? 1 : 0; N.sfx = g(on, N.out); N.loop = g(st.hold ? 0 : on, N.out); const rv = ctx.createConvolver(); rv.normalize = true; rv.buffer = street(ctx); N.send = g(0.22, rv); rv.connect(N.out); N.sfx.connect(N.send);
+    const on = st.sfx ? 1 : 0; N.sfx = g(on, N.out); N.loop = g(st.hold ? 0 : on, N.out); const rv = ctx.createConvolver(); rv.normalize = true; rv.buffer = street(ctx); N.send = g(0.22, rv); rv.connect(N.out); N.sfx.connect(N.send); N.score = g(st.mus ? 0.84 : 0, N.out); sc = null;
     ctx.onstatechange = () => { if (ctx && ctx.state === 'running') { bad = 0; tick(); } }; for (const f of guest.f) f(ctx, bus()); mu.deck = null; mu.old = []; voices = 0; return true; }
   /* wakes the sound. Phones allow it only inside a real tap, so this runs on every tap until it has worked; if the sound is stuck after a call or a locked screen, the desk is built again */
   function kick(e) { taps++; if (!ctx) { if (!build()) return; } const t = performance.now();
@@ -36,7 +36,7 @@ window.AUD = (() => {
   /* the page of the game is a guest at the desk: its taps count as taps, and its own sounds come in over two faders of its own, which are pulled down when that page is put away */
   const join = (w) => { for (const ev of ['click', 'touchend', 'pointerup', 'keydown']) w.addEventListener(ev, kick, true); w.addEventListener('click', tock, true); };
   const bus = () => { if (!guest.b || guest.b.c !== ctx) { const g = (to) => { const x = ctx.createGain(); x.connect(to); return x; }; guest.b = { c: ctx, sfx: g(N.sfx), loop: g(N.loop) }; } return Object.assign({}, N, { sfx: guest.b.sfx, loop: guest.b.loop }); };
-  const leave = () => { const b = guest.b; guest = { f: [], b: null }; heard = null; mu.tell = null; if (!ctx) return; for (const n in LP) loop(n, 0, 0, 0.12); if (b && b.c === ctx) { ramp(b.sfx.gain, 0, 0.05); ramp(b.loop.gain, 0, 0.05); setTimeout(() => { try { b.sfx.disconnect(); b.loop.disconnect(); } catch (_) {} }, 600); } const g = N.duck.gain; g.cancelScheduledValues(ctx.currentTime); g.setTargetAtTime(1, ctx.currentTime, 0.1); };
+  const leave = () => { scoreEnd(0.1); const b = guest.b; guest = { f: [], b: null }; heard = null; mu.tell = null; if (!ctx) return; for (const n in LP) loop(n, 0, 0, 0.12); if (b && b.c === ctx) { ramp(b.sfx.gain, 0, 0.05); ramp(b.loop.gain, 0, 0.05); setTimeout(() => { try { b.sfx.disconnect(); b.loop.disconnect(); } catch (_) {} }, 600); } const g = N.duck.gain; g.cancelScheduledValues(ctx.currentTime); g.setTargetAtTime(1, ctx.currentTime, 0.1); };
   const wake = () => { if (ctx && ctx.state !== 'running' && !document.hidden) { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (_) {} } };
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { mu.save(); try { ctx.suspend(); } catch (_) {} } else wake(); }); addEventListener('pageshow', wake); addEventListener('focus', wake); addEventListener('pagehide', () => mu.save());
 
@@ -129,6 +129,21 @@ window.AUD = (() => {
   function tock(e) { const b = e.target && e.target.closest && e.target.closest('button, a, [role=button]'); if (b && !b.disabled) play('click', { v: 0.55, vary: 0.05 }); }
   join(window);
   setInterval(tick, 200); setInterval(() => { if (ctx && ctx.state === 'running' && !document.hidden) mu.save(); }, 4000);
+  /* ---------- the music of a fall ----------
+     Five falls have a piece of their own, cut so that its beats land on the joke (tests/falls/score/mk.py). [file, where in the sketch it begins, how long it is]. The bytes are fetched during the ride, one after the other, and unpacked when the blow comes;
+     it plays past the desk's "step back", because the song of the ride is silent then, and keeps in step with the sketch: if the picture was held up it goes on from where the picture is */
+  const SCORE = { perfect: ['f1', 1.675, 6.5], waltz: ['f2', 0.186, 9.6], banana: ['f3', 1.9, 7.1], bay: ['f5', 1.48, 9.0], cliff: ['f7', 0.36, 10.0] }, SB = {}; let sc = null, scGo = 0;
+  async function scores() { if (scGo) return; scGo = 1; for (const n in SCORE) { if (SB[n]) continue; await new Promise((r) => setTimeout(r, 2500)); try { const r = await fetch('audio/' + SCORE[n][0] + '.mp3'); if (r.ok) SB[n] = await r.arrayBuffer(); } catch (_) {} } scGo = 0; }
+  const scHalt = (k) => { const p = sc && sc.p; if (!p) return; sc.p = null; try { p.g.gain.cancelScheduledValues(ctx.currentTime); p.g.gain.setTargetAtTime(0, ctx.currentTime, k); p.s.stop(ctx.currentTime + k * 6); } catch (_) {} };
+  /* a fall begins: is there music for it? Answers with the moment of the sketch at which it is over */
+  function score(n) { scoreEnd(0.02); const q = SCORE[n]; if (!q || !live2() || !SB[n]) return 0; const me = sc = { at: q[1], end: q[1] + q[2], buf: null, p: null }; try { const p = reader(44100).decodeAudioData(SB[n].slice(0), (b) => { me.buf = b; }, () => { if (sc === me) sc = null; }); if (p && p.catch) p.catch(() => {}); } catch (_) { sc = null; return 0; } return me.end; }
+  const live2 = () => ctx && st.mus && ctx.state === 'running' && !document.hidden;
+  /* t: where the sketch is; v: how fast it runs. In slow motion the music holds its breath */
+  function scoreAt(t, v) { if (!sc || !sc.buf || !live2()) return; if (v !== undefined && v < 0.6) return scHalt(0.03); if (t < sc.at - 0.12 || t > sc.end - 0.05) return; const now = ctx.currentTime, p = sc.p;
+    if (p) { const d = p.o + (now - p.w) - (t - sc.at); if (Math.abs(d) < 0.09) return; scHalt(0.012); }
+    const o = Math.max(0, t - sc.at), w = now + Math.max(0.005, sc.at - t), s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = sc.buf; if (o > 0.02) { g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(1, w + 0.02); } s.connect(g); g.connect(N.score); s.start(w, o); s.onended = () => { try { g.disconnect(); } catch (_) {} }; sc.p = { s, g, w, o }; }
+  function scoreEnd(k) { if (!sc) return; if (ctx) scHalt(k || 0.1); sc = null; }
+
   const ramp = (p, v, k) => { const t = ctx.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(v, t, k || 0.12); };
 
   return { get ctx() { return ctx; }, get n() { return N; }, get mu() { return mu; }, st, NAMES, SEA, AREA, kick, join, leave, far(on) { AHEAD = on ? 26 : 9; if (on) for (let i = 1; i < 6; i++) setTimeout(tick, i * 90); },
@@ -138,22 +153,23 @@ window.AUD = (() => {
     /* the film of a wipeout keeps every sound that was made, to make it again */
     set heard(f) { heard = f; },
     /* the game is on screen: music may begin */
-    ready() { st.ready = true; tick(); load('fx'); },
+    ready() { st.ready = true; tick(); load('fx'); if (!mu.html) scores(); },
+    score, scoreAt, scoreEnd, get scored() { return [Object.keys(SB), sc && [sc.at, !!sc.buf, sc.p && [sc.p.w, sc.p.o]]]; },
     hush: false, play(name, o) { if (heard) heard('play', [name, o]); return this.hush ? undefined : play(name, o); }, pluck(f, v, o) { if (heard) heard('pluck', [f, v, o]); if (!this.hush) pluck(f, v, o); }, loop, load,
     /* a second way out of the desk, for writing the sound of the film into its video */
     tap() { if (!ctx || ctx.state !== 'running' || !ctx.createMediaStreamDestination) return null; const c = ctx, l = N.lim, d = c.createMediaStreamDestination(); l.connect(d); return { stream: d.stream, off() { try { l.disconnect(d); } catch (_) {} } }; },
     /* how much the walls answer: a narrow street, a tiled market hall, nothing under water */
     room(v) { if (!ctx || Math.abs((N.room === undefined ? 0.22 : N.room) - v) < 0.01) return; N.room = v; ramp(N.send.gain, v, 0.3); },
-    note(n, v, o) { if (heard) heard('note', [n, v, o]); if (!this.hush) pluck(step(n), v, o); },
+    note(n, v, o) { if (heard) heard('note', [n, v, o]); if (!this.hush && !(sc && sc.buf)) pluck(step(n), v, o); /* no plucked notes across the music of a fall */ },
     /* any pitch, moved to the nearest note that belongs to the song */
     tune(f, v, o) { pluck(near(f), v, o); },
     /* the part of town: its own songs. Coming back to the same part after a reload, the song goes on from the same second */
     area(d) { d = Math.max(0, Math.min(5, d)); if (mu.area === d && mu.list === AREA[d]) return; const k = mu.area < 0 ? read('mtMu') : null; mu.area = d; mu.list = AREA[d]; mu.i = 0; if (k && k.a === d && AREA[d].includes(k.id) && k.p < TAIL[k.id - 1] - 12) { mu.i = k.i; mu.keep = { id: k.id, p: Math.max(0, k.p - 0.5) }; } else if (mu.deck || mu.keep) mu.go(mu.list[0], 0, CROSS); },
     sea() { if (mu.list.length === 1) return; mu.list = [SEA]; mu.i = 0; mu.go(SEA, 0, 2.2); },
     mood(m, k) { if (!MOOD[m]) return; st.mood = m; if (!ctx) return; const q = st.hold ? MOOD.pause : MOOD[m]; ramp(N.mood.gain, q[0], k || 0.25); ramp(N.lp.frequency, q[1], k || 0.25); },
-    hold(on) { st.hold = on; if (!ctx) return; this.mood(st.mood, 0.1); ramp(N.loop.gain, on || !st.sfx ? 0 : 1, 0.05); },
+    hold(on) { st.hold = on; if (!ctx) return; if (on) scHalt(0.04); this.mood(st.mood, 0.1); ramp(N.loop.gain, on || !st.sfx ? 0 : 1, 0.05); },
     /* the music steps back for a moment so a big moment is heard */
     duck(v, s) { if (!ctx) return; const g = N.duck.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, 0.03); g.setTargetAtTime(1, t + s, 0.35); },
-    music(on) { st.mus = on; if (mu.html) { if (on) mu.html.play().catch(() => {}); else mu.html.pause(); } if (ctx) ramp(N.mus.gain, on ? 1 : 0, 0.08); if (!on && mu.deck) { const w = mu.where(), d = mu.deck; mu.deck = null; mu.keep = w; drop(d, 0.4); } },
+    music(on) { st.mus = on; if (mu.html) { if (on) mu.html.play().catch(() => {}); else mu.html.pause(); } if (ctx) { ramp(N.mus.gain, on ? 1 : 0, 0.08); ramp(N.score.gain, on ? 0.84 : 0, 0.08); } if (!on && mu.deck) { const w = mu.where(), d = mu.deck; mu.deck = null; mu.keep = w; drop(d, 0.4); } },
     sfx(on) { st.sfx = on; if (!ctx) return; ramp(N.sfx.gain, on ? 1 : 0, 0.02); ramp(N.loop.gain, on && !st.hold ? 1 : 0, 0.05); } };
 })();

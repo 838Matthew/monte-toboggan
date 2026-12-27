@@ -1,0 +1,8 @@
+/* node timefit.js crs OUT : how long every fall needs to look for its place (fits) and to begin, in ms, at every car of a level */
+const p = require('/tmp/pp/node_modules/puppeteer-core'); (async () => { const [, , c] = process.argv;
+  const b = await p.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', protocolTimeout: 300000, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const pg = await b.newPage(); await pg.setViewport({ width: 220, height: 399 }); await pg.evaluateOnNewDocument(() => { window.__nodraw = true; localStorage.mtCheat = '1'; localStorage.mtRA = '2'; localStorage.mtRB = '1'; });
+  await pg.goto('http://localhost:8791/ride.html#auto,unl=1,pr=0.3,crs=' + c, { waitUntil: 'domcontentloaded' }); for (let i = 0; i < 400; i++) { if (await pg.evaluate('!document.getElementById("load")').catch(() => false)) break; await new Promise((r) => setTimeout(r, 200)); } await new Promise((r) => setTimeout(r, 1500));
+  console.log(await pg.evaluate(() => { const D = __dbg, S = D.S, [ci, a, b] = D.lv(), L = D.cars.filter((c) => !c.dead && !c.pier && !c.kit && c.s > a + 50 && c.s < b - 60), o = {}; window.__noRp = true;
+    for (const q of L) { S.s = q.s - q.half - 1.2; S.x = q.side * 0.9; __act.car = q; for (const k of __act.list) { if (!k.fits) continue; const t0 = performance.now(); let f = 0; try { f = k.fits(__act); } catch (e) { f = -1; } const t1 = performance.now(); const r = o[k.name] = o[k.name] || { fit: [], find: [] }; r.fit.push(+(t1 - t0).toFixed(1)); } }
+    return Object.entries(o).map(([k, v]) => k + ' ' + JSON.stringify(v.fit)).join('\n'); })); await b.close(); })();

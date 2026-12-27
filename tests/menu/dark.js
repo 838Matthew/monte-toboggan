@@ -1,0 +1,12 @@
+// node dark.js URL OUT : in emergency mode, does the page go dark between two places? every new picture of the screen is kept
+const { chromium } = require('playwright'), fs = require('fs');
+(async () => { const [, , U, out] = process.argv; fs.mkdirSync(out, { recursive: true }); for (const f of fs.readdirSync(out)) fs.unlinkSync(out + '/' + f);
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const c = await b.newContext({ viewport: { width: 440, height: 798 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, colorScheme: 'dark' });
+  await c.addInitScript(() => { try { localStorage.mtUnl = '99'; localStorage.mtCheat = '1'; localStorage.mtCrs = '9'; localStorage.mtGo = '1'; sessionStorage.mtEasy = '1'; localStorage.mtLite = Date.now() + 1e8; } catch (e) {} });
+  const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto(U, { waitUntil: 'domcontentloaded' });
+  const T0 = Date.now(), up = async () => { for (let i = 0; i < 600; i++) { if (await p.evaluate(() => { const b = document.querySelector('#trav.rd'); if (b) b.click(); return SHELL.up && !SHELL.busy; }).catch(() => 0)) return 1; await p.waitForTimeout(200); } return 0; };
+  console.log('up', await up(), Date.now() - T0); await p.waitForTimeout(1500);
+  const pc = await c.newCDPSession(p); let n = 0; const t1 = Date.now(), L = []; pc.on('Page.screencastFrame', (f) => { const t = Date.now() - t1; const nm = String(n++).padStart(4, '0') + '_' + t + '.jpg'; if (t < 25000 || n % 10 === 0) fs.writeFileSync(out + '/' + nm, Buffer.from(f.data, 'base64')); pc.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => 0); });
+  await pc.send('Page.startScreencast', { format: 'jpeg', quality: 60, everyNthFrame: 1 }); let nav = 0; p.on('framenavigated', (f) => { if (f === p.mainFrame()) { nav = Date.now() - t1; console.log('reload at', nav); } });
+  await p.evaluate(() => { const k = [SHELL.up, SHELL.busy, sessionStorage.mtEasy, localStorage.mtLite, (document.getElementById('open')||{}).className]; SHELL.travel({ d: 1, n: 'Livramento', f: 0 }); return k.join(); }).then((r) => console.log(r)); for (let i = 0; i < 200 && !nav; i++) await p.waitForTimeout(100); await p.waitForTimeout(1500); console.log('up', await up(), Date.now() - t1); await p.waitForTimeout(800); console.log(n, 'pictures', errs); await b.close(); })();

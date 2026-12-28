@@ -1,0 +1,46 @@
+/* caller.js: when a fall is over, somebody comes to see who is lying there: a street dog or a cat. It trots into the picture, has a sniff at a face or a pair of shoes, sits down and looks at you.
+   Who comes, from where and to whom is worked out afresh each time from how they happen to lie, so the same sketch does not end the same way twice. Nobody comes when there is no free way to anybody, or when the picture has no room for it. */
+window.CALLER = (THREE, A) => {
+  const { cl, mix, spot, prop, solid, S, X, W, PI } = A.K, V = () => new THREE.Vector3(), v1 = V(), v2 = V(), v3 = V(), v4 = V(), q0 = {}, pool = {}, eye = new THREE.PerspectiveCamera();
+  /* n: which animal; k: its size; nose: from its middle to its nose; tail: to the other end; v: how fast it trots; hear: what it says */
+  const KIND = [{ n: 'terrier', k: 1.06, nose: 0.38, tail: 0.3, v: 2.5, hear: 'dog', r: 1.25 }, { n: 'cat', k: 1.4, nose: 0.3, tail: 0.3, v: 2.1, hear: 'cat', r: 1.1 }, { n: 'podengo', k: 1.06, nose: 0.44, tail: 0.36, v: 2.7, hear: 'dog', r: 1 }];
+  const api = { get now() { return c; } }; let hold = 0, air = 0; const DOWN = 0.4; let c = null, last = Math.floor(Math.random() * 3);
+  const road = (p, o) => { let b = S.s, bd = 1e9; for (let s = S.s - 14; s <= S.s + 18; s += 0.5) { const q = X.at(s, q0), d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < bd) { bd = d; b = s; } } const q = X.at(b, q0), dx = p.x - q.x, dz = p.z - q.z; o.s = b + dx * q.tx + dz * q.tz; o.x = dx * q.tz - dz * q.tx; o.h = p.y - X.at(o.s, q0).y; return o; };
+  /* only animals that this street has shown already: anything new would make the phone stop for a moment */
+  const animal = (K) => { const B = window.BEASTS, p = B && B.got[K.n], id = p && Object.keys(p.mats)[0]; if (id === undefined) return null; return pool[K.n] || (pool[K.n] = B.make(K.n, null, +id)); };
+
+  /* everything that is in the way, as points on the road: joints, the basket, what lies about */
+  const far = []; /* where all the joints are, for what hides what */ function things() { const L = []; far.length = 0; for (const a of A.all()) for (const k in a.L.B) { const b = a.L.B[k]; if (b && b.isBone) { const o = road(v1.setFromMatrixPosition(b.matrixWorld), {}); if (o.h < 1.1) L.push([o.s, o.x, a]); const p = v1.setFromMatrixPosition(b.matrixWorld).clone(); far.push(p); if (b.parent && b.parent.isBone) { const u = V().setFromMatrixPosition(b.parent.matrixWorld); for (const m of [0.33, 0.67]) far.push(u.clone().lerp(p, m)); } } }
+    if (X.sled.visible) for (const u of [-0.5, 0, 0.5]) for (const w of [-1.05, -0.5, 0, 0.5, 1]) { const o = road(v1.set(u, 0.1, w).applyMatrix4(X.sled.matrixWorld), {}); if (o.h < 1.1) L.push([o.s, o.x, null]); }
+    for (const p of A.props) if (p.visible) { const o = road(v1.setFromMatrixPosition(p.matrixWorld), {}); if (o.h < 0.8 && o.h > -0.3) L.push([o.s, o.x, null]); } return L; }
+  const hits = (L, s, x, r) => { for (const q of L) if ((q[0] - s) ** 2 + (q[1] - x) ** 2 < r * r) return true; return false; };
+  const seen = (s, x, h, o) => { spot(s, x, h, o); o.project(eye); return o; };
+  /* is somebody standing between the lens and this place? */
+  const hid = (s, x) => { spot(s, x, 0.25, v3).sub(eye.position); const l = v3.length(); v3.divideScalar(l); for (const p of far) { v4.copy(p).sub(eye.position); const d = v4.dot(v3); if (d > 0.3 && d < l - 0.2 && v4.addScaledVector(v3, -d).lengthSq() < 0.034) return 1; } return 0; };
+
+  /* to whom, where it stops, and the way there */
+  function plan(K) { const no2 = {}; let who = ''; const why = (k) => { k = who + k; no2[k] = (no2[k] || 0) + 1; return true; }; api.why = no2; const L = things(), tall = eye.aspect < 1, best = { v: -1 }, lowY = tall ? -0.16 : -0.8, rt = tall ? 0.8 : 0.3;
+    for (const a of A.all()) { const h = road(v1.setFromMatrixPosition(a.L.B.head.matrixWorld), {}); let up = 0; who = A.all().indexOf(a) + ' '; no2[who + '@'] = [h.s - S.s, h.x, h.h].map((q) => q.toFixed(2)).join(); if (h.h > 0.95) { /* standing: his shoes, then up to his face */ const f = road(v1.setFromMatrixPosition(a.L.B.footL.matrixWorld), {}), g = road(v1.setFromMatrixPosition(a.L.B.footR.matrixWorld), {}); if (Math.min(f.h, g.h) > 0.35) { why('feet'); if (!a.men) air = 1; continue; } h.s = (f.s + g.s) / 2; h.x = (f.x + g.x) / 2; up = 1; }
+      const f = seen(h.s, h.x, Math.min(h.h, 0.5), v2); const fz = f.z; if (Math.abs(f.x) > 0.9 || fz > 1 || f.y > 0.95) { why('out'); continue; }
+      for (let k = 0; k < 16; k++) { const w = k / 16 * 2 * PI, ds = Math.cos(w), dx = Math.sin(w), gap = K.nose + (up ? 0.3 : 0.17), s = h.s + ds * gap, x = h.x + dx * gap; if ((Math.abs(x) > W - 0.35 || solid(s, x, 0.3)) && why('road')) continue;
+        if (hits(L, s, x, 0.3) || hits(L, s + ds * K.tail * 0.8, x + dx * K.tail * 0.8, 0.24) || hits(L, s - ds * K.nose * 0.5, x - dx * K.nose * 0.5, 0.17)) { why('hits'); continue; }
+        const e = seen(s, x, 0.25, v2), ex = e.x, ey = e.y; if (e.z > 1 || Math.abs(ex) > rt + (ex < 0 ? 0.02 : 0) || ey < lowY || ey > 0.8) { why('view' + (ey < lowY ? 'low' : '')); continue; } const e2 = seen(s + ds * 0.4, x + dx * 0.4, 0.25, v2), side = Math.abs(e2.x - ex) / (Math.abs(e2.x - ex) + Math.abs(e2.y - ey) + 1e-4), near = fz, no = hid(s, x) + hid(s + ds * K.tail, x + dx * K.tail) + hid(s - ds * K.nose * 0.8, x - dx * K.nose * 0.8); if (no > 1) { why('hid'); continue; } const val = side * 1.1 - no * 0.9 + 1.3 * Math.min(1, 3 / v3.copy(spot(s, x, 0.2, v3)).distanceTo(eye.position)) /* whoever is close to the lens comes first */ + (e.z < near ? 0.35 : 0) + (up ? 0 : 0.5) + (a.men ? 0 : 0.25) - Math.abs(ex) * 0.4 + Math.random() * 0.45; if (val > best.v) { const from = way(L, s, x, K); if (!from) why('way'); if (from) Object.assign(best, { v: val, s, x, hs: h.s, hx: h.x, hh: up ? 1.5 : h.h, up, a, from }); } } }
+    return best.v > 0 ? best : null; }
+  /* from where, out of sight, it can come straight there */
+  function way(L, s, x, K) { let b = null, bd = 99; for (let ds = -10; ds <= 10; ds += 0.75) for (let x0 = -2.1; x0 <= 2.11; x0 += 0.7) { const d = Math.hypot(ds, x0 - x); if (d < 2 || d >= bd) continue; const e = seen(s + ds, x0, 0.3, v2); if (!(e.z > 1 || Math.abs(e.x) > 1.28 || e.y < -1.25)) continue; let ok = 1; for (let t = 0.12; ok && t <= d - 0.12; t += 0.16) { const p = s + ds * t / d, q = x + (x0 - x) * t / d; if (hits(L, p, q, 0.27) || solid(p, q, 0.22)) ok = 0; } if (ok) { bd = d; b = [s + ds, x0]; } } return b; }
+
+  function begin(cam) { c = { off: 1 }; air = 0; hold = 0; if (A.sk.alone || !A.view(eye, cam)) return; eye.updateMatrixWorld(true); for (let i = 1; i <= 3; i++) { const K = KIND[(last + i) % 3], rig = animal(K); if (!rig || (window.__call && window.__call !== K.n)) continue; const p = plan(K); if (air && A.t < A.T.end + DOWN) { /* somebody is still in the air: look again when he has come down */ c = null; hold = A.T.end + DOWN; return; } if (!p) continue; last = (last + i) % 3;
+      rig.g.scale.setScalar(K.k); rig.g.rotation.order = 'YXZ'; prop(rig.g); rig.g.visible = true; const d = Math.hypot(p.s - p.from[0], p.x - p.from[1]); c = { K, rig, p, d, w: 0, t: 0, v: K.v, at: 0, said: 0, y: null }; put(); return; } }
+  const head = (s, x, s1, x1) => { spot(s, x, 0, v1); spot(s1, x1, 0, v2); return Math.atan2(v2.x - v1.x, v2.z - v1.z); };
+  function put() { const p = c.p, k = cl(c.w / c.d, 0, 1), s = mix(p.from[0], p.s, k), x = mix(p.from[1], p.x, k), g = c.rig.g, a0 = head(p.from[0], p.from[1], p.s, p.x), a1 = head(p.s, p.x, p.hs, p.hx), da = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), y = a0 + da * cl(1 - (c.d - c.w) / 0.7, 0, 1); spot(s, x, 0.004, g.position); c.s = s; g.rotation.y = y; const f = Math.sin(y), h = Math.cos(y), q = X.at(s, q0), up = (X.at(s + 0.5, q0).y - q.y) ? 0 : 0; const e = 0.25; const y1 = road(v1.set(g.position.x + f * e, 0, g.position.z + h * e), {}), y2 = road(v2.set(g.position.x - f * e, 0, g.position.z - h * e), {}); g.rotation.x = -Math.atan2(X.at(y1.s, q0).y - X.at(y2.s, q0).y, 2 * e) + up; }
+
+  /* once a picture, from shortly before the card comes up */
+  function tick(dt, cam) { if (!A.on) { c = null; hold = 0; return; } if (!c) { if (A.t < A.T.end - 0.45 || A.fast && A.t < A.T.end - 0.1) return; if (A.t < hold) return; begin(cam); return; } if (c.off) return;
+    const left = c.d - c.w, K = c.K; if (left > 0.004) { const v = Math.min(K.v, 0.5 + left * 3.4); c.v += (v - c.v) * Math.min(1, dt * 14); c.w = Math.min(c.d, c.w + c.v * dt); put(); } else { c.v = 0; c.t += dt; }
+    const t = c.t, sn = cl(t * 5, 0, 1) * (1 - cl((t - 1.25) * 3, 0, 1)), sit = t > 1.35 ? 1 : 0, g = c.rig.g; let look = 0; if (sit) { const p = cam.position, a = Math.atan2(p.x - g.position.x, p.z - g.position.z) - g.rotation.y; look = (t % 5.2) < 3.4 ? cl(Math.atan2(Math.sin(a), Math.cos(a)), -1.15, 1.15) : 0; }
+    c.rig.tick(dt, { v: c.v, near: 3, sit, look }); const B = c.rig.B; if (sn > 0) { B.neck.rotation.x += sn * (c.p.hh < 0.45 ? 0.42 : c.p.up ? 0.5 : 0.05) ; B.head.rotation.x += sn * (0.1 + 0.07 * Math.sin(t * 27)); }
+    if (!c.said && t > 1.5) { c.said = 1; if (X.hear) X.hear(K.hear, 0.5, 0, { r: K.r }); } }
+  /* its shadow on the road */
+  const shade = (put) => { if (c && c.rig) put(c.rig.g.position.x, c.rig.g.position.z, c.s, 0.4, 0.3, 0.75); };
+  return Object.assign(api, { tick, shade });
+};

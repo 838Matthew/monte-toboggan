@@ -7,6 +7,7 @@ All tools run in one folder (/tmp/kn here) with the game's rider files in `src0`
 4. `hemcut.py u6 u7` Tomás: one smooth hem on the back of the thighs
 5. `cuffskin.py u7 u8` skin below the short sleeves in one even colour
 6. `lap.py u8 u9` cloth between the thighs takes the light as one piece (Ricardo, Agostinho)
+   then `calf.py` (Tomás' grey calf takes the colour of the leg; loose crumbs that float beside a rider are only drawn sitting) and `ankle.py` (Matilde, Agostinho: a clean leg or sock from the shoe into the trousers); `tailorall.sh` runs 3 to 6 and these two
 7. `armhole.py src2 s3 104` Sofia: smooth edge under the arms
 8. `in.sh u9` puts the four files in the game and writes `lm.breadth` in riders.js; Sofia's file is copied by hand
 
@@ -17,3 +18,5 @@ All tools run in one folder (/tmp/kn here) with the game's rider files in `src0`
 - `hips_view.py`, `seeall.sh`: what the game draws of a standing rider, with bones taken from the running game (dumpn.sh); compare two folders side by side in seconds.
 - Crotch 36 mm higher than first cut (`higher` in tailor.py): with a knee up the seat hung down like a sack.
 - In front the trousers end just above the hem of the shirt, and shirt and trousers go with the thigh by the same rule (`weights`): otherwise a raised knee pushes the trousers through the shirt.
+- Folds (v78): `bump` in tailor.py, `hang` = a fold that hangs along the leg, `cross` = across it; `folds` in SPEC makes them deeper (shorts 1.6, Matilde .62). The leg inside the shorts keeps 13 mm away from the deepest fold.
+- `legs_view.py` shows the whole legs of several folders in rows, `stray.py` lists loose pieces.

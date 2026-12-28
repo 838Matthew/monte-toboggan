@@ -9,21 +9,21 @@ from scipy.ndimage import map_coordinates
 unv=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
 # hips: height, half width, front, back (from the line of the hip joints); legs: height, inner edge, outer edge, front, back
 SPEC=dict(
- ricardo=dict(crotch=-.135,hem=-.440,shorts=1,cap=-.030,
+ ricardo=dict(folds=1.6,crotch=-.135,hem=-.440,shorts=1,cap=-.030,
   hips=[(.16,.250,.096,-.172),(.10,.262,.100,-.182),(.04,.274,.105,-.180),(-.02,.292,.111,-.172),(-.08,.305,.116,-.160),(-.14,.312,.119,-.152),(-.20,.314,.120,-.148)],
   legs=[(-.135,.0,.313,.119,-.150),(-.20,.022,.315,.120,-.146),(-.26,.040,.315,.121,-.143),(-.32,.054,.316,.121,-.140),(-.38,.064,.318,.120,-.138),(-.44,.070,.321,.119,-.137)],
   shirt=dict(top=.168,front=.139,back=.188,wide=.300,hem=[(0,-.012),(5,-.050),(13,-.080),(24,-.090),(37,-.084),(52,-.052),(68,-.008),(81,.012),(95,.010),(110,-.020),(130,-.068),(150,-.092),(180,-.098)])),
- tomas=dict(crotch=-.140,hem=-.470,shorts=1,cap=-.052,
+ tomas=dict(folds=1.6,crotch=-.140,hem=-.470,shorts=1,cap=-.052,
   hips=[(.16,.232,.205,-.176),(.10,.244,.200,-.186),(.04,.253,.190,-.176),(-.02,.263,.177,-.168),(-.08,.273,.164,-.160),(-.14,.280,.151,-.153),(-.20,.284,.140,-.148)],
   legs=[(-.140,.0,.281,.150,-.152),(-.20,.020,.284,.140,-.148),(-.26,.036,.285,.132,-.145),(-.32,.048,.287,.126,-.142),(-.38,.057,.288,.121,-.140),(-.47,.066,.291,.116,-.138)],
   shirt=dict(top=.236,front=.200,back=.192,wide=.274,hem=[(0,-.030),(45,-.024),(90,-.012),(135,-.018),(180,-.030)])),
- matilde=dict(crotch=-.135,hem=-.945,shorts=0,
+ matilde=dict(folds=.62,crotch=-.135,hem=-.945,shorts=0,
   hips=[(.14,.205,.182,-.128),(.10,.226,.176,-.154),(.04,.246,.163,-.162),(-.02,.258,.150,-.156),(-.08,.267,.137,-.147),(-.14,.271,.125,-.138),(-.20,.271,.115,-.131)],
   legs=[(-.135,.0,.271,.126,-.139),(-.20,.022,.271,.115,-.131),(-.26,.037,.268,.108,-.126),(-.32,.050,.265,.103,-.122),(-.38,.061,.262,.098,-.118),(-.46,.076,.260,.093,-.113),(-.56,.095,.263,.085,-.108),(-.68,.115,.269,.079,-.103),(-.80,.132,.270,.075,-.094),(-.945,.148,.266,.071,-.084)],
   shirt=dict(top=.300,front=.184,back=.178,wide=.258,hem=[(0,.050),(45,.055),(90,.066),(135,.062),(180,.056)])),
  agostinho=dict(crotch=-.135,hem=-.995,shorts=0,
   hips=[(.16,.258,.146,-.166),(.10,.264,.143,-.176),(.04,.278,.140,-.172),(-.02,.290,.136,-.162),(-.08,.297,.132,-.153),(-.14,.300,.127,-.146),(-.20,.302,.122,-.141)],
-  legs=[(-.135,.0,.300,.128,-.147),(-.20,.022,.302,.122,-.141),(-.26,.038,.305,.119,-.138),(-.32,.050,.309,.116,-.136),(-.38,.062,.313,.113,-.133),(-.46,.079,.318,.109,-.129),(-.56,.099,.322,.104,-.126),(-.68,.121,.325,.100,-.123),(-.80,.137,.323,.098,-.120),(-.90,.146,.321,.100,-.117),(-.995,.152,.318,.105,-.115)],
+  legs=[(-.135,.0,.300,.128,-.147),(-.20,.022,.302,.122,-.141),(-.26,.038,.305,.119,-.138),(-.32,.050,.309,.116,-.136),(-.38,.062,.313,.113,-.133),(-.46,.079,.318,.109,-.129),(-.56,.099,.322,.104,-.126),(-.68,.121,.325,.100,-.123),(-.80,.141,.316,.095,-.117),(-.90,.151,.311,.097,-.113),(-.995,.157,.307,.101,-.111)],
   shirt=dict(top=.172,front=.158,back=.186,wide=.302,hem=[(0,-.054),(45,-.048),(90,-.036),(135,-.032),(180,-.036)])))
 def patch(tex,rm,used,cls,S,bright):
     """the most even square of S points of this cloth"""
@@ -81,27 +81,46 @@ def main(n,src,dst):
             m=(lo+hi)/2; X,Z=cx+m*s,cz+m*c; q=(np.abs(X)/a)**e+(np.abs(Z)/np.where(Z>0,f,-b))**e; lo,hi=np.where(q<1,m,lo),np.where(q<1,hi,m)
         rc=np.where(s<-1e-3,cx/np.maximum(-s,1e-3),9.); k=np.where(c>0,.004,.016); h_=np.clip(.5+.5*(rc-lo)/k,0,1); rh=rc*(1-h_)+lo*h_-k*h_*(1-h_); rh=np.minimum(rh,rc)
         g=ss(yc+.012,yc-.075,y); return (rc<lo-.010) if wall else rh*(1-g)+rl*g
+    SIDE=[1.]
     def bump(phi,y):
         """folds and round parts, on top of the plain cut"""
+        sd_=SIDE[0]; q_=lambda p0:(phi-np.radians(p0)+np.pi)%(2*np.pi)-np.pi
+        def hang(p0,p1,y0,y1,w,fade=.05):
+            """a fold that runs down the leg: from direction p0 at height y0 to direction p1 at y1"""
+            u=np.clip((y0-y)/(y0-y1),0,1); return np.exp(-((phi-np.radians(p0+(p1-p0)*u+7*np.sin(u*4.4+p0*.13+sd_))+np.pi)%(2*np.pi)-np.pi)**2/np.radians(w)**2)*ss(y0+.02,y0-fade,y)*ss(y1-.02,y1+fade,y)
+        cross=lambda p0,y0,sl,w,l:np.exp(-((y-y0-sl*q_(p0))/w)**2)*np.exp(-(q_(p0)/np.radians(l))**2)
         ang=lambda p0,w:np.exp(-(((phi-np.radians(p0)+np.pi)%(2*np.pi)-np.pi)/np.radians(w))**2); g=lambda y0,w:np.exp(-((y-y0)/w)**2); r=0*phi
         r=r+.013*ang(168,38)*g(yc+.080,.055)-.005*ang(178,40)*g(yc-.015,.022)                                   # the seat, and the crease under it
         cr=lambda p0,y0,sl,w,l:np.exp(-((y-y0-sl*(phi-np.radians(p0)))/w)**2)*np.exp(-((phi-np.radians(p0))/np.radians(l))**2)
         r=r-.0036*cr(-8,yc+.027,.060,.0125,36)+.0024*cr(-4,yc+.053,.060,.0125,32)-.0026*cr(6,yc+.079,.045,.0125,26)       # pulled from the crotch to the hip
         r=r-.0026*cr(-52,yc-.037,-.05,.0125,28)+.0018*cr(-55,yc-.063,-.055,.0125,28)
         r=r+.0022*np.sin(3*phi+1.1+3*y)*ss(-.12,-.30,y)+.0018*np.sin(4*phi+.4-6*y)*ss(-.16,-.34,y)
+        be=ss(yc-.01,yc-.09,y)
         if not short:
-            k=ky; r=r+.007*ang(0,42)*g(k+.012,.055)                                                             # the knee
-            for i,(d,am) in enumerate(((-.034,.0032),(.004,.0036),(.042,.0030),(-.072,.0022),(.080,.0020))): r=r-am*ang(180+(-1)**i*14,46)*np.exp(-((y-k-d-.018*np.sin(phi+i))/.0115)**2)
-            for i,(d,am) in enumerate(((.022,.0040),(.050,.0050),(.082,.0042),(.118,.0030))): r=r+am*np.exp(-((y-ye-d-.010*np.sin(phi*1.0+i*1.9))/.0105)**2)*(.55+.45*np.cos(phi-i*2.1)); r=r-.5*am*np.exp(-((y-ye-d-.017-.010*np.sin(phi+i*1.9))/.007)**2)
-            r=r+.0030*ang(0,9)*ss(-.20,-.34,y)*ss(ye+.10,ye+.22,y)*(1 if n=='agostinho' else .4)                    # the pressed crease
-        else: r=r+.0035*np.sin(3*phi+.6)*ss(-.26,ye,y)
+            k=ky; m_=sp.get('folds',1.); f=0*r
+            f=f+.010*ang(0,44)*g(k+.012,.060)-.004*ang(0,60)*g(k-.075,.040)                                          # the knee, and the hollow under it
+            f=f+.0062*hang(-34,34+4*sd_,yc-.03,k+.05,13)-.0050*hang(-60,8+4*sd_,yc-.05,k+.045,14)+.0036*hang(66,58,yc-.02,k+.02,13)   # across the thigh, from the crotch to the outside of the knee
+            f=f+.0078*hang(46-8*sd_,2,k-.045,ye+.085,13)-.0062*hang(76-8*sd_,30,k-.05,ye+.080,14)+.0050*hang(-34,-72+8*sd_,k-.055,ye+.10,13)-.0050*hang(-6,-44+8*sd_,k-.08,ye+.10,12)   # down the shin
+            f=f+.0060*hang(150,172+8*sd_,k-.09,ye+.11,16)-.0052*hang(182,204+8*sd_,k-.10,ye+.10,14)                      # and down the calf
+            f=f-.0060*cross(-6,k-.060,.030*sd_,.0125,40)+.0050*cross(2,k-.086,.034*sd_,.0125,38)-.0040*cross(14,k+.080,-.045,.0135,36)+.0034*cross(10,k+.108,-.045,.0135,34)
+            for i,(d,am) in enumerate(((-.034,.0052),(.004,.0060),(.042,.0050),(-.072,.0036),(.080,.0034))): f=f-am*ang(180+(-1)**i*14,46)*np.exp(-((y-k-d-(.022+.006*sd_*(-1)**i)*np.sin(phi+i))/.0120)**2)
+            for i,(d,am) in enumerate(((.024,.0055),(.052,.0075),(.086,.0062),(.124,.0040))):                             # the cloth stands on the shoe
+                w_=.22+.78*np.cos((phi-i*2.1-.5*sd_)/2)**2; yy_=y-ye-d-.013*np.sin(phi*1.0+i*1.9+.4*sd_)-.006*np.sin(phi*2+i*1.3); f=f+w_*(am*np.exp(-(yy_/.0110)**2)-.75*am*np.exp(-((yy_-.0185)/.0085)**2))*ss(ye+.016,ye+.034,y)
+            f=f+.0030*ang(0,9)*ss(-.20,-.34,y)*ss(ye+.10,ye+.22,y)*(.8 if n=='agostinho' else .3)*0
+            r=r+m_*f*be
+        else:
+            m_=sp.get('folds',1.); r=r+m_*be*(.0035*np.sin(3*phi+.6+.5*sd_)*ss(-.26,ye,y)+.0058*hang(-36,28+6*sd_,yc-.03,ye-.05,14)-.0050*hang(-66,-4+6*sd_,yc-.05,ye-.05,14)+.0046*hang(74,62,yc-.03,ye-.05,14)+.0052*hang(146,160+8*sd_,yc-.05,ye-.05,16)-.0046*hang(182,192+8*sd_,yc-.06,ye-.05,14))
         return r
     ph=np.radians(np.r_[np.arange(-172,96,6.),97.5,99.2,100.,100.8,102.5,np.arange(108,181,6.),184.]); ph=np.unique(np.r_[ph,np.radians([-176.])]); ph=np.sort(ph); ph=np.r_[ph[:-1],ph[0]+2*np.pi]
-    fine=[ye+.0205,ye+.0225,ye+.0245,ye+.006,ye+.0015,ye] ; step=.0125; yr=np.arange(top,ye+.03,-step); yr=np.unique(np.round(np.r_[yr,fine,yc],5))[::-1]; Y,F_=np.meshgrid(yr,ph,indexing='ij')
+    fine=[ye+.0205,ye+.0225,ye+.0245,ye+.006,ye+.0015,ye] ; step=.0125 if short else .0092; yr=np.arange(top,ye+.03,-step); yr=np.unique(np.round(np.r_[yr,fine,yc],5))[::-1]; Y,F_=np.meshgrid(yr,ph,indexing='ij')
     sm=com&low&(kc==1)&(C[:,1]<.22)&(C[:,1]>-.14); hs=hullmap(spots(P[I[sm|(tail&(kc==1))]]-c0)); hs=np.where(hs>.08,hs,0); hs=np.where(hs>0,hs,rounddil(hs,1)); lim=np.where(hs>0,hs-.007,9.)
     lim[:]=9.
     lim=np.where(lim>5,9.,rounder(lim,1)); has=(lim<5).astype('f4'); num,den=roundblur(np.where(lim<5,lim,0).astype('f4'),1.1),roundblur(has,1.1); limS=np.where(den>.03,num/np.maximum(den,1e-6),9.)+np.where(den>.03,(1-np.clip(den*2,0,1))*.03,0); limS=limS.astype('f4')
     def surf(phi,y,sd,off=0.):
+        old_,SIDE[0]=SIDE[0],float(sd)
+        try: return surf_(phi,y,sd,off)
+        finally: SIDE[0]=old_
+    def surf_(phi,y,sd,off=0.):
         cx,cz=ax(y); r=rho(phi,y)+bump(phi,y)*ss(.02,.05,rho(phi,y))+off; r=r-.020*ss(.0,.055,y-.030-hemf(np.arctan2(cx+r*np.sin(phi),cz+r*np.cos(phi)))); X,Z=cx+r*np.sin(phi),cz+r*np.cos(phi); X=np.where(y>yc-.004,np.maximum(X,0),X)
         # nowhere through the shirt
         q=np.hypot(X,Z); L_=np.minimum(hullat(limS,X,y,Z),hullat(limS,-X,y,Z)); k=np.where(q>L_,L_/np.maximum(q,1e-6),1); return np.stack([sd*X*k,y,Z*k],-1)
@@ -131,22 +150,26 @@ def main(n,src,dst):
     f=grid(len(yr),len(ph)); wl=(rho(F_,Y,True)&(Y>yc+.004)).ravel(); f=f[~wl[f].all(1)]               # the wall between the halves is not drawn
     under_=lambda p_,k=.004:(p_[...,1]>hemf(np.arctan2(p_[...,0],p_[...,2]))+k)&(np.abs(np.arctan2(p_[...,0],p_[...,2]))<np.radians(118))      # in front the cloth ends just above the hem of the shirt: a knee that comes up pushed it through the shirt
     f=f[~under_(surf(F_,Y,1).reshape(-1,3))[f].all(1)]
-    m=shade(F_,Y); q=np.degrees(F_); side=np.abs(q-100); m=m*(1-.26*(side<.2)-.05*(np.abs(side-.8)<.2)); m=m*np.where((side>.7)&(side<3),1.02,1); mid=np.exp(-(surf(F_,Y,1)[...,0]/.0022)**2)*(Y>yc-.01); m=m*(1-.42*mid*(np.abs(((q+180)%360)-180)<175)); d=Y-ye; m=m*(1-.28*(np.abs(d-.0225)<.0006))*(1+.03*(d<.019))*(1-.16*(d<.003))
-    colr=m[...,None]*base
+    def cloth_(sd):
+        SIDE[0]=float(sd)
+        m=shade(F_,Y); q=np.degrees(F_); side=np.abs(q-100); m=m*(1-.26*(side<.2)-.05*(np.abs(side-.8)<.2)); m=m*np.where((side>.7)&(side<3),1.02,1); mid=np.exp(-(surf(F_,Y,1)[...,0]/.0022)**2)*(Y>yc-.01); m=m*(1-.42*mid*(np.abs(((q+180)%360)-180)<175)); d=Y-ye; m=m*(1-.28*(np.abs(d-.0225)<.0006))*(1+.03*(d<.019))*(1-.16*(d<.003))
+        colr=m[...,None]*base
+        SIDE[0]=1.; return colr
     for sd in (1,-1):
-        put(F_,Y,sd,colr,f=f,flip=(sd<0))
+        put(F_,Y,sd,cloth_(sd),f=f,flip=(sd<0))
         # the hem turned in: a hand's breadth of the inside, dark
-        yi=np.array([ye,ye+.004,ye+.03,ye+.075]); Yi,Fi=np.meshgrid(yi,ph,indexing='ij'); off=np.array([0,-.0035,-.006,-.010])[:,None]*np.ones_like(Fi); ci=np.array([.62,.40,.26,.16])[:,None,None]*np.ones(Fi.shape+(1,))*base
+        yi=np.array([ye,ye+.004,ye+.012,ye+.030]); Yi,Fi=np.meshgrid(yi,ph,indexing='ij'); off=np.array([0,-.0035,-.0085,-.021])[:,None]*np.ones_like(Fi); ci=np.array([.62,.40,.26,.16])[:,None,None]*np.ones(Fi.shape+(1,))*base
         put(Fi,Yi,sd,ci,off=off,f=grid(len(yi),len(ph)),flip=(sd>0),edge=lambda a,b:-a*.6+np.array([0,-.8,0]))
     # stitched lines: thin bands laid on the cloth
     def band(pts,sd,w=.0026,tone=.70,off=.0011):
         q=np.array(pts,float); s_=np.r_[0,np.cumsum(np.hypot(np.diff(q[:,0])*.16*np.pi/180,np.diff(q[:,1])))]; k=max(3,int(s_[-1]/.011)+1); t=np.linspace(0,s_[-1],k); a=PC(s_,np.radians(q[:,0]))(t); y=PC(s_,q[:,1])(t); da,dy=np.gradient(a)*.16,np.gradient(y); l=np.hypot(da,dy); na,ny_=-dy/l,da/l
         A=np.stack([a-na*w/2/.16,a+na*w/2/.16]); Yb=np.stack([y-ny_*w/2,y+ny_*w/2]); gb=grid(2,k); gb=gb[~under_(surf(A,Yb,1).reshape(-1,3),.004)[gb].any(1)]
         if not len(gb): return
-        mm=shade(A,Yb)*tone; put(A,Yb,sd,mm[...,None]*base,off=off,f=gb,flip=False); f_=B.f[-1]; p_=np.stack([surf(A,Yb,sd)],0)[0].reshape(-1,3); g=f_-f_.min(); nn=np.cross(p_[g[:,1]]-p_[g[:,0]],p_[g[:,2]]-p_[g[:,0]]).sum(0); o_=p_.mean(0)-np.array([sd*hx,p_.mean(0)[1],0])
+        SIDE[0]=float(sd); mm=shade(A,Yb)*tone; SIDE[0]=1.; put(A,Yb,sd,mm[...,None]*base,off=off,f=gb,flip=False); f_=B.f[-1]; p_=np.stack([surf(A,Yb,sd)],0)[0].reshape(-1,3); g=f_-f_.min(); nn=np.cross(p_[g[:,1]]-p_[g[:,0]],p_[g[:,2]]-p_[g[:,0]]).sum(0); o_=p_.mean(0)-np.array([sd*hx,p_.mean(0)[1],0])
         if nn@o_<0: B.f[-1]=f_[:,::-1]
     pk=lambda y0:[(38,y0),(47,y0-.045),(60,y0-.085),(72,y0-.115)]
-    for sd in (1,-1): band(pk(.055),sd); band([(a-4,b+.001) for a,b in pk(.055)],sd,w=.0018,tone=.72)
+    if n=='matilde':          # the others' shirts hide them, only the ends looked out like two scratches
+        for sd in (1,-1): band(pk(.055),sd); band([(a-4,b+.001) for a,b in pk(.055)],sd,w=.0018,tone=.72)
     fx=lambda x,y:np.degrees(np.arctan2(x-hx,.12)); band([(fx(.036,0),.07),(fx(.036,0),.0),(fx(.034,0),-.045),(fx(.024,0),-.078),(fx(.006,0),-.094)],1,w=.002,tone=.64)
     if n=='matilde':
         for sd in (1,-1):
@@ -250,7 +273,7 @@ def main(n,src,dst):
             def rad_(f_,y_):
                 wi,wo,df,db=[g_(np.clip(y_,kn-.205,ye+.075)) for g_ in kf]; s_,c_=np.sin(f_),np.cos(f_); e_=2.25; r_=1/((np.abs(s_)/np.where(s_>0,wo,wi))**e_+(np.abs(c_)/np.where(c_>0,df,db))**e_)**(1/e_); g=lambda y1,w:np.exp(-((y_-y1)/w)**2); an_=lambda p0,w:np.exp(-(((f_-np.radians(p0)+np.pi)%(2*np.pi)-np.pi)/np.radians(w))**2)
                 r_=r_+.0035*an_(150,16)*g(kn-.04,.05)+.0035*an_(-150,16)*g(kn-.04,.05)-.004*an_(180,22)*g(kn-.045,.03)+.003*an_(30,20)*g(kn+.03,.04)+.003*an_(-30,20)*g(kn+.02,.04)       # the two cords behind the knee, the hollow between them, the muscle above the kneecap
-                r_=np.minimum(r_,rho(f_,np.maximum(y_,ye+.001))-.013-9*(y_<ye-.004)*-1); d_=y_-low_(f_); e=1-ss(0,.06,d_); return r_*(1-e)+(R0_(f_)+.0014+np.clip(sl(f_),-.5,.5)*np.clip(d_,-.02,.02))*e
+                yh_=np.maximum(y_,ye+.001); SIDE[0]=float(sd); dent=np.minimum(bump(f_,yh_),0); SIDE[0]=1.; r_=np.minimum(r_,rho(f_,yh_)+dent-.013-9*(y_<ye-.004)*-1); d_=y_-low_(f_); e=1-ss(0,.06,d_); return r_*(1-e)+(R0_(f_)+.0014+np.clip(sl(f_),-.5,.5)*np.clip(d_,-.02,.02))*e
             fg=np.radians(np.r_[np.arange(-180,181,8.)]); tt=np.linspace(0,1,27); Fg=np.tile(fg,(len(tt),1)); Yg=low_(Fg)-.018+(ye+.093-low_(Fg))*(tt[:,None]**1.15); rg=rad_(Fg,Yg); rg[0]-=.0030; cx_,cz_=ax(Yg); pg=np.stack([sd*(cx_+rg*np.sin(Fg)),Yg,cz_+rg*np.cos(Fg)],-1)
             pu=np.concatenate([pg[:,-2:-1],pg,pg[:,1:2]],1); du=pu[:,2:]-pu[:,:-2]; dv=np.gradient(pg,axis=0); nn=unv(np.cross(dv,du)); ot=np.stack([sd*np.sin(Fg),0*Fg,np.cos(Fg)],-1); nn=np.where((nn*ot).sum(-1,keepdims=True)<0,-nn,nn)
             vis=np.unique(I[mine]); vis=vis[(P[vis,1]-c0[1])<kn+.03]; fl=pg.reshape(-1,3)+c0; dd,ii=cKDTree(P[vis]).query(fl,k=8); gw=1/(dd+.004)**2; gw/=gw.sum(1,keepdims=True); full=np.zeros((len(vis),17)); np.add.at(full,(np.arange(len(vis))[:,None].repeat(4,1),D['JOINTS_0'][vis].astype(int)),D['W'][vis]); wk=np.einsum('nk,nkj->nj',gw,full[ii]); nk=unv(np.einsum('nk,nkj->nj',gw,N[vis][ii]))

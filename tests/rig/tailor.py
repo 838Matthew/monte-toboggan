@@ -48,8 +48,15 @@ def grid(ny,nx,wrap=False): i,j=np.mgrid[0:ny-1,0:nx-1]; a=i*nx+j; return np.sta
 class Bag:
     def __init__(s): s.p=[];s.n=[];s.c=[];s.w=[];s.uv=[];s.f=[];s.k=0
     def add(s,p,n,c,w,uv,f): s.p.append(p);s.n.append(n);s.c.append(c);s.w.append(w);s.uv.append(uv);s.f.append(f+s.k);s.k+=len(p)
+def higher(sp,dy):
+    """the same clothes with the crotch dy higher: the inner edges of the legs move up with it and are back at the old line at mid thigh"""
+    hp=np.array(sp['hips'],float)[::-1]; lg=np.array(sp['legs'],float)[::-1]; yo=sp['crotch']; yc=round(yo+dy,4); hip=lambda y:[float(PC(hp[:,0],hp[:,k])(y)) for k in (1,2,3)]; inn=PC(lg[:,0],lg[:,1]); L=[(yc,0.,*hip(yc))]
+    for y in (yc-.035,*[v[0] for v in sp['legs'][1:]]):
+        if y>yc-.03: continue
+        q=[float(PC(lg[:,0],lg[:,k],extrapolate=True)(min(y,yo))) for k in (2,3,4)]; L.append((y,float(inn(max(lg[0,0],y-dy*ss(-.46,-.16,y)))) ,*q))
+    return dict(sp,crotch=yc,legs=L)
 def main(n,src,dst):
-    sp=SPEC[n]; brk={a:(int(b),int(c)) for a,b,c in re.findall(r"(\w+): \[(\d+), (\d+)\]",open(os.environ.get('RIDERS','/tmp/kn/riders0.js')).read())}; a0,b0=brk.get(n,(0,0))
+    sp=SPEC[n]; sp=higher(sp,float(os.environ.get('UP','.036'))); brk={a:(int(b),int(c)) for a,b,c in re.findall(r"(\w+): \[(\d+), (\d+)\]",open(os.environ.get('RIDERS','/tmp/kn/riders0.js')).read())}; a0,b0=brk.get(n,(0,0))
     I,D,JP,tex,rm,P,N,R,T,o=hipsbin(n,src); H=tex.shape[0]; uv=D['TEXCOORD_0']; c0=o['c']; S=o['S']; sg=1 if JP[11][0]>0 else -1; hx=abs(T[11][0]); print(n,'triangles',len(I),'sitting only',a0,'standing only',b0)
     used=np.zeros((H,H),np.uint8)
     for q in np.round((uv[I]*H-.5)*16).astype(np.int32): cv2.fillConvexPoly(used,q,1,cv2.LINE_8,4)
@@ -68,7 +75,7 @@ def main(n,src,dst):
     ax=lambda y:(np.interp(y,[T[13][1]-c0[1],ky,0,.2],[abs(T[13][0]),abs(T[12][0]),hx,hx]),np.interp(y,[T[13][1]-c0[1],ky,0,.2],[T[13][2]-c0[2],T[12][2]-c0[2],0,0]))
     F1=(-1,2.3,2.7)
     def rho(phi,y,wall=False):
-        cx,cz=ax(y); s,c=np.sin(phi),np.cos(phi); xi,xo,zf,zk=[f(np.maximum(y,ye)) for f in lf]; d=np.where(c>0,zf-cz,cz-zk); w=np.where(s>0,xo-cx,cx-xi); e=2.35; rl=1/((np.abs(s)/w)**e+(np.abs(c)/d)**e)**(1/e)
+        cx,cz=ax(y); s,c=np.sin(phi),np.cos(phi); xi,xo,zf,zk=[f(np.clip(y,ye,yc+.012)) for f in lf]; d=np.where(c>0,zf-cz,cz-zk); w=np.maximum(np.where(s>0,xo-cx,cx-xi),.004); e=2.35; rl=1/((np.abs(s)/w)**e+(np.abs(c)/d)**e)**(1/e)
         a,f,b=[g(np.maximum(y,-.20)) for g in hf]; e=2.5; lo,hi=np.zeros_like(rl),np.full_like(rl,.7)
         for _ in range(26):
             m=(lo+hi)/2; X,Z=cx+m*s,cz+m*c; q=(np.abs(X)/a)**e+(np.abs(Z)/np.where(Z>0,f,-b))**e; lo,hi=np.where(q<1,m,lo),np.where(q<1,hi,m)
@@ -77,10 +84,10 @@ def main(n,src,dst):
     def bump(phi,y):
         """folds and round parts, on top of the plain cut"""
         ang=lambda p0,w:np.exp(-(((phi-np.radians(p0)+np.pi)%(2*np.pi)-np.pi)/np.radians(w))**2); g=lambda y0,w:np.exp(-((y-y0)/w)**2); r=0*phi
-        r=r+.013*ang(168,38)*g(-.055,.055)-.005*ang(178,40)*g(-.150,.022)                                   # the seat, and the crease under it
+        r=r+.013*ang(168,38)*g(yc+.080,.055)-.005*ang(178,40)*g(yc-.015,.022)                                   # the seat, and the crease under it
         cr=lambda p0,y0,sl,w,l:np.exp(-((y-y0-sl*(phi-np.radians(p0)))/w)**2)*np.exp(-((phi-np.radians(p0))/np.radians(l))**2)
-        r=r-.0036*cr(-8,-.108,.060,.0125,36)+.0024*cr(-4,-.082,.060,.0125,32)-.0026*cr(6,-.056,.045,.0125,26)       # pulled from the crotch to the hip
-        r=r-.0026*cr(-52,-.172,-.05,.0125,28)+.0018*cr(-55,-.198,-.055,.0125,28)
+        r=r-.0036*cr(-8,yc+.027,.060,.0125,36)+.0024*cr(-4,yc+.053,.060,.0125,32)-.0026*cr(6,yc+.079,.045,.0125,26)       # pulled from the crotch to the hip
+        r=r-.0026*cr(-52,yc-.037,-.05,.0125,28)+.0018*cr(-55,yc-.063,-.055,.0125,28)
         r=r+.0022*np.sin(3*phi+1.1+3*y)*ss(-.12,-.30,y)+.0018*np.sin(4*phi+.4-6*y)*ss(-.16,-.34,y)
         if not short:
             k=ky; r=r+.007*ang(0,42)*g(k+.012,.055)                                                             # the knee
@@ -100,7 +107,7 @@ def main(n,src,dst):
         q=np.hypot(X,Z); L_=np.minimum(hullat(limS,X,y,Z),hullat(limS,-X,y,Z)); k=np.where(q>L_,L_/np.maximum(q,1e-6),1); return np.stack([sd*X*k,y,Z*k],-1)
     def weights(phi,y,x):
         """how much of a point goes with the thigh, and how much with the shin"""
-        q=np.degrees((phi+np.pi)%(2*np.pi)-np.pi); f=lambda a,b,c,d:PC([-180,-90,0,90,180],[a,b,c,d,a])(q); hi,lo=f(-.060,yc+.0,.045,.065),f(-.240,yc-.115,-.105,-.105); t=ss(0,1,(hi-y)/(hi-lo)); bk=.5-.5*np.cos(np.radians(q)); bk=bk*bk; xx_=x+1.1*np.maximum(0,yc-y); ow=.5+.5*ss(0,.09,xx_); other=t*bk*(1-ow); t=t*((1-bk)*ss(-.005,.075,xx_)+bk*ow)      # behind, the middle of the seat goes with both legs alike: with the knees up to the chest it opened in a deep groove
+        q=np.degrees((phi+np.pi)%(2*np.pi)-np.pi); f=lambda a,b,e_,c,d:PC([-180,-90,-55,0,90,180],[a,b,e_,c,d,a])(q); hi,lo=f(yc+.050,yc+.0,.055,.075,.065),f(yc-.085,yc-.065,-.060,-.045,-.105); t=ss(0,1,(hi-y)/(hi-lo)); bk=.5-.5*np.cos(np.radians(q)); bk=bk*bk; xx_=x+1.9*np.maximum(0,yc-y); ow=.5+.5*ss(0,.09,xx_); other=t*bk*(1-ow); t=t*((1-bk)*ss(-.005,.075+float(os.environ.get('XW','.10'))*np.maximum(0,np.cos(np.radians(q))),xx_)+bk*ow)      # behind, the middle of the seat goes with both legs alike: with the knees up to the chest it opened in a deep groove
         s=ss(ky+.085,ky-.085,y) if not short else 0*y; return t,s,other
     k0,k1=(11,12) if sg>0 else (14,15); k2,k3=(14,15) if sg>0 else (11,12)
     def put(phi,y,sd,colr,off=0.,f=None,flip=False,edge=None):
@@ -112,7 +119,7 @@ def main(n,src,dst):
     def shade(phi,y):
         q=np.degrees((phi+np.pi)%(2*np.pi)-np.pi); m=np.ones(phi.shape); inn=np.exp(-((q+92)/62)**2); m*=1-.40*inn*ss(yc-.16,yc-.01,y); m*=1-.10*inn; h=2.5e-3; b=lambda p,y_:bump(p,y_)
         lap=(b(phi+.05,y)+b(phi-.05,y)+b(phi,y+.007)+b(phi,y-.007)-4*b(phi,y)); m*=np.clip(1-lap*28,.80,1.07)                    # a fold is darker at its bottom, lighter on its back
-        m*=1-.20*np.exp(-((np.abs(q)-180)/40)**2)*np.exp(-((y+.152)/.02)**2)
+        m*=1-.20*np.exp(-((np.abs(q)-180)/40)**2)*np.exp(-((y-yc+.017)/.02)**2)
         if short is not None:
             hm=hemline(phi,y); m*=1-.38*np.exp(-np.clip(hm,0,1)/.016)-.10*np.exp(-np.clip(hm,0,1)/.05)      # the shadow of the shirt
         return m
@@ -122,7 +129,9 @@ def main(n,src,dst):
     # the hem of the shirt, all round
     hk=np.array(sp['shirt']['hem'],float); hemf=lambda f_:PC(hk[:,0],hk[:,1])(np.abs(np.degrees((f_+np.pi)%(2*np.pi)-np.pi))); HA=hemf(np.linspace(-np.pi,np.pi,NC+1))
     f=grid(len(yr),len(ph)); wl=(rho(F_,Y,True)&(Y>yc+.004)).ravel(); f=f[~wl[f].all(1)]               # the wall between the halves is not drawn
-    m=shade(F_,Y); q=np.degrees(F_); side=np.abs(q-100); m=m*(1-.48*(side<.2)-.05*(np.abs(side-.8)<.2)); m=m*np.where((side>.7)&(side<3),1.02,1); mid=np.exp(-(surf(F_,Y,1)[...,0]/.0022)**2)*(Y>yc-.01); m=m*(1-.42*mid*(np.abs(((q+180)%360)-180)<175)); d=Y-ye; m=m*(1-.42*(np.abs(d-.0225)<.0006))*(1+.03*(d<.019))*(1-.16*(d<.003))
+    under_=lambda p_,k=.004:(p_[...,1]>hemf(np.arctan2(p_[...,0],p_[...,2]))+k)&(np.abs(np.arctan2(p_[...,0],p_[...,2]))<np.radians(118))      # in front the cloth ends just above the hem of the shirt: a knee that comes up pushed it through the shirt
+    f=f[~under_(surf(F_,Y,1).reshape(-1,3))[f].all(1)]
+    m=shade(F_,Y); q=np.degrees(F_); side=np.abs(q-100); m=m*(1-.26*(side<.2)-.05*(np.abs(side-.8)<.2)); m=m*np.where((side>.7)&(side<3),1.02,1); mid=np.exp(-(surf(F_,Y,1)[...,0]/.0022)**2)*(Y>yc-.01); m=m*(1-.42*mid*(np.abs(((q+180)%360)-180)<175)); d=Y-ye; m=m*(1-.28*(np.abs(d-.0225)<.0006))*(1+.03*(d<.019))*(1-.16*(d<.003))
     colr=m[...,None]*base
     for sd in (1,-1):
         put(F_,Y,sd,colr,f=f,flip=(sd<0))
@@ -130,9 +139,11 @@ def main(n,src,dst):
         yi=np.array([ye,ye+.004,ye+.03,ye+.075]); Yi,Fi=np.meshgrid(yi,ph,indexing='ij'); off=np.array([0,-.0035,-.006,-.010])[:,None]*np.ones_like(Fi); ci=np.array([.62,.40,.26,.16])[:,None,None]*np.ones(Fi.shape+(1,))*base
         put(Fi,Yi,sd,ci,off=off,f=grid(len(yi),len(ph)),flip=(sd>0),edge=lambda a,b:-a*.6+np.array([0,-.8,0]))
     # stitched lines: thin bands laid on the cloth
-    def band(pts,sd,w=.0026,tone=.50,off=.0011):
+    def band(pts,sd,w=.0026,tone=.70,off=.0011):
         q=np.array(pts,float); s_=np.r_[0,np.cumsum(np.hypot(np.diff(q[:,0])*.16*np.pi/180,np.diff(q[:,1])))]; k=max(3,int(s_[-1]/.011)+1); t=np.linspace(0,s_[-1],k); a=PC(s_,np.radians(q[:,0]))(t); y=PC(s_,q[:,1])(t); da,dy=np.gradient(a)*.16,np.gradient(y); l=np.hypot(da,dy); na,ny_=-dy/l,da/l
-        A=np.stack([a-na*w/2/.16,a+na*w/2/.16]); Yb=np.stack([y-ny_*w/2,y+ny_*w/2]); mm=shade(A,Yb)*tone; put(A,Yb,sd,mm[...,None]*base,off=off,f=grid(2,k),flip=False); f_=B.f[-1]; p_=np.stack([surf(A,Yb,sd)],0)[0].reshape(-1,3); g=f_-f_.min(); nn=np.cross(p_[g[:,1]]-p_[g[:,0]],p_[g[:,2]]-p_[g[:,0]]).sum(0); o_=p_.mean(0)-np.array([sd*hx,p_.mean(0)[1],0])
+        A=np.stack([a-na*w/2/.16,a+na*w/2/.16]); Yb=np.stack([y-ny_*w/2,y+ny_*w/2]); gb=grid(2,k); gb=gb[~under_(surf(A,Yb,1).reshape(-1,3),.004)[gb].any(1)]
+        if not len(gb): return
+        mm=shade(A,Yb)*tone; put(A,Yb,sd,mm[...,None]*base,off=off,f=gb,flip=False); f_=B.f[-1]; p_=np.stack([surf(A,Yb,sd)],0)[0].reshape(-1,3); g=f_-f_.min(); nn=np.cross(p_[g[:,1]]-p_[g[:,0]],p_[g[:,2]]-p_[g[:,0]]).sum(0); o_=p_.mean(0)-np.array([sd*hx,p_.mean(0)[1],0])
         if nn@o_<0: B.f[-1]=f_[:,::-1]
     pk=lambda y0:[(38,y0),(47,y0-.045),(60,y0-.085),(72,y0-.115)]
     for sd in (1,-1): band(pk(.055),sd); band([(a-4,b+.001) for a,b in pk(.055)],sd,w=.0018,tone=.72)
@@ -176,8 +187,8 @@ def main(n,src,dst):
     hx_=hemf(fr_); Lm=(yT-hx_-.022).mean(); da=np.r_[-.004,0,.003,.007,.012,.018,.025,.033,.042,.052,.063,.075]; da=np.r_[da,np.linspace(.075,Lm,max(3,int((Lm-.075)/.0115)+1))[1:]]; Yq=np.stack([yT+(hx_+.022-yT)*(d_/Lm) if d_>0 else np.full(len(fr_),yT-d_) for d_ in da]+[hx_+d_ for d_ in (.0195,.0175,.0155,.010,.005,.0012,0.)]); fi=np.tile(fr_,(len(Yq),1)); Xq=fi*R0*1000+371; sf,cf=np.sin(fi),np.cos(fi); Dq=yT-Yq; dp=np.maximum(Dq,0)
     gat=lambda a_:map_coordinates(a_,[np.ravel((Dq-g0_)/.002),np.ravel((fi+np.pi)*180/np.pi)],order=1,mode='nearest').reshape(fi.shape); up=np.maximum(-Dq,0); r0_=at_(Zr,up,fi); k_=ss(0,.007,dp); rr=gat(rr)*k_+r0_*(1-k_)-.003*(Dq<0); ps=np.stack([rr*sf,Yq,rr*cf],-1); nn=unv(np.stack([gat(gn[...,j_]) for j_ in range(3)],-1)); ot=np.stack([sf,0*fi,cf],-1)
     fl=ps.reshape(-1,3)+c0; fx=(fi+np.pi)*NF/2/np.pi; per_=lambda a_:np.interp(fx.ravel()%NF,np.arange(NF),a_,period=NF); wk=np.stack([per_(Zw[:,j_]) for j_ in range(17)],1); wk2=np.stack([per_(gaussian_filter1d(Zw[:,j_],8,mode='wrap')) for j_ in range(17)],1); k_=ss(0,.012,dp).reshape(-1,1); wk=wk*(1-k_)+wk2*k_
-    er=(1-ss(.004,.052,dp)).reshape(-1,1); ya=Yq.reshape(-1); down=ss(yT,min(-.02,hk[:,1].max()-.03),ya); wi=np.zeros((len(fl),17)); spi=(wk[:,1]+wk[:,2])*(1-down); lr=ss(-.03,.03,sg*ps[...,0].reshape(-1)); xa=np.abs(ps[...,0]).reshape(-1); cx_,cz_=ax(ya); th_=.85*weights(np.arctan2(xa-cx_,ps[...,2].reshape(-1)-cz_),ya,xa)[0]*ss(.09,.0,ya); wi[:,1]=spi; wi[:,0]=(1-spi)*(1-th_); wi[:,11]=(1-spi)*th_*lr; wi[:,14]=(1-spi)*th_*(1-lr); W=wk*er+wi*(1-er); W[W<.02*(1-er)]=0; W/=W.sum(1,keepdims=True); nn=nn.reshape(-1,3)
-    rimc=np.stack([at_(Zc[...,j_],np.abs(Dq),fi) for j_ in range(3)],-1); far=1-ss(.0,.125,dp); d=Yq-hx_; m=np.clip(1-gat(lp)*40,.90,1.04); m*=1-.36*(np.abs(d-.0175)<.0008)+.03*(np.abs(d-.010)<.004)-.14*(d<.002)
+    er=(1-ss(.004,.052,dp)).reshape(-1,1); ya=Yq.reshape(-1); down=ss(yT,min(-.02,hk[:,1].max()-.03),ya); wi=np.zeros((len(fl),17)); spi=(wk[:,1]+wk[:,2])*(1-down); lr=ss(-.03,.03,sg*ps[...,0].reshape(-1)); xa=np.abs(ps[...,0]).reshape(-1); cx_,cz_=ax(ya); th_=float(os.environ.get('TH','1'))*weights(np.arctan2(xa-cx_,ps[...,2].reshape(-1)-cz_),ya,xa)[0]*ss(.16,.07,ya); wi[:,1]=spi; wi[:,0]=(1-spi)*(1-th_); wi[:,11]=(1-spi)*th_*lr; wi[:,14]=(1-spi)*th_*(1-lr); W=wk*er+wi*(1-er); W[W<.02*(1-er)]=0; W/=W.sum(1,keepdims=True); nn=nn.reshape(-1,3)
+    rimc=np.stack([at_(Zc[...,j_],np.abs(Dq),fi) for j_ in range(3)],-1); far=1-ss(.0,.125,dp); d=Yq-hx_; m=np.clip(1-gat(lp)*40,.90,1.04); m*=1-.20*(np.abs(d-.0175)<.0008)+.03*(np.abs(d-.010)<.004)-.14*(d<.002)
     if n=='ricardo': m*=1-ss(0,.03,dp)*(.42*np.exp(-((Xq-338.5)/1.6)**2)+.10*np.exp(-((Xq-333)/4)**2)*(Yq>-.05)+.10*np.exp(-((Xq-410)/1.6)**2))
     bt=np.stack([per_(bw[:,j_]) for j_ in range(3)],1).reshape(fi.shape+(3,)); colr=(rimc*far[...,None]+bt*(1-far[...,None]))*m[...,None]; rs,ns=skinw(fl,W,R,T,JP,nn); K=len(fr_); st=[1,1]+[2]*8+[4]*(len(Yq)-10); fs=[]
     for i in range(len(Yq)-1):

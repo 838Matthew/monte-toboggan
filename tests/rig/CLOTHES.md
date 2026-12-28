@@ -28,6 +28,10 @@ In this order, each tool reads one rider file and writes the next one:
 3. `lump.py IN OUT 25502` the turned up hem at the back of Tomás' knees gets plain cloth.
 4. `halo.py IN OUT NAME TAIL reach r low high` takes out the light line between hair and skin: Matilde, Ricardo, Tomás twice (20 4.6 2 9, then 26 5.5 2 8), Agostinho once 6 4.6 3 12 and twice at the nape with ZONE='(y<.71)&(z<-.17)', Amélia once 9 4.6 3 11, Sofia not at all. In grey hair a wide reach leaves dark dots.
 5. `strand.py IN OUT 39629 .716` Matilde's grey threads below the ears are folded away.
+6. `skirtring.py IN OUT SITTING STANDING sofia|amelia` one whole skirt, drawn only when she stands (`stand.py` draws her standing). It prints the two new numbers for `lm.breadth` in riders.js: Sofia 13728, 17920; Amélia 16753, 12672.
+7. `arms.py IN OUT NAME .9` undersides of the arms, wrists and palms of all six as light as the rest of the skin. They were modelled with their hands on their knees, so the picture held the shade of that pose. Look with `palms.py OUT "dir:name ..."`.
+8. `armhole2.py IN OUT MASK` Sofia only, last of all: the body is cut along one smooth line round each arm, one side all dress, the other all skin, with a narrow white binding on the cut. Look with `shoulder.py OUT dir:sofia L` and `R` (three poses, four sides). New triangles go before the standing part, so the numbers stay.
+9. `cuffin.py IN OUT TAIL MASK` (Ricardo) shreds of the old sleeve inside the cuff folded away. `cuffband.py IN OUT TAIL MASK` (the four with short sleeves, after arms.py) the skin below the cuff takes the tone of the arm; it ended in a lighter band with teeth.
 - TAIL = the number of triangles at the end that are the standing clothes (riders.js).
 - A picture inside the file is written back with `shin.repaint`; the third number of the header is the length of the BODY, not of the picture.
 - Look at the result with `tests/shop/hats.js` (four sides) and in the wardrobe, and take the wardrobe cards again (`tests/shop/cards.js`, `cards.py`).

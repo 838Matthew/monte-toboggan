@@ -59,7 +59,7 @@ window.RIDERS = (THREE, LB, X) => { // X: { S: the state of the ride, say: plays
           if (S.state === 'run' && (S.shake || 0) > 0.55 && !air && !(this.fe === 2 && this.fh > 0.5)) { this.fe = 0; this.fh = Math.max(this.fh, 0.7); this.nx = Math.random() < 0.7; } if (this.ch > 0 || this.wv > 0) { if (!(air || this.fh > 0)) this.fe = 2; this.fh = Math.max(this.fh, 0.3); } if (this.fh > 0) { this.fh -= dt; e = this.fe; if (this.fh <= 0 && this.nx) { /* the fright is over, and it was funny */ this.nx = false; this.fe = 2; this.fh = 1.4; } } }
         fc.to(e, dt); },
       tick(dt) { if (!G.parent) return; const n = performance.now(); if (!(dt > 0)) dt = pn ? Math.min(0.05, (n - pn) / 1000) : 0.016; /* the picture is held, they are not */ pn = n; t += dt; this.ch = Math.max(0, this.ch - dt); if (fc) this.look(dt);
-        if (this.act) { const a = this.act; LB.mix(a.p, a.p, 0, pose, lm.restPose); if (a.f) a.f(pose, t, dt, add); lm.to(pose, a.k ? ease(dt, a.k) : 1); follow(); return; }
+        if (this.act) { const a = this.act; LB.mix(a.p, a.p, 0, pose, lm.restPose); if (a.f) a.f(pose, t, dt, add); lm.to(pose, a.k ? ease(dt, a.k) : 1); if (a.then) a.then(lm); follow(); return; }
         if (this.on) { /* on the stage after a crash: act.js says where every limb is */ const r = this.r; if (r && r.tp) { LB.mix(r.tp, r.tp, 0, pose, lm.restPose); lm.to(pose, 1); follow(); } return; }
         const run = S.state === 'run', side = this.seat ? -1 : 1; /* the outer side of this seat: 1 left, -1 right */
         // how high the hands go: over a ramp, and when there is something to cheer about

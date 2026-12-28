@@ -3369,7 +3369,7 @@ if (MKZ.length) {
       for (const m of ships) { const a = new THREE.Mesh(m.geometry, mat('lm_shipn.webp', { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })), b = new THREE.Mesh(new THREE.PlaneGeometry(1, 140).rotateX(-Math.PI / 2).translate(0, 0, 70), mat('lm_shipr.webp')); a.renderOrder = b.renderOrder = 2; b.material.color.setScalar(2.1); b.position.y = (seaL + 0.5 - m.position.y) / (m.scale.y > 2 ? m.scale.y : 42); m.add(a, b); lit.push(a, b); } }
     if (lit) for (const q of lit) q.visible = on; if (on) for (const m of ships) m.material.color.setHex(0x232b3e); };
   const LM = [
-    [['station', 11, 45, 17, 1], ['bridge', 0, 700, 0, 0]],
+    [['station', 11, 45, 17, 1], ['bridge', 0, 905, 0, 0]] /* it stood at 700 m, where level 5 ends: the finish banner hung inside the stone */,
     [['aqueduct', 15, 400, -34, 5], ['bridge', 0, 620, 0, 0], ['bridge', 0, 1320, 0, 0]],
     [['bridge', 0, 560, 0, 0], ['aqueduct', 15, 1340, -32, 5]],
     [['se', 30, 455, 16, 0], ['se', 30, 1215, -24, 3], ['mercado', 14, 1690, -32, 5]],

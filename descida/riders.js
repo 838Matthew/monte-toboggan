@@ -3,7 +3,7 @@
 window.RIDERS = (THREE, LB, X) => { // X: { S: the state of the ride, say: plays a sound }
   const P = LB.P, S = X.S, all = window.__rigs = window.__rigs || [], SKIRT = { sofia: 1, amelia: 1 }, ease = (dt, k) => 1 - Math.exp(-dt * k), cl = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (x) => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
   window.__wave = (k) => { for (const r of all) if (r.G.parent && (r.seat ? 1 : 0) === k) r.wv = 2.1; };
-  window.__do = (k, n, wait) => { for (const r of all) if (r.G.parent && (r.seat ? 1 : 0) === k && ACTS[n]) { r.cl = ACTS[n]; r.ct = -(wait || 0); if (n === 'nudge') window.__do(1 - k, 'nod', 0.45); } };
+  window.__do = (k, n, wait) => { window.__doAt = performance.now(); for (const r of all) if (r.G.parent && (r.seat ? 1 : 0) === k && ACTS[n]) { r.cl = ACTS[n]; r.ct = -(wait || 0); if (n === 'nudge') window.__do(1 - k, 'nod', 0.45); } };
   /* what they do on the bench and at the start, when nobody is riding: T seconds long, face: what their face says, kick: a push up from the seat, f(q, e, h): q seconds in, e how much of it is there now.
      h.arm(outer, up, fore, k): the arm away from the neighbour (1) or next to him (0), x pointing away from the body; h.leg the same; h.s: 1 on the left seat, -1 on the right */
   const ACTS = {

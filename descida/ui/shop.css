@@ -1,7 +1,7 @@
 /* wardrobe and garage: the street above, one sheet of paper below it */
 #shStage{flex:1;position:relative;touch-action:none}
 #pShop .ph{background:linear-gradient(rgba(34,12,14,.42),rgba(34,12,14,0));padding-bottom:26px}
-#shHint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;font:800 13px/1.3 Nunito,system-ui,sans-serif;color:var(--k-cream);text-shadow:0 1px 5px rgba(24,8,4,.9);transition:opacity .4s;pointer-events:none}
+#shHint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;font:800 13px/1.3 Nunito,system-ui,sans-serif;color:var(--k-cream);background:rgba(38,16,12,.5);padding:5px 13px 6px;border-radius:99px;pointer-events:none;animation:shHint 6.5s ease .5s both}@keyframes shHint{0%,100%{opacity:0}8%,86%{opacity:1}}
 #shSheet{position:relative;border-radius:22px 22px 0 0;padding:12px 0 calc(14px + var(--sb));box-shadow:0 0 0 1px rgba(150,110,48,.28),0 -12px 34px rgba(40,16,6,.38);transform:translateY(110%);transition:transform .55s var(--k-out) .08s}
 #hm[data-sec=ward] #shSheet,#hm[data-sec=gar] #shSheet{transform:none}
 /* who is being dressed, or which toboggan */

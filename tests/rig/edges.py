@@ -59,18 +59,21 @@ def smooth(C,closed,step=.004,win=.016):
     if closed: C=np.vstack([C,C[:1]])
     L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]; n=max(int(L[-1]/step),4); u=np.linspace(0,L[-1],n,endpoint=not closed); Q=np.stack([np.interp(u,L,C[:,k]) for k in range(3)],1); r=int(win/step*2.5)
     k=np.exp(-(np.arange(-r,r+1)*step/win)**2/2); k/=k.sum(); r=min(r,len(Q)-1); k=k[len(k)//2-r:len(k)//2+r+1]; k/=k.sum(); X=np.vstack([Q[-r:],Q,Q[:r]]) if closed else np.vstack([2*Q[0]-Q[r:0:-1],Q,2*Q[-1]-Q[-2:-r-2:-1]]); return np.stack([np.convolve(X[:,c],k,'valid') for c in range(3)],1),L[-1]
-def main(src,dst,n,mask=None,mask_out=None,chroma=.11,dark=.27,least=.10,band=.018,shade=.20,win=.009,box=None,neck=0):
+def main(src,dst,n,mask=None,mask_out=None,chroma=.11,dark=.27,least=.10,band=.018,shade=.20,win=.009,box=None,neck=0,shorts=0):
     I,D,JP,tex=unbin(src); H=tex.shape[0]; mask=mask or f'/tmp/w63/descida/textures/rm_{n}.webp'; RM=np.round(np.array(Image.open(mask).convert('L').resize((H,H),0))/60).astype(int); D_I=I; P=D['POSITION'].astype(float); uv=D['TEXCOORD_0'].astype(float); C=np.clip(D['COLOR_0'][:,:3].astype(float),2,255)/255; t=cv2.blur(tex,(3,3)).astype(float); w=np.unique(np.round(P*2e4).astype(int),axis=0,return_inverse=True)[1].ravel(); nw=w.max()+1; F=w[I]; PW=np.zeros((nw,3)); PW[w]=P; dom=D['JOINTS_0'][np.arange(len(P)),D['W'].argmax(1)]; hd=int(np.argmax(JP[:,1]))
     good=(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,2]!=F[:,0])&~(dom[I]==hd).any(1)
     if neck: good&=(P[I].mean(1)[:,1]>neck)&(np.abs(P[I].mean(1)[:,0])<.21)      # only the neckline; cloth and skin as the mask of the wardrobe has them, because sand-coloured cloth is as warm as skin
+    ct=P[I].mean(1); in_=lambda a,b,c:(a>b)&(a<c)
+    if shorts: good&=in_(ct[:,1],-.46,-.04)&(ct[:,2]>-.06)&(np.arange(len(I))<len(I)-shorts)      # Tomas sitting: the hem round his thighs; shorts = how many triangles at the end are his standing clothes
     if box is not None: good&=box(P[I].mean(1))
     gi=np.nonzero(good)[0]; I=I[good]; F=F[good]; votes=np.zeros(len(I)); cols=np.zeros((len(I),3)); B=((1/3,1/3,1/3),(.6,.2,.2),(.2,.6,.2),(.2,.2,.6))
     for b in B: q=np.clip((np.einsum('i,nij->nj',b,uv[I])*H).astype(int),0,H-1); c=t[q[:,1],q[:,0]]*np.einsum('i,nij->nj',b,C[I]); cols+=c/4; votes+=np.isin(RM[q[:,1],q[:,0]],(1,2))/4 if neck else ((c[:,0]-c[:,2])/np.maximum(c[:,0],8)<np.interp(c[:,0],(165,228),(dark,chroma)))/4
+    if shorts: ct=P[I].mean(1); lump=(np.abs(ct[:,0])<.184)&(ct[:,1]<-.33)&(ct[:,2]<.21); votes[lump]=1; cols[lump&((cols[:,0]-cols[:,2])/np.maximum(cols[:,0],8)>.12)]=0; cols[lump&(cols.max(1)<60)]=0      # the turned up hem at the back of the knee was painted like skin, with a black hole
     ar=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1)+1e-9; s=np.zeros(nw); k=np.zeros(nw); [np.add.at(s,F[:,j],votes*ar) for j in range(3)]; [np.add.at(k,F[:,j],ar) for j in range(3)]; s/=np.maximum(k,1e-12); vcol=np.zeros((nw,3)); [np.add.at(vcol,F[:,j],cols*ar[:,None]) for j in range(3)]; vcol/=np.maximum(k,1e-12)[:,None]
     e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); e=np.unique(np.sort(e,1),axis=0); e=np.concatenate([e,e[:,::-1]]); dg=np.maximum(np.bincount(e[:,0],minlength=nw),1); av=lambda Y:np.stack([np.bincount(e[:,0],Y[e[:,1],c],minlength=nw) for c in range(Y.shape[1])],1)/dg[:,None]; raw=s.copy()
     for _ in range(3): s=.4*s+.6*av(s[:,None])[:,0]
     L=[(q,l,cl) for (q,l),cl in ((smooth(c,cl,win=win),cl) for c,cl in loops(PW,F,s) if len(c)>5) if l>least]
-    fair=cols.max(1)>125; M,kc_=creases(P,I[fair],F[fair],ar); L=[(smooth(snap(smooth(snap(q,M,kc_),cl,win=.006)[0],M,kc_),cl,win=.007)[0],l) if q[:,1].mean()>.40 and abs(q[:,0].mean())<.04 else (q,l) for q,l,cl in L]      # the neckline lies where the dress stands on the skin
+    fair=cols.max(1)>125; M,kc_=creases(P,I[fair],F[fair],ar); L=[(smooth(snap(smooth(snap(q,M,kc_),cl,win=.006)[0],M,kc_),cl,win=.007)[0],l) if shorts or q[:,1].mean()>.40 and abs(q[:,0].mean())<.04 else (q,l) for q,l,cl in L]      # the neckline lies where the dress stands on the skin
     print(n,'lines',[(round(l,2),q.mean(0).round(2).tolist()) for q,l in L]); 
     if not L: return
     A=np.vstack([q for q,_ in L]); T=np.vstack([np.gradient(q,axis=0) for q,_ in L]); T/=np.linalg.norm(T,axis=1,keepdims=True)+1e-12; tr=cKDTree(A); dv=tr.query(PW)[0]
@@ -80,7 +83,7 @@ def main(src,dst,n,mask=None,mask_out=None,chroma=.11,dark=.27,least=.10,band=.0
         for _ in range(120):
             a,b=av(val*kn),av(kn); new=a/np.maximum(b,1e-9); val=np.where(ok[:,None],val,np.where(b>1e-9,new,val)); kn=np.where(ok[:,None],1.,np.minimum(b>1e-9,1.))
         return val,kn[:,0]>0
-    fc,kc=spread((s>.93)&(raw>.95)&(dv>band*.62)); fs,ks=spread((s<.07)&(raw<.05)&(dv>band*.62)); sel=(dv[F].min(1)<band)&kc[F].all(1)&ks[F].all(1); cnt,apart=spreadmap(D,D_I,H); q=np.clip((uv[I].mean(1)*H).astype(int),0,H-1); pick=np.zeros(len(D_I),bool); pick[gi]=sel&(apart[q[:,1],q[:,0]]>.02)
+    fc,kc=spread((s>.93)&(raw>.95)&(dv>band*.62)&(vcol.max(1)>(70 if shorts else 0))); fs,ks=spread((s<.07)&(raw<.05)&(dv>band*.62)); sel=(dv[F].min(1)<band)&kc[F].all(1)&ks[F].all(1); cnt,apart=spreadmap(D,D_I,H); q=np.clip((uv[I].mean(1)*H).astype(int),0,H-1); pick=np.zeros(len(D_I),bool); pick[gi]=sel&(apart[q[:,1],q[:,0]]>.02)
     if pick.any(): D,D_I,tex,RM=own(D,D_I,tex,RM,pick,cnt); I=D_I[gi]; P=D['POSITION'].astype(float); uv=D['TEXCOORD_0'].astype(float); C=np.clip(D['COLOR_0'][:,:3].astype(float),2,255)/255; cnt,apart=spreadmap(D,D_I,H)
     out=tex.astype('f4'); W=np.zeros((H,H),'f4'); N=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]); N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-12; vn=np.zeros((nw,3)); [np.add.at(vn,F[:,j],N*ar[:,None]) for j in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-12; g=np.zeros((nw,)); 
     # which way is cloth, from the smoothed field itself

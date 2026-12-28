@@ -20,3 +20,14 @@ All tools run in one folder (/tmp/kn here) with the game's rider files in `src0`
 - In front the trousers end just above the hem of the shirt, and shirt and trousers go with the thigh by the same rule (`weights`): otherwise a raised knee pushes the trousers through the shirt.
 - Folds (v78): `bump` in tailor.py, `hang` = a fold that hangs along the leg, `cross` = across it; `folds` in SPEC makes them deeper (shorts 1.6, Matilde .62). The leg inside the shorts keeps 13 mm away from the deepest fold.
 - `legs_view.py` shows the whole legs of several folders in rows, `stray.py` lists loose pieces.
+
+# Riders up close (v79)
+In this order, each tool reads one rider file and writes the next one:
+1. `shin.py` Tomás' leg hair fainter. `level.py IN OUT NAME [classes] [mu] [mask]` pieces of the picture agree in colour where they meet (Amélia classes 1,2 mu 2e-4; Sofia 0,1,2 mu 1e-3). Not for shirts: it turned half of Ricardo's shirt white.
+2. `edges.py IN OUT NAME` finds the border between cloth and skin on the body, smooths it in space and repaints a narrow band; gives shared triangles a piece of their own and writes the new mask. `neck=.36` for the four with collars, `shorts=25502 band=.022 win=.012` for the hem of Tomás' shorts. Ricardo's neckline got worse: leave it.
+3. `lump.py IN OUT 25502` the turned up hem at the back of Tomás' knees gets plain cloth.
+4. `halo.py IN OUT NAME TAIL reach r low high` takes out the light line between hair and skin: Matilde, Ricardo, Tomás twice (20 4.6 2 9, then 26 5.5 2 8), Agostinho once 6 4.6 3 12 and twice at the nape with ZONE='(y<.71)&(z<-.17)', Amélia once 9 4.6 3 11, Sofia not at all. In grey hair a wide reach leaves dark dots.
+5. `strand.py IN OUT 39629 .716` Matilde's grey threads below the ears are folded away.
+- TAIL = the number of triangles at the end that are the standing clothes (riders.js).
+- A picture inside the file is written back with `shin.repaint`; the third number of the header is the length of the BODY, not of the picture.
+- Look at the result with `tests/shop/hats.js` (four sides) and in the wardrobe, and take the wardrobe cards again (`tests/shop/cards.js`, `cards.py`).

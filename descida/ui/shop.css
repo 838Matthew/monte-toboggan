@@ -58,5 +58,7 @@
 #hm #shSheet{position:absolute;right:0;top:0;bottom:0;width:var(--side);border-radius:0;padding:26px 0 18px;box-shadow:0 0 0 1px rgba(150,110,48,.28),-12px 0 34px rgba(40,16,6,.34);display:flex;flex-direction:column;transform:translateX(110%)}
 #hm[data-sec=ward] #shSheet,#hm[data-sec=gar] #shSheet{transform:none}
 #shWho button{font-size:14px;gap:6px}#shWho small{margin-left:3px;gap:3px;font-size:12.5px}#shWho .cn{width:13px;height:13px}
-#hm #shRow{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));align-content:start;justify-items:center;gap:14px 8px;padding:8px 18px 14px;overflow:hidden auto;touch-action:pan-y}
+#hm #shRow{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);align-content:start;justify-items:center;gap:14px 16px;padding:10px 26px 14px;overflow:hidden auto;touch-action:pan-y}
+/* six or fewer: two to a row, so that the page is filled and the faces can be seen */
+#hm #shRow .cd{width:100%;max-width:18.5vh;font-size:13.5px}#hm #shRow .cd u{width:100%;height:auto;aspect-ratio:1;border-radius:18px}#hm #shRow[data-n=few]{grid-template-columns:repeat(2,1fr)}#hm #shRow[data-n=few] .cd{max-width:17.8vh;font-size:15px}#hm #shRow .cd.up u{aspect-ratio:104/82}
 }

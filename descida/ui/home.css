@@ -38,6 +38,8 @@ body.hm #hm[data-sec=home] #hmNav button{animation:hmB .6s var(--k-out) .58s bot
 /* wide screens (MacBook, iPad on its side): the riders on the right, what you press on the left */
 @media (min-aspect-ratio:1/1){
 #hm:before{height:100%;background:linear-gradient(90deg,rgba(34,12,14,.72),rgba(34,12,14,.34) 34%,rgba(34,12,14,0) 58%)}#hm:after{height:30%}
+/* in the wardrobe and the garage there is nothing to read on the left: the dark lay over the rider sitting there */
+#hm[data-sec=ward]:before,#hm[data-sec=gar]:before{height:26%;background:linear-gradient(rgba(34,12,14,.42),rgba(34,12,14,0))}#hm[data-sec=ward]:after,#hm[data-sec=gar]:after{opacity:0}
 #hmLg{left:5vw;right:auto;top:calc(12vh + var(--st));width:32vw}#hmLg img{width:min(30vw,60vh)}
 #hmMain{left:5vw;right:auto;width:32vw;bottom:calc(11vh + var(--sb))}
 }

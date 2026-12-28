@@ -14,6 +14,6 @@ All tools run in one folder (/tmp/kn here) with the game's rider files in `src0`
 - Dark slashes can come from the directions of the corners, not from the picture: draw once with all directions alike (lapview.py) before painting over anything.
 - No file may reach 65,536 corners (Tomás: 65,236).
 - limbs.js shows the standing clothes when both thighs hang down (sum below -0.55 after a fall).
-- `see.py`, `seeall.sh`: what the game draws of a standing rider, with bones taken from the running game (dumpn.sh); compare two folders side by side in seconds.
+- `hips_view.py`, `seeall.sh`: what the game draws of a standing rider, with bones taken from the running game (dumpn.sh); compare two folders side by side in seconds.
 - Crotch 36 mm higher than first cut (`higher` in tailor.py): with a knee up the seat hung down like a sack.
 - In front the trousers end just above the hem of the shirt, and shirt and trousers go with the thigh by the same rule (`weights`): otherwise a raised knee pushes the trousers through the shirt.
